@@ -1,0 +1,177 @@
+/* ReactStage 里 demo 的排版。只在 shadow root 里生效，类名带 rd- 前缀；颜色、字号、圆角一律用 token。 */
+.rd-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.rd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.rd-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-label {
+  font-size: var(--fs-dense);
+  color: var(--ink);
+}
+
+.rd-list {
+  display: grid;
+  max-width: 360px;
+}
+
+.rd-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 2px;
+  font-size: var(--fs-dense);
+  color: var(--ink);
+}
+
+.rd-note {
+  display: block;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.rd-pane {
+  max-width: 380px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  overflow: hidden;
+}
+
+.rd-pane-body {
+  padding: 10px 16px 14px;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+/* 字标按原尺寸（111 × 28）画：它没有自带宽高，由所在的页头决定大小 */
+.rd-lockup {
+  display: block;
+  width: 111px;
+}
+
+/* 设置外框：固定高度的舞台，滚动只在内容区（同产品里占满一屏的外框）。
+   底是纸面 --panel（插件与设置都画在纸上），不是页面底 --bg；分区导航与内容区之间一条细线。 */
+.rd-settings {
+  height: 520px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  background: var(--panel);
+}
+.rd-settings .band-sf-nav {
+  box-shadow: inset -1px 0 0 var(--rule);
+}
+.rd-form {
+  max-width: 560px;
+}
+
+/* 六种读取状态的切换在 390 舞台里折行，不在舞台内横滚 */
+.rd-stack > .seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* 输入类控件的演示：控件撑满舞台宽，最宽 420 */
+.rd-wide {
+  max-width: 420px;
+}
+
+/* Toast 在产品里是整页右下角的浮层；舞台里放回文档流，别压到页面上。只管直接挂在舞台里的容器：弹窗开着时它被搬进弹窗，就按产品里的固定浮层画 */
+.rd-toast > .band-plugin-react-toast-stack {
+  position: static;
+  width: min(340px, 100%);
+  min-height: 56px;
+}
+
+/* 下拉在舞台里往下展开，舞台有 overflow 裁切：给够高度 */
+.rd-combos {
+  min-height: 420px;
+  align-content: start;
+}
+
+/* 轨迹在产品里占项目页右栏（三百来像素宽）：舞台里限制宽度，看真实的折行；组件不带外层留白，舞台自己给 */
+.rd-traces {
+  max-width: 360px;
+  padding: 4px 16px 12px;
+}
+
+.rd-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 提示与菜单的演示：弹层都在浏览器顶层里，不被舞台裁切；这里只给一行放得下的间距 */
+.rd-tips {
+  min-height: 72px;
+}
+
+/* 组件站正文的 `.ds-article h2` 比弹窗标题的单类名特异性高，会把页边距与字号带进弹窗：在这里让回来（舞台 shadow root 里没有 .ds-article，不受影响） */
+.ds-article .band-plugin-react-dialog-title {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+
+/* Markdown 演示：每块正文一个浅底卡，标签在上；宿主示例的底栏 */
+.rd-md {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--fill);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.rd-md-bar {
+  justify-content: flex-end;
+  gap: 6px;
+}
+.rd-md-box {
+  display: grid;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+.rd-md > .rd-label {
+  display: block;
+  margin-bottom: 6px;
+}
+.rd-md-box textarea.field.bare {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  resize: none;
+}
+
+/* Message 演示：气泡与系统行是调用方画的，这里只给演示用的最小样子（对话流里的真样式在 band-chat） */
+.rd-msgs {
+  max-width: 460px;
+}
+.rd-bubble {
+  display: block;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--sunk);
+  font-size: var(--fs-row);
+  overflow-wrap: anywhere;
+}
+.rd-bubble-mine {
+  background: var(--fill-2);
+}
+.rd-system {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}

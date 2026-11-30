@@ -1,0 +1,165 @@
+/* 项目 Context 稿：只补页面模式里没有的几处小件，值全用 token。 */
+
+/* 预览卡的宽度：与整体演示里卡片网格的一列同宽（7 个 space-5） */
+.ds-demo-app {
+  --cx-still: calc(var(--space-5) * 7);
+}
+
+/* 列表行的名称可点开，外观照 .ds-pm-row-t */
+.ds-pm-win .ds-cx-rowopen {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+}
+.ds-pm-win .ds-cx-rowopen:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 菜单里一组选项的小标题（不画分隔线） */
+.ds-demo-app .ds-cx-menuh {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+
+/* 文件预览：卡片 + 一句说明 */
+.ds-demo-app .ds-cx-preview {
+  display: grid;
+  grid-template-columns: var(--cx-still) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: end;
+}
+.ds-demo-app .ds-cx-preview p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+}
+.ds-demo-app .ds-cx-mem {
+  min-height: 9em;
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+}
+
+/* 从我的资料添加：一行一份 */
+.ds-demo-app .ds-cx-picks {
+  display: grid;
+  gap: var(--space-1);
+}
+.ds-demo-app .ds-cx-pickrow {
+  display: grid;
+  grid-template-columns: var(--space-4) var(--control-h-sm) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--control-h-md) + var(--space-3));
+  padding: 0 var(--space-2);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background var(--eighth) var(--ease-exit);
+}
+.ds-demo-app .ds-cx-pickrow:hover {
+  background: var(--fill);
+  transition-duration: var(--sixteenth);
+}
+.ds-demo-app .ds-cx-pickrow.is-off {
+  cursor: default;
+}
+.ds-demo-app .ds-cx-pickrow.is-off:hover {
+  background: none;
+}
+.ds-demo-app .ds-cx-pickrow .ds-pm-kind {
+  display: grid;
+  place-items: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  color: var(--muted);
+}
+.ds-demo-app .ds-cx-pickrow .ds-pm-kind svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+.ds-demo-app .ds-cx-pickt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ds-demo-app .ds-cx-pickt b {
+  font-size: var(--fs-row);
+  font-weight: 500;
+}
+.ds-demo-app .ds-cx-pickt small {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-demo-app .ds-cx-pickrow.is-off .ds-cx-pickt b {
+  color: var(--muted);
+}
+
+/* 提示条里的「撤销」：墨底上的文字按钮 */
+.ds-demo-app .ds-cx-undo {
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  cursor: pointer;
+}
+.ds-demo-app .ds-cx-undo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@container pm (max-width: 599px) {
+  .ds-demo-app .ds-cx-preview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .ds-demo-app .ds-cx-preview .ds-n-item {
+    width: var(--cx-still);
+  }
+}
+
+/* 这一页本身可聚焦（Esc 回项目只认页内按键），不画焦点圈 */
+.ds-pm-win .ds-cx-page:focus {
+  outline: none;
+}
+.ds-demo-app .ds-cx-still {
+  width: var(--cx-still);
+}
+
+/* 提示条可以叠几条：新的在下，各自计时，旧的「撤销」不被顶掉 */
+.ds-demo-app .ds-cx-toasts {
+  position: absolute;
+  inset: auto 0 var(--space-5) 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  z-index: var(--layer-toast);
+  pointer-events: none;
+}
+.ds-demo-app .ds-cx-toasts .ds-n-toast {
+  position: static;
+  transform: none;
+  pointer-events: auto;
+  animation-name: ds-cx-toast;
+}
+@keyframes ds-cx-toast {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}

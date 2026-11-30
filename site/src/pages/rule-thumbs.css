@@ -1,0 +1,167 @@
+/* 规则页卡片的缩略样张（rule-thumbs.tsx）。 */
+.ds-rt-morph {
+  width: 100%;
+  padding: 10px 14px 0;
+}
+.ds-rt-morph .ds-lm figcaption {
+  display: none;
+}
+
+.ds-rt-panel {
+  display: grid;
+  gap: 2px;
+  width: 230px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-row);
+}
+.ds-rt-panel small {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  margin: 0 0 4px 8px;
+}
+.ds-rt-panel div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+}
+.ds-rt-panel div.on {
+  background: var(--fill-2);
+}
+.ds-rt-panel em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.ds-rt-viewer {
+  display: grid;
+  gap: 8px;
+  width: 250px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ds-rt-vbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ds-rt-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--fill-2);
+}
+.ds-rt-seg i {
+  width: 18px;
+  height: 12px;
+  border-radius: 5px;
+}
+.ds-rt-seg i.on {
+  background: var(--panel);
+}
+.ds-rt-sheet {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.ds-rt-sheet b,
+.ds-rt-sheet i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fill-2);
+}
+.ds-rt-sheet b {
+  width: 50%;
+  height: 9px;
+  background: var(--ink);
+  opacity: 0.75;
+}
+.ds-rt-sheet i.hl {
+  width: 70%;
+  background: var(--warn-soft);
+  box-shadow: 0 0 0 2px var(--warn-soft);
+}
+.ds-rt-sheet i.s {
+  width: 60%;
+}
+.ds-rt-sheet .pin {
+  position: absolute;
+  left: calc(70% + 18px);
+  top: 36px;
+}
+
+.ds-rt-layers {
+  position: relative;
+  width: 190px;
+  height: 120px;
+}
+.ds-rt-layers span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100px;
+  height: 56px;
+  padding: 6px 8px;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.ds-rt-sel {
+  display: grid;
+  gap: 4px;
+  width: 210px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-row);
+}
+.ds-rt-sel div {
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+.ds-rt-sel .on {
+  background: var(--fill-2);
+}
+.ds-rt-sel .focus {
+  box-shadow: var(--focus-ring);
+}
+
+.ds-rt-ann {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  zoom: 1.5;
+}
+.ds-rt-ann i {
+  width: 18px;
+  height: 1.5px;
+  background: var(--rule-strong);
+}
+
+.ds-rt-check {
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-row);
+}
+.ds-rt-check span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

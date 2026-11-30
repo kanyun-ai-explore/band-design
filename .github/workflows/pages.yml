@@ -1,0 +1,96 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      private_preview:
+        description: 部署到已经设为 Private 的 Pages 站点
+        type: boolean
+        default: false
+
+concurrency:
+  group: band-design-pages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: 读取私有预览地址
+        if: inputs.private_preview
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          url=$(jq -er 'select(.public == false and .build_type == "workflow") | .html_url | strings' <<< "$site")
+          node --input-type=module -e '
+            const url = new URL(process.argv[1]);
+            if (url.protocol !== "https:" || !url.hostname.endsWith(".pages.github.io")) {
+              throw new Error("Pages 私有预览地址不符合预期");
+            }
+            console.log("base=" + url.pathname.replace(/\/?$/, "/"));
+          ' "$url" >> "$GITHUB_OUTPUT"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          BAND_DESIGN_BASE: ${{ steps.preview.outputs.base || '/band-design/' }}
+      - name: 用导出词表扫描源树与产物
+        env:
+          PAGES_SCAN_BUNDLE: ${{ secrets.PAGES_SCAN_BUNDLE }}
+        run: |
+          set -euo pipefail
+          test -n "$PAGES_SCAN_BUNDLE"
+          gate=$(mktemp -d)
+          trap 'rm -rf "$gate"' EXIT
+          printf '%s' "$PAGES_SCAN_BUNDLE" | base64 --decode |
+            node -e 'process.stdin.pipe(require("node:zlib").createBrotliDecompress()).pipe(process.stdout)' |
+            tar -x -C "$gate"
+          unset PAGES_SCAN_BUNDLE
+          mkdir "$gate/source"
+          git archive "$GITHUB_SHA" | tar -x -C "$gate/source"
+          node "$gate/scripts/open-source-export.mjs" scan --dir "$gate/source"
+          node "$gate/scripts/open-source-export.mjs" scan --dir "$GITHUB_WORKSPACE/dist"
+      - uses: actions/upload-pages-artifact@v5
+        if: inputs.private_preview
+        with:
+          path: dist
+
+  deploy:
+    if: inputs.private_preview && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: 部署前复核 Pages 可见性
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pages" |
+            jq -e '.public == false and .build_type == "workflow"'
+      - id: deploy
+        uses: actions/deploy-pages@v5

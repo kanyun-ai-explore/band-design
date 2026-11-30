@@ -1,0 +1,162 @@
+/* 节拍演示（DemoTempo）。.pop / .pop-h / .glyph 是 Band Design 组件类，这里只按 .ds-dt-pop 覆盖弹框的尺寸与出场 */
+.ds-dt .ds-dt-card {
+  background: var(--panel);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+}
+.ds-dt .ds-dt-metro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-dt .ds-dt-cell {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--muted);
+  font: 600 14px / 1 var(--mono);
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease), transform
+    var(--sixteenth) var(--ease);
+}
+.ds-dt .ds-dt-cell.ds-dt-on {
+  background: var(--ink);
+  color: var(--panel);
+  transform: scale(1.06);
+}
+.ds-dt .ds-dt-cell.ds-dt-on.ds-dt-down {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.ds-dt .ds-dt-bpm {
+  margin-left: auto;
+  font: 500 13px var(--mono);
+  color: var(--muted);
+}
+.ds-dt .ds-dt-values {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ds-dt .ds-dt-values li {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 11.5em) minmax(0, 8em) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.ds-dt .ds-dt-nm {
+  display: grid;
+  gap: 1px;
+}
+.ds-dt .ds-dt-nm b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ds-dt .ds-dt-nm code {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.ds-dt .ds-dt-use {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ds-dt .ds-dt-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+.ds-dt .ds-dt-track i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: ds-dt-slide 1s var(--ease) infinite alternate;
+}
+@keyframes ds-dt-slide {
+  to {
+    left: calc(100% - 10px);
+  }
+}
+.ds-dt .ds-dt-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.ds-dt .ds-dt-slot {
+  min-height: 104px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.ds-dt .ds-dt-pop {
+  width: min(220px, 100%);
+  padding: 10px 12px;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+.ds-dt .ds-dt-pop.ds-dt-show {
+  opacity: 1;
+  transform: none;
+}
+.ds-dt .ds-dt-pop p {
+  margin: 0;
+  font-size: 14px;
+}
+.ds-dt .ds-dt-pop .ds-dt-tm {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ds-dt .ds-dt-meter {
+  grid-auto-flow: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ds-dt .ds-dt-rm {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ds-dt .ds-dt-rm .ds-dt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ds-dt .ds-dt-rm .ds-dt-dot.ds-dt-on {
+  background: var(--ok);
+}
+@media (max-width: 560px) {
+  .ds-dt .ds-dt-values li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ds-dt .ds-dt-track {
+    grid-column: 1 / -1;
+  }
+  .ds-dt .ds-dt-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-dt .ds-dt-cell {
+    width: 34px;
+    height: 34px;
+  }
+}

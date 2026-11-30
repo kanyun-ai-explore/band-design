@@ -1,0 +1,348 @@
+/* 基础总览卡片墙。卡的外形沿用组件总览的 .ds-card；这里只管样张。 */
+.ds-article.ds-fo-page {
+  max-width: 1080px;
+}
+.ds-fo-page > .ds-md p {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: var(--fs-lead);
+}
+.ds-fo-group h2 {
+  font-size: var(--fs-title);
+  margin: 32px 0 12px;
+}
+.ds-fo-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ds-fo-card {
+  grid-template-rows: 176px auto;
+}
+.ds-fo-wide {
+  grid-column: 1 / -1;
+}
+.ds-fo-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 8px 8px 0;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+}
+
+/* 颜色：Agent 蓝一大块，下面状态色与中性色两排 */
+.ds-fo-color {
+  display: grid;
+  gap: 6px;
+  width: 220px;
+}
+.ds-fo-color-hero {
+  height: 44px;
+  border-radius: var(--r);
+}
+.ds-fo-color-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.ds-fo-color-row i {
+  height: 32px;
+  border-radius: var(--r-sm);
+}
+.ds-fo-color-neutral i {
+  height: 18px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* 字：同一个字六档 */
+.ds-fo-type {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.ds-fo-type span:nth-child(1) {
+  font-size: calc(var(--fs-display) * 2) !important;
+}
+
+/* 间距：六档竖条 */
+.ds-fo-space {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.ds-fo-space span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.ds-fo-space i {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+.ds-fo-space small,
+.ds-fo-motion small {
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+
+/* 边界与圆角：四档 */
+.ds-fo-shape {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.ds-fo-shape i {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+
+/* 动效：四种时值，条长按占一小节的比例 */
+.ds-fo-motion {
+  display: grid;
+  gap: 10px;
+  width: 240px;
+}
+.ds-fo-motion-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+}
+.ds-fo-note {
+  font-size: var(--fs-meta);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ds-fo-lane {
+  display: block;
+}
+.ds-fo-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+.ds-fo-bar {
+  width: 100%;
+}
+.ds-fo-beat {
+  width: 25%;
+}
+.ds-fo-eighth {
+  width: 12.5%;
+}
+.ds-fo-sixteenth {
+  width: 6.25%;
+}
+.ds-fo-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transform-origin: left;
+  animation: ds-fo-sweep linear infinite;
+}
+.ds-fo-still .ds-fo-track i {
+  animation: none;
+}
+@keyframes ds-fo-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 状态符号：原大 16px 放大两倍看 */
+.ds-fo-glyph {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 10px 22px;
+}
+.ds-fo-glyph > span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  zoom: 2.2;
+  height: auto;
+}
+
+/* 文案：上面写的，下面不写的 */
+.ds-fo-copy {
+  zoom: 1.25;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.ds-fo-copy-do {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ds-fo-copy-dont {
+  display: flex;
+  gap: 14px;
+  color: var(--faint);
+  font-size: var(--fs-ui);
+}
+
+/* 主题：同一行在浅、深两张台子上 */
+.ds-fo-theme {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ds-fo-half.ds-stage {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+}
+.ds-fo-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font-size: var(--fs-row);
+}
+
+/* 标志：谱线上的大标志，旁边两档小尺寸 */
+.ds-fo-logo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.ds-fo-logo-staff,
+.ds-fo-story-staff {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 9px;
+}
+.ds-fo-logo-staff i,
+.ds-fo-story-staff i {
+  display: block;
+  height: 1px;
+  background: var(--rule);
+}
+.ds-fo-logo > svg,
+.ds-fo-logo-small {
+  position: relative;
+}
+.ds-fo-logo-small {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+/* 工坊 icon */
+.ds-fo-genre {
+  display: flex;
+  gap: 16px;
+}
+
+/* 头像 */
+.ds-fo-avatar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  zoom: 1.6;
+}
+
+/* 叙事：一行谱上站着界面里的东西，下面写隐喻与界面上的叫法 */
+.ds-fo-story {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ds-fo-story-staff {
+  inset: 38% 0 auto;
+}
+.ds-fo-story-cast {
+  position: relative;
+  display: flex;
+  gap: 72px;
+}
+.ds-fo-story-cast figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.ds-fo-story-el {
+  zoom: 1.4;
+  display: grid;
+  place-items: center;
+  height: 44px;
+}
+.ds-fo-story-cast figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: var(--fs-meta);
+}
+.ds-fo-story-cast figcaption span {
+  color: var(--faint);
+}
+.ds-fo-story-cast figcaption b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* 令牌总表：数字与一串令牌名 */
+.ds-fo-tokens {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  width: 240px;
+}
+.ds-fo-tokens b {
+  font-size: calc(var(--fs-display) * 1.6);
+  line-height: 1;
+}
+.ds-fo-tokens code {
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+  line-height: 1.6;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
+@media (max-width: 1100px) {
+  .ds-fo-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ds-fo-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-fo-story-cast {
+    gap: 24px;
+  }
+}

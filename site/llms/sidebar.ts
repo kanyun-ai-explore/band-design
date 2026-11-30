@@ -1,0 +1,113 @@
+// Band Design 站的页面分组：侧栏与 llms.txt 都从这里取，加页面只改这一处。
+import type { Audience, DocGroup } from "./doc-types.ts";
+
+const foundationsGroups: DocGroup[] = [
+  {
+    text: "基础",
+    items: [
+      { text: "总览", link: "/foundations/" },
+      { text: "颜色", link: "/foundations/color" },
+      { text: "字", link: "/foundations/type" },
+      { text: "间距", link: "/foundations/spacing" },
+      { text: "边界与圆角", link: "/foundations/shape" },
+      { text: "动效", link: "/foundations/motion" },
+    ],
+  },
+  {
+    text: "约定",
+    items: [
+      { text: "状态符号", link: "/foundations/glyphs" },
+      { text: "文案", link: "/foundations/copy" },
+      { text: "主题", link: "/foundations/theme" },
+    ],
+  },
+  {
+    text: "身份",
+    items: [
+      { text: "标志", link: "/foundations/logo" },
+      { text: "工坊 icon", link: "/foundations/genres" },
+      { text: "头像", link: "/foundations/avatars" },
+      { text: "叙事", link: "/foundations/narrative" },
+    ],
+  },
+];
+
+const componentsGroups: DocGroup[] = [
+  {
+    text: "组件",
+    items: [
+      { text: "总览", link: "/components/" },
+      { text: "按钮", link: "/components/button" },
+      { text: "输入框", link: "/components/field" },
+      { text: "工具栏下拉", link: "/components/select" },
+      { text: "分段", link: "/components/seg" },
+      { text: "标签页", link: "/components/tabs" },
+      { text: "复选框", link: "/components/checkbox" },
+      { text: "单选", link: "/components/radio" },
+      { text: "开关", link: "/components/switch" },
+      { text: "状态标签与标签", link: "/components/chip" },
+      { text: "头像", link: "/components/avatar" },
+      { text: "弹层", link: "/components/popover" },
+      { text: "意见卡与回执", link: "/components/thread" },
+      { text: "意见编号", link: "/components/pin" },
+      { text: "发送框", link: "/components/composer" },
+      { text: "列表行", link: "/components/rows" },
+      { text: "队列", link: "/components/queue" },
+      { text: "空状态与加载", link: "/components/empty" },
+      { text: "表单", link: "/components/form" },
+      { text: "可搜索选择", link: "/components/combobox" },
+      { text: "标签输入", link: "/components/tag-input" },
+      { text: "人员选择器", link: "/components/person-picker" },
+      { text: "分组筛选", link: "/components/filter-menu" },
+      { text: "Toast", link: "/components/toast" },
+      { text: "React 组件", link: "/components/react" },
+    ],
+  },
+];
+
+const viewsGroups: DocGroup[] = [
+  {
+    text: "项目页",
+    items: [
+      { text: "项目页的构成", link: "/views/" },
+      { text: "四种布局", link: "/views/layouts" },
+      { text: "屏幕适配", link: "/views/responsive" },
+      { text: "栏缝", link: "/views/gutter" },
+    ],
+  },
+  {
+    text: "常用页面",
+    items: [{ text: "设置页", link: "/views/settings" }],
+  },
+  {
+    text: "写插件",
+    items: [
+      { text: "面板", link: "/views/panels" },
+      { text: "查看器", link: "/views/viewers" },
+      { text: "浮层与层级", link: "/views/layers" },
+      { text: "选中与焦点", link: "/views/selection" },
+      { text: "一条意见的来回", link: "/views/annotation" },
+      { text: "插件设计清单", link: "/views/checklist" },
+    ],
+  },
+];
+
+export const sidebar = {
+  "/foundations/": foundationsGroups,
+  "/components/": componentsGroups,
+  "/views/": viewsGroups,
+};
+
+/** llms.txt 的分节：基础（含身份）、组件、页面（规则页的 md 仍在 `views/` 下）。 */
+export const foundations: Audience = {
+  title: "基础：颜色、字、间距、动效、约定与身份",
+  groups: foundationsGroups,
+};
+export const components: Audience = {
+  title: "组件：每个组件的用法、状态与行为",
+  groups: componentsGroups,
+};
+export const views: Audience = {
+  title: "页面：项目页的构成、设置页与写插件的规范",
+  groups: viewsGroups,
+};

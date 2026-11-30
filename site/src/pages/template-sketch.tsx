@@ -1,0 +1,307 @@
+/**
+ * 工坊模板的整页示意：和首页「项目页拆解」同一种画法——页面底加光晕、一张纸、各块里画骨架内容，
+ * 每块挂一个蓝色标签写名字与宽度（取自布局预设：左栏 260、右栏 352、对话流 372、主区至少 400）。
+ * 主区按模板的产物画不同的查看器（文稿、分镜、Web 应用、阶段产物、对话），所以五个模板一眼分得开。
+ * 按 1200×700 的设计尺寸画，外面按容器宽度整体缩放；模板总览的卡片缩略图与模板页顶上用同一份。
+ */
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import type { LayoutTemplate } from "../templates";
+import "./template-sketch.css";
+
+const W = 1200;
+const H = 700;
+
+const PANEL_ZH: Readonly<Record<string, string>> = {
+  stages: "流程",
+  artifacts: "产物",
+  threads: "意见",
+  activity: "动态",
+  "turn-trace": "轨迹",
+};
+const panelId = (p: string | Readonly<Record<string, unknown>>) =>
+  typeof p === "string" ? p : (Object.keys(p)[0] ?? "");
+
+/** 缩放外壳：里面按 W×H 画，外面量容器宽度整体缩放。 */
+function Scaled({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(W * 0.5);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setW(el.clientWidth);
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const s = w / W;
+  return (
+    <div ref={ref} className="ds-tsk-wrap" style={{ height: `${H * s}px` }}>
+      <div className="ds-tsk-stage" style={{ transform: `scale(${s})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Bar = ({ w, tone = "" }: { w: number | string; tone?: string }) => (
+  <i className={`ds-tsk-bar ${tone}`} style={{ width: typeof w === "number" ? `${w}px` : w }} />
+);
+
+function Tag({ name, dim, ids }: { name: string; dim?: string; ids?: string }) {
+  return (
+    <span className="ds-tsk-tag">
+      {name}
+      {dim ? <b> · {dim}</b> : null}
+      {ids ? <code>{ids}</code> : null}
+    </span>
+  );
+}
+
+function StagesPanel() {
+  const rows: [string, number][] = [
+    ["done", 120],
+    ["done", 96],
+    ["cur", 132],
+    ["todo", 108],
+  ];
+  return (
+    <div className="ds-tsk-list">
+      {rows.map(([s, w], i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 固定几行
+        <div key={i} className={`ds-tsk-row${s === "cur" ? " on" : ""}`}>
+          <i className={`ds-tsk-dot ${s}`} />
+          <Bar w={w} />
+          <Bar w={40} tone="faint" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ArtifactsPanel() {
+  return (
+    <div className="ds-tsk-list">
+      {[132, 104, 118].map((w, i) => (
+        <div key={w} className={`ds-tsk-row${i === 0 ? " on" : ""}`}>
+          <Bar w={w} />
+          <span className="ds-tsk-ver">v{4 - i}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ThreadCards() {
+  return (
+    <div className="ds-tsk-threads">
+      {(["warn", "accent", "ok"] as const).map((t) => (
+        <div key={t} className="ds-tsk-card">
+          <div className="ds-tsk-cardhead">
+            <span className="ds-tsk-pinmini">#</span>
+            <span className={`ds-tsk-chip ${t}`} />
+          </div>
+          <div className="ds-tsk-cardline">
+            <i className="ds-tsk-av" />
+            <Bar w={90} tone="faint" />
+          </div>
+          <Bar w="92%" />
+          <Bar w="64%" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 主区：按模板画对应的查看器。 */
+function Viewer({ id }: { id: LayoutTemplate["id"] }) {
+  if (id === "storyboard")
+    return (
+      <div className="ds-tsk-frames">
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <div key={n} className={`ds-tsk-shot${n === 2 ? " pinned" : ""}`}>
+            <span>00:0{n}</span>
+            {n === 2 ? <span className="pin open ds-tsk-pin">2</span> : null}
+          </div>
+        ))}
+      </div>
+    );
+  if (id === "app-walk")
+    return (
+      <div className="ds-tsk-browser">
+        <div className="ds-tsk-chrome">
+          <i />
+          <i />
+          <i />
+          <Bar w={260} tone="faint" />
+        </div>
+        <div className="ds-tsk-app">
+          <div className="ds-tsk-hero">
+            <Bar w={200} />
+            <Bar w={140} tone="faint" />
+            <span className="pin open ds-tsk-pin">1</span>
+          </div>
+          <div className="ds-tsk-tiles">
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+      </div>
+    );
+  if (id === "staged")
+    return (
+      <div className="ds-tsk-staged">
+        {["脚本", "分镜", "成片"].map((x, i) => (
+          <div key={x} className={`ds-tsk-stagecard${i === 1 ? " on" : ""}`}>
+            <b>{x}</b>
+            <Bar w="80%" />
+            <Bar w="60%" tone="faint" />
+            <div className="ds-tsk-thumb" />
+          </div>
+        ))}
+      </div>
+    );
+  // review / chat：文稿
+  return (
+    <div className="ds-tsk-doc">
+      <Bar w={240} tone="ink" />
+      <Bar w="94%" />
+      <Bar w="88%" />
+      <div className="ds-tsk-mark">
+        <Bar w="72%" tone="hl" />
+        <span className="pin open ds-tsk-pin">3</span>
+      </div>
+      <Bar w="90%" />
+      <Bar w="62%" />
+      <div className="ds-tsk-gap" />
+      <Bar w={180} tone="ink" />
+      <Bar w="92%" />
+      <Bar w="84%" />
+      <Bar w="70%" />
+    </div>
+  );
+}
+
+function ChatColumn() {
+  return (
+    <div className="ds-tsk-chat">
+      <div className="ds-tsk-msg them">
+        <Bar w="86%" />
+        <Bar w="60%" />
+      </div>
+      <div className="ds-tsk-msg me">
+        <Bar w="70%" tone="light" />
+      </div>
+      <div className="ds-tsk-msg them">
+        <Bar w="90%" />
+        <Bar w="76%" />
+        <Bar w="40%" />
+      </div>
+      <div className="ds-tsk-composer">
+        <Bar w="58%" tone="faint" />
+        <i className="ds-tsk-send" />
+      </div>
+    </div>
+  );
+}
+
+export function TemplateSketch({
+  t,
+  defaults,
+  tags = true,
+}: {
+  t: LayoutTemplate;
+  defaults: { left: readonly string[]; right: readonly string[] };
+  tags?: boolean;
+}) {
+  const chat = t.layout === "chat";
+  const left = (t.panels?.left ?? (chat ? [] : defaults.left)).map(panelId);
+  const right = (t.panels?.right ?? (chat ? [] : defaults.right)).map(panelId);
+  return (
+    <Scaled>
+      <div
+        className={`ds-tsk${tags ? "" : " ds-tsk-notags"}`}
+        role="img"
+        aria-label={`${t.zh}整页示意`}
+      >
+        <div className="ds-tsk-paper">
+          <div className="ds-tsk-head">
+            <div className="ds-tsk-headl">
+              <Bar w={90} tone="faint" />
+              <Bar w={210} tone="ink" />
+            </div>
+            <div className="ds-tsk-headr">
+              <i className="ds-tsk-av av1" />
+              <i className="ds-tsk-av av2" />
+              <i className="ds-tsk-av av3" />
+              <span className="ds-tsk-btn" />
+            </div>
+            <Tag name="项目头" />
+          </div>
+          <div
+            className="ds-tsk-body"
+            style={{
+              gridTemplateColumns: chat
+                ? "372px minmax(0, 1fr)"
+                : `${left.length ? "252px " : ""}minmax(0, 1fr)${right.length ? " 344px" : ""}`,
+            }}
+          >
+            {chat ? (
+              <div className="ds-tsk-col">
+                <ChatColumn />
+                <Tag name="对话流" dim="372" />
+              </div>
+            ) : left.length ? (
+              <div className="ds-tsk-col">
+                {left.map((p) => (
+                  <div key={p} className="ds-tsk-sec">
+                    <small>{PANEL_ZH[p] ?? p}</small>
+                    {p === "stages" ? <StagesPanel /> : <ArtifactsPanel />}
+                  </div>
+                ))}
+                <Tag name="左栏" dim="260" ids={left.join(" · ")} />
+              </div>
+            ) : null}
+            <div className="ds-tsk-main">
+              {chat ? (
+                <div className="ds-tsk-flowbar">
+                  {["需求", "生成", "试用"].map((x, i) => (
+                    <span key={x} className={i === 2 ? "on" : ""}>
+                      {x}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="ds-tsk-sheet">
+                <Viewer id={t.id} />
+              </div>
+              <Tag name="主区" dim="≥ 400" />
+            </div>
+            {right.length ? (
+              <div className="ds-tsk-col">
+                {right.length > 1 ? (
+                  <div className="ds-tsk-tabs">
+                    {right.map((p, i) => (
+                      <span key={p} className={i === 0 ? "on" : ""}>
+                        {PANEL_ZH[p] ?? p}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <small className="ds-tsk-sectitle">{PANEL_ZH[right[0] ?? ""] ?? right[0]}</small>
+                )}
+                <ThreadCards />
+                <Tag name="右栏" dim="352" ids={right.join(" · ")} />
+              </div>
+            ) : null}
+          </div>
+          <div className="ds-tsk-turn">
+            <span className="ds-tsk-chip ok wide" />
+            <Bar w={240} tone="faint" />
+            <Tag name="回合栏" />
+          </div>
+        </div>
+      </div>
+    </Scaled>
+  );
+}

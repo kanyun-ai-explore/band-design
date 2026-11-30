@@ -1,0 +1,408 @@
+/* 视图一节的示意图（从旧站的 site.css 搬来，选择器改挂在 .ds-md 下） */
+/* ===== 规范页里的示意图（视图一节）：只用令牌，浅色深色都跟着走 ===== */
+.ds-md .spec-fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin: 20px 0 28px;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--sunk);
+}
+.ds-md .spec-fig.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-md .spec-fig.wide .pa-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ds-md .spec-fig.wide .pa-notes li + li {
+  margin-top: 0;
+}
+.ds-md .spec-fig i {
+  display: block;
+  font-style: normal;
+}
+.ds-md .pa-notes {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.ds-md .pa-notes li + li {
+  margin-top: 10px;
+}
+.ds-md .pa-notes b {
+  color: var(--ink);
+  font-weight: 600;
+  margin-right: 4px;
+}
+/* 面板构成 */
+.panel-anat {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  counter-reset: none;
+}
+.pa-cap {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pa-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+.pa-row span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pa-row span.m {
+  font-family: var(--mono);
+}
+.pa-row .d {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+  flex: none;
+}
+.pa-row.done .d {
+  background: var(--ink);
+  box-shadow: none;
+}
+.pa-row.cur,
+.pa-row.sel {
+  background: var(--fill-2);
+}
+.pa-row.cur .d {
+  box-shadow: inset 0 0 0 1.5px var(--wait), inset 0 0 0 3.5px var(--panel), inset 0 0 0 7px
+    var(--wait);
+}
+.pa-row:not(.cur, .sel):hover {
+  background: var(--fill);
+}
+.pa-card {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+}
+.pa-card b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pa-card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* 查看器构成 */
+.viewer-anat {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: 12px;
+  color: var(--ink);
+}
+.va-bar,
+.va-tool {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.va-bar b {
+  font-size: 13px;
+}
+.va-sel,
+.va-btn,
+.va-addr {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fill-2);
+  white-space: nowrap;
+}
+.va-addr {
+  font-family: var(--mono);
+  background: var(--sunk);
+}
+.va-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--fill-2);
+}
+.va-seg i {
+  padding: 1px 8px;
+  border-radius: 5px;
+}
+.va-seg i.on {
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.va-tool .ic {
+  color: var(--muted);
+}
+.va-st {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.va-bar .sp,
+.va-tool .sp {
+  flex: 1;
+}
+.va-page {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+}
+.va-page b {
+  font-size: 15px;
+}
+.va-page span {
+  color: var(--muted);
+}
+.va-page .va-pin {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--panel);
+  background: var(--wait);
+  box-shadow: 0 0 0 2px var(--panel), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+/* 层级 */
+.ds-md .layers-fig {
+  position: relative;
+  display: block;
+  height: 220px;
+}
+.lf {
+  position: absolute;
+  border-radius: var(--r-lg);
+}
+.lf span {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lf-page {
+  inset: 24px 24px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.lf-pop {
+  left: 60px;
+  top: 70px;
+  width: 170px;
+  height: 90px;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+}
+.lf-scrim {
+  inset: 24px 24px 24px 46%;
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  background: var(--scrim);
+}
+.lf-dialog {
+  left: 56%;
+  top: 48px;
+  width: 30%;
+  height: 100px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+}
+.lf-note {
+  position: absolute;
+  bottom: 40px;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+}
+.lf-note.l {
+  left: 48px;
+  right: 56%;
+}
+.lf-note.r {
+  left: calc(46% + 24px);
+  right: 48px;
+  color: var(--ink);
+}
+/* 选中联动 */
+.ds-md .sel-fig {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
+  align-items: center;
+}
+.sf-a,
+.sf-t {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+}
+.sf-a small,
+.sf-t small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sf-b {
+  display: grid;
+  gap: 10px;
+}
+.sf-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.sf-cards i {
+  height: 34px;
+  border-radius: 6px;
+  background: var(--fill-2);
+}
+.sf-cards i.on {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.sf-mid {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ds-md .sf-mid code {
+  font-size: 11px;
+}
+.sf-mid::before,
+.sf-mid::after {
+  content: "→";
+  color: var(--muted);
+}
+.sf-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.sf-track i {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--fill-2);
+}
+.sf-track i.on {
+  background: var(--accent-soft);
+}
+.sf-track em {
+  position: absolute;
+  left: 30%;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--accent);
+}
+.sf-list {
+  display: grid;
+  gap: 4px;
+}
+.sf-list i {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--fill-2);
+}
+.sf-list i:last-child {
+  width: 70%;
+}
+@media (max-width: 760px) {
+  .ds-md .spec-fig,
+  .ds-md .sel-fig {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .ds-md .spec-fig.wide .pa-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf-note {
+    display: none;
+  }
+  .sf-mid::before,
+  .sf-mid::after {
+    content: "↓";
+  }
+}
+
+/* 插件设计清单：每条前面一个空的勾选框，读的人照着打勾 */
+.checklist-page .ds-md ul {
+  padding-left: 0;
+  list-style: none;
+}
+.checklist-page .ds-md ul li {
+  position: relative;
+  padding-left: 30px;
+}
+.checklist-page .ds-md ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+}
+
+/* 表格里的类名、令牌不从中间断开；表格放不下时在表格里横向滚动 */
+.ds-content-page .ds-md td code {
+  white-space: nowrap;
+}
+
+/* 演示块与示意图之间的留白 */
+.ds-contentdemo,
+.ds-narrowdemo,
+.ds-contentstage {
+  margin: 20px 0 28px;
+}
+.ds-contentstage-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ds-narrowdemo figcaption,
+.ds-contentdemo figcaption {
+  margin-top: 8px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}

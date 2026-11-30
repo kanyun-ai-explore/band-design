@@ -1,0 +1,110 @@
+/* 状态符号表（StatusGlyphs） */
+.ds-sg .ds-sg-tbl {
+  display: grid;
+}
+.ds-sg .ds-sg-g {
+  display: grid;
+  grid-template-columns: 96px 120px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 16px 4px;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.ds-sg .ds-sg-g:last-child {
+  border-bottom: 0;
+}
+.ds-sg .ds-sg-pair {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ds-sg .ds-sg-zoom {
+  transform: scale(3);
+  transform-origin: left center;
+  margin-right: 32px;
+}
+.ds-sg .ds-sg-nm {
+  font-size: var(--fs-row);
+  font-weight: 600;
+}
+.ds-sg .ds-sg-nm code {
+  display: block;
+  font: 400 var(--fs-caption) var(--mono);
+  color: var(--muted);
+  margin-top: 2px;
+}
+.ds-sg .ds-sg-mean {
+  font-size: var(--fs-ui);
+  color: var(--ink);
+  line-height: 1.6;
+}
+.ds-sg .ds-sg-mean small {
+  display: block;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+/* 旧站在 shadow DOM 里，components.css 的 .side 也落到了这一块上（行模板、min-height），一并照搬 */
+.ds-sg .ds-sg-side {
+  margin-top: 20px;
+  max-width: 320px;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  background: var(--side-solid);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  gap: 2px;
+}
+.ds-sg .ds-sg-sh {
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  padding: 4px 10px;
+  display: flex;
+  gap: 6px;
+}
+.ds-sg .ds-sg-sh b {
+  color: var(--warn);
+  font-weight: 600;
+}
+/* 下面两行照搬 Band Design 的侧栏行 .srow：7 与 9 是侧栏行的高度与圆角，属于控件尺寸 */
+.ds-sg .ds-sg-r {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: var(--fs-body);
+}
+.ds-sg .ds-sg-r.ds-sg-sel {
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-sg .ds-sg-r .ds-sg-t {
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+.ds-sg .ds-sg-r .ds-sg-n {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-sg .ds-sg-r .ds-sg-n.ds-sg-b {
+  font-weight: 600;
+}
+/* 表里画在页面底色上，不是侧栏底色，后台点外面那圈「挖空」要去掉 */
+.ds-sg .ds-sg-tbl .glyph.bgwork::before {
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .ds-sg .ds-sg-g {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .ds-sg .ds-sg-g .ds-sg-mean {
+    grid-column: 1 / -1;
+  }
+  .ds-sg .ds-sg-zoom {
+    display: none;
+  }
+}

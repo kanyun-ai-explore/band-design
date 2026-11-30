@@ -1,0 +1,70 @@
+/* 令牌样张（Tokens）。旧站用 !important 压正文样式，这里同样要压 .ds-md 的正文样式，保留。 */
+.ds-tk {
+  list-style: none;
+  margin: 16px 0 24px !important;
+  padding: 0 !important;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.ds-tk li {
+  margin: 0 !important;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.ds-tk .ds-tk-sample {
+  display: block;
+  height: 56px;
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.ds-tk-radius .ds-tk-sample {
+  background: var(--fill-2);
+  box-shadow: none;
+}
+.ds-tk-shadow .ds-tk-sample {
+  background: var(--panel);
+  margin: 6px;
+  border-radius: var(--r-lg);
+}
+.ds-tk-motion .ds-tk-sample {
+  position: relative;
+  height: 28px;
+  background: var(--fill);
+  box-shadow: none;
+  border-radius: 999px;
+}
+.ds-tk-motion .ds-tk-sample i {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: ds-tk-slide var(--d) var(--e) infinite alternate;
+}
+@keyframes ds-tk-slide {
+  to {
+    left: calc(100% - 21px);
+  }
+}
+.ds-tk .ds-tk-nm {
+  font-size: 13px !important;
+  background: none !important;
+  padding: 0 !important;
+  color: var(--ink) !important;
+}
+.ds-tk .ds-tk-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tk-motion .ds-tk-sample i {
+    animation: none;
+  }
+}

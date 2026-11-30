@@ -1,0 +1,43 @@
+/* 内容页演示的外壳。旧站的演示在 shadow DOM 里，正文样式进不去；这里画在正文里，
+   各演示的规则一律写成「根类 + 类」（0,2,0），压过正文的 .ds-article / .ds-md 规则（最高 0,1,2）。 */
+.ds-el {
+  margin: 20px 0 28px;
+}
+
+/* 原 shadow host 的基础样式 */
+.ds-es {
+  display: block;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ds-es,
+.ds-es *,
+.ds-es *::before,
+.ds-es *::after {
+  box-sizing: border-box;
+}
+.ds-es[data-paused] *,
+.ds-es[data-paused] *::before,
+.ds-es[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-es *,
+  .ds-es *::before,
+  .ds-es *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 正文的行高与行内代码底色不进演示：演示里没有一条规则设这几项，所以按旧站的样子还原 */
+.ds-es.ds-es :is(p, li) {
+  line-height: inherit;
+}
+.ds-es.ds-es code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}

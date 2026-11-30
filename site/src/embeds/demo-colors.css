@@ -1,0 +1,119 @@
+/* 颜色演示（DemoColors） */
+.ds-dc .ds-dc-card {
+  background: var(--panel);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card);
+  padding: 20px 20px 12px;
+  display: grid;
+  gap: 8px;
+}
+.ds-dc .ds-dc-staff {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ds-dc .ds-dc-staff line {
+  stroke: var(--ink);
+  stroke-opacity: 0.32;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.ds-dc .ds-dc-head ellipse {
+  fill: var(--c);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-20deg);
+  transition: transform var(--eighth) var(--ease);
+}
+.ds-dc .ds-dc-head .ds-dc-halo {
+  fill: var(--c);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition: opacity var(--beat) var(--ease), transform var(--beat) var(--ease);
+}
+.ds-dc .ds-dc-head.ds-dc-on .ds-dc-halo {
+  opacity: 0.16;
+  transform: scale(1.5);
+}
+.ds-dc .ds-dc-head.ds-dc-on ellipse {
+  transform: rotate(-20deg) scale(1.15);
+}
+.ds-dc .ds-dc-voices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.ds-dc .ds-dc-voices li {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 7.5em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  transition: background var(--eighth) var(--ease);
+  outline: none;
+}
+.ds-dc .ds-dc-voices li.ds-dc-on {
+  background: var(--fill);
+}
+.ds-dc .ds-dc-voices li:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.ds-dc .ds-dc-sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.ds-dc .ds-dc-nm {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.ds-dc .ds-dc-nm b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ds-dc .ds-dc-nm code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.ds-dc .ds-dc-mn {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ds-dc .ds-dc-ex {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+}
+.ds-dc .ds-dc-needs {
+  font-size: 13px;
+  color: var(--warn);
+  font-weight: 500;
+}
+.ds-dc .ds-dc-failed {
+  font-size: 13px;
+  color: var(--bad);
+  font-weight: 500;
+}
+.ds-dc .av.bot svg {
+  fill: currentColor;
+}
+@media (max-width: 560px) {
+  .ds-dc .ds-dc-voices li {
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .ds-dc .ds-dc-mn {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}

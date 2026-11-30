@@ -1,0 +1,1726 @@
+/**
+ * 设计站上的 React 示例：一个组件一个 demo，只演示由 props 决定画什么的那一层。
+ *
+ * 不读 ctx、不发请求。读 ctx 的组件（发送框、状态消息、审核中心、用量页）不在这里——它们演的是与宿主的状态机，
+ * 不是外观，留在本地宿主（`band dev`）与原型里。加组件时在这里加一个 demo，页面上加一节。
+ */
+import {
+  AgentAvatar,
+  AgentRun,
+  type AgentRunTurn,
+  AgentTrace,
+  Avatar,
+  BandMark,
+  Combobox,
+  type ComboboxItem,
+  Composer,
+  ConfirmDialog,
+  type Draft,
+  emptyDraft,
+  Dialog,
+  ErrorNote,
+  type FilterGroup,
+  FilterMenu,
+  type FilterSelection,
+  Glyph,
+  type GlyphKind,
+  Icon,
+  InfoNote,
+  LogoLockup,
+  Menu,
+  type MenuEntry,
+  type MessageReaction,
+  PaneHeader,
+  type PersonDirectory,
+  PersonPicker,
+  type PickerPerson,
+  SettingsActions,
+  SettingsDanger,
+  SettingsDangerRow,
+  SettingsDialog,
+  SettingsEmpty,
+  SettingsFacts,
+  SettingsField,
+  SettingsForm,
+  type SettingsGroup,
+  SettingsHead,
+  SettingsLayout,
+  SettingsLoading,
+  SettingsNoAccess,
+  SettingsReadError,
+  SettingsRow,
+  SettingsRows,
+  SettingsSaveState,
+  SettingsSection,
+  TagInput,
+  ToastHost,
+  Tooltip,
+  WorkshopEmblem,
+  WorkshopIcon,
+  dismissAllToasts,
+  filterRows,
+  memberOrder,
+  Message,
+  toast,
+} from "band-design";
+import {
+  Markdown,
+  MarkdownInput,
+  markdownPlainText,
+  useMarkdownPreview,
+} from "band-design";
+import type { TurnState } from "@kanyun-ai-infra/band-plugin-sdk";
+// 与本文件手画的 Plus、Search 撞名，按页面上说的规矩给图标起别名
+import { Check, Copy, Plus as PlusIcon, Search as SearchIcon, Trash2 } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type Root, createRoot } from "react-dom/client";
+
+/** 夹具成员：形状和成员列表里的一项一样（`MemberView`），数据全是虚构的。 */
+type Member = {
+  actor: { kind: "human" | "agent"; id: string };
+  displayName: string;
+  roles: string[];
+};
+
+const PEOPLE: Member[] = [
+  { actor: { kind: "human", id: "wang" }, displayName: "王敏", roles: ["owner"] },
+  { actor: { kind: "human", id: "chen" }, displayName: "陈一", roles: ["maintainer"] },
+  { actor: { kind: "human", id: "lin" }, displayName: "Lin", roles: ["member"] },
+];
+
+const AGENTS: Member[] = [
+  { actor: { kind: "agent", id: "rondo" }, displayName: "Rondo", roles: ["agent"] },
+  { actor: { kind: "agent", id: "builder" }, displayName: "建站助手", roles: ["agent"] },
+  { actor: { kind: "agent", id: "media" }, displayName: "媒体助手", roles: ["agent"] },
+];
+
+/** 头像：人按成员顺序取底色；Agent 画符头或它自己的乐器。 */
+function Avatars() {
+  const order = memberOrder(PEOPLE);
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        {PEOPLE.map((m) => (
+          <span className="rd-cell" key={m.actor.id}>
+            <Avatar id={m.actor.id} name={m.displayName} size="md" order={order} decorative />
+            <span className="rd-label">{m.displayName}</span>
+          </span>
+        ))}
+      </div>
+      <div className="rd-row">
+        <Avatar id="wang" name="王敏" size="md" order={order} />
+        <Avatar id="wang" name="王敏" size="sm" order={order} />
+        <Avatar id="wang" name="王敏" size="xs" order={order} />
+      </div>
+      <div className="rd-row">
+        {AGENTS.map((m) => (
+          <span className="rd-cell" key={m.actor.id}>
+            <AgentAvatar id={m.actor.id} members={AGENTS} size="md" decorative />
+            <span className="rd-label">{m.displayName}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const GLYPHS: { kind: GlyphKind; label: string; note: string }[] = [
+  { kind: "working", label: "工作中", note: "电平条还在动" },
+  { kind: "needs", label: "需要你", note: "确认、批准、回答 Agent" },
+  { kind: "done", label: "有新结果", note: "交付了，你还没看" },
+  { kind: "seen", label: "已看过", note: "交付了，也看过了" },
+  { kind: "waiting", label: "待确认", note: "Agent 改完，等提意见的人确认" },
+  { kind: "queued", label: "排队", note: "还没轮到" },
+  { kind: "failed", label: "失败", note: "回合、构建或部署失败" },
+];
+
+/** 状态符号：一行最右边一个 16px 符号，含义由同一行的文字给出。 */
+function Glyphs() {
+  return (
+    <div className="rd-stack">
+      <div className="rd-list">
+        {GLYPHS.map((g) => (
+          <div className="rd-line" key={g.kind}>
+            <span>
+              {g.label}
+              <span className="rd-note">{g.note}</span>
+            </span>
+            <Glyph kind={g.kind} />
+          </div>
+        ))}
+        <div className="rd-line">
+          <span>
+            后台还有排着的回合
+            <span className="rd-note">在任意符号上加 bg</span>
+          </span>
+          <Glyph kind="working" bg />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 提示与面板头：读失败一条形状、一句说明、面板标题在左、筛选在右。 */
+function Notes() {
+  const [failed, setFailed] = useState(true);
+  return (
+    <div className="rd-stack">
+      {failed ? (
+        <ErrorNote retry={() => setFailed(false)}>产物列表没取到：网络断了</ErrorNote>
+      ) : (
+        <InfoNote>已重新读到产物列表</InfoNote>
+      )}
+      <ErrorNote>没发出去：不是这个项目的成员</ErrorNote>
+      <InfoNote>已经交给 Rondo 了</InfoNote>
+      <div className="rd-pane">
+        <PaneHeader title="产物">
+          <button type="button" className="btn sm">
+            全部版本
+          </button>
+        </PaneHeader>
+        <div className="rd-pane-body">标题在左，筛选与按钮在右；两侧的间距由组件自己留。</div>
+      </div>
+    </div>
+  );
+}
+
+/** ErrorNote：带「重试」的读失败、不带重试的操作失败、没有内容时什么也不画。 */
+function ErrorNotes() {
+  const [tries, setTries] = useState(0);
+  return (
+    <div className="rd-stack">
+      <ErrorNote retry={() => setTries((n) => n + 1)}>产物列表没取到：网络断了</ErrorNote>
+      <div className="rd-label">已点「重试」{tries} 次</div>
+      <ErrorNote>没发出去：不是这个项目的成员</ErrorNote>
+    </div>
+  );
+}
+
+/** WorkshopEmblem：48 及以上是带流派名的完整版；更小退回乐器简版；认不出的退回标志。 */
+function WorkshopEmblems() {
+  return (
+    <div className="rd-row">
+      {(["genre:classical", "genre:jazz"] as const).map((icon) => (
+        <span className="rd-cell" key={icon}>
+          <WorkshopEmblem icon={icon} size={64} />
+          <span className="rd-label">64</span>
+        </span>
+      ))}
+      <span className="rd-cell">
+        <WorkshopEmblem icon="genre:jazz" size={40} />
+        <span className="rd-label">40</span>
+      </span>
+      <span className="rd-cell">
+        <WorkshopEmblem icon="band:custom" size={48} />
+        <span className="rd-label">认不出</span>
+      </span>
+    </div>
+  );
+}
+
+/** 工坊 icon：小号只画乐器，48 及以上是带流派名的完整版；认不出的图标退回标志简版。 */
+function Icons() {
+  const genres = ["genre:classical", "genre:jazz", "genre:rock", "genre:electronic"];
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        {genres.map((icon) => (
+          <span className="rd-cell" key={icon}>
+            <WorkshopIcon icon={icon} size={20} tile />
+            <span className="rd-label">{icon.slice("genre:".length)}</span>
+          </span>
+        ))}
+        <span className="rd-cell">
+          <WorkshopIcon icon="band:custom" size={20} tile />
+          <span className="rd-label">认不出</span>
+        </span>
+      </div>
+      <div className="rd-row">
+        {genres.slice(0, 2).map((icon) => (
+          <WorkshopEmblem key={icon} icon={icon} size={48} />
+        ))}
+        <WorkshopEmblem icon="band:custom" size={48} />
+      </div>
+    </div>
+  );
+}
+
+/** 通用线构图标：Icon 包一个 lucide 图标，管尺寸、线宽与读屏；颜色跟着文字走。 */
+function LineIcons() {
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        {([16, 20, 24] as const).map((size) => (
+          <span className="rd-cell" key={size}>
+            <Icon icon={SearchIcon} size={size} />
+            <span className="rd-label">{size}</span>
+          </span>
+        ))}
+      </div>
+      <div className="rd-row">
+        <button type="button" className="btn sm">
+          <Icon icon={PlusIcon} />
+          新建
+        </button>
+        <button type="button" className="btn sm">
+          <Icon icon={Copy} />
+          复制链接
+        </button>
+        <button type="button" className="iconbtn" aria-label="删除">
+          <Icon icon={Trash2} />
+        </button>
+        <span style={{ color: "var(--ok)" }}>
+          <Icon icon={Check} label="已保存" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** 标志：简版给头像位与图标，字标给页头，都是装饰性的，名字由旁边的文字给出。 */
+function Marks() {
+  return (
+    <div className="rd-row">
+      <BandMark size={20} />
+      <BandMark size={32} />
+      <span className="rd-lockup">
+        <LogoLockup />
+      </span>
+    </div>
+  );
+}
+
+// ─── 设置与表单（视图 · 设置、组件 · 表单）：数据全是虚构的 ─────────────────────────────
+
+const noop = () => {};
+const PERSONAL: SettingsGroup[] = [
+  {
+    group: "模型与凭据",
+    sections: [
+      { slug: "models", title: "模型配置", href: "#models", page: "models" },
+      { slug: "net", title: "网络凭据", href: "#net", page: "net" },
+    ],
+  },
+  {
+    group: "账号与连接",
+    sections: [
+      { slug: "connections", title: "我的连接", href: "#connections", page: "connections" },
+      { slug: "tokens", title: "平台 token", href: "#tokens", page: "tokens" },
+    ],
+  },
+  {
+    group: "通知",
+    sections: [{ slug: "reminders", title: "提醒", href: "#reminders", page: "reminders" }],
+  },
+];
+const PROJECT: SettingsGroup[] = [
+  {
+    group: "人",
+    sections: [
+      { slug: "members", title: "成员", href: "#members", page: "members" },
+      { slug: "visibility", title: "谁能看", href: "#visibility", page: "visibility" },
+    ],
+  },
+  {
+    group: "协作",
+    sections: [
+      { slug: "approval", title: "批准", href: "#approval", page: "approval" },
+      { slug: "notify", title: "通知渠道", href: "#notify", page: "notify" },
+    ],
+  },
+  {
+    group: "Agent",
+    sections: [
+      { slug: "models", title: "模型与凭据", href: "#pmodels", page: "pmodels" },
+      { slug: "memory", title: "记忆", href: "#memory", page: "memory" },
+    ],
+  },
+];
+
+/** 设置外框占一块固定高度的舞台：滚动只在内容区。 */
+function Frame({ children }: { children: ReactNode }) {
+  return <div className="rd-settings">{children}</div>;
+}
+
+const tail = (t: string) => <code>····{t}</code>;
+
+/** 骨架：个人设置 · 模型配置列表。 */
+function SettingsList() {
+  return (
+    <Frame>
+      <SettingsLayout
+        navLabel="设置分区"
+        title="设置"
+        obj="只有你看得到这里"
+        groups={PERSONAL}
+        current="models"
+        backMobile={{ label: "设置", href: "#settings", page: "index" }}
+        onNavigate={noop}
+      >
+        <SettingsHead
+          title="模型配置"
+          desc="驱动 Claude Code 的主模型。key 保存后不再显示，只留末 4 位。"
+          action={
+            <button type="button" className="btn primary">
+              添加模型配置
+            </button>
+          }
+        />
+        <SettingsRows label="模型配置">
+          <SettingsRow
+            title="网关日常"
+            tags={<span className="chip">默认</span>}
+            meta={[
+              "模型网关",
+              <span key="tail">末 4 位 {tail("a3f9")}</span>,
+              "11-03 14:20 验证通过",
+              "2 个项目在用",
+            ]}
+            onOpen={noop}
+          />
+          <SettingsRow
+            title="备用"
+            meta={[
+              "DeepSeek",
+              <span key="tail">末 4 位 {tail("c1d2")}</span>,
+              "11-02 09:41 验证通过",
+              "还没有项目在用",
+            ]}
+            actions={
+              <button type="button" className="btn sm">
+                设为默认
+              </button>
+            }
+            onOpen={noop}
+          />
+          <SettingsRow
+            title="直连"
+            meta={["Anthropic API", <span key="tail">末 4 位 {tail("77e0")}</span>, "刚刚验证通过"]}
+            isNew
+            onOpen={noop}
+          />
+        </SettingsRows>
+      </SettingsLayout>
+    </Frame>
+  );
+}
+
+/** 详情：项目设置 · 一位成员。 */
+function SettingsDetail() {
+  const order = memberOrder(PEOPLE);
+  return (
+    <Frame>
+      <SettingsLayout
+        navLabel="项目设置分区"
+        title="项目设置"
+        groups={PROJECT}
+        current="members"
+        back={{ label: "成员", href: "#members", page: "members" }}
+        onNavigate={noop}
+      >
+        <SettingsHead title="陈一" desc="编辑 · 11-02 加入" />
+        <SettingsFacts
+          items={[
+            { key: "角色", value: "编辑" },
+            { key: "加入", value: "11-02，由王敏加入" },
+            { key: "本月用量", value: "¥42.10，8 个回合" },
+          ]}
+        />
+        <SettingsSection title="角色">
+          <label className="choice">
+            <input type="radio" className="radio" name="rd-role" defaultChecked />{" "}
+            编辑：能提意见、批准、交给 AI
+          </label>
+          <label className="choice">
+            <input type="radio" className="radio" name="rd-role" /> 只看：能看和评论
+          </label>
+        </SettingsSection>
+        <SettingsSection title="同组的人">
+          <SettingsRows label="同组的人">
+            {PEOPLE.map((m) => (
+              <SettingsRow
+                key={m.actor.id}
+                leading={
+                  <Avatar id={m.actor.id} name={m.displayName} size="md" order={order} decorative />
+                }
+                title={m.displayName}
+                meta={[m.roles[0] === "owner" ? "管理员" : "编辑"]}
+                onOpen={noop}
+              />
+            ))}
+          </SettingsRows>
+        </SettingsSection>
+        <SettingsDanger>
+          <SettingsDangerRow
+            title="移出项目"
+            note="意见和批准记录保留，之后可以重新加回来。"
+            action={
+              <button type="button" className="btn danger">
+                移出项目
+              </button>
+            }
+          />
+        </SettingsDanger>
+      </SettingsLayout>
+    </Frame>
+  );
+}
+
+/** 新增：个人设置 · 添加模型配置（选了服务商之后那一步）。 */
+function SettingsNew() {
+  const [key, setKey] = useState("");
+  return (
+    <Frame>
+      <SettingsLayout
+        navLabel="设置分区"
+        title="设置"
+        obj="只有你看得到这里"
+        groups={PERSONAL}
+        current="models"
+        back={{ label: "模型配置", href: "#models", page: "models" }}
+        onNavigate={noop}
+      >
+        <SettingsHead title="添加模型配置" desc="选服务商，只填 key，当场验证。" />
+        <SettingsForm label="添加模型配置">
+          <InfoNote>DeepSeek · 端点、模型由预设定好</InfoNote>
+          <SettingsField label="key" required hint="到服务商的开放平台创建，只收按量计费的 key。">
+            {(p) => (
+              <input
+                {...p}
+                className="field"
+                type="password"
+                placeholder="例如 sk- 开头的按量 key"
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+              />
+            )}
+          </SettingsField>
+          <SettingsField label="名称">
+            {(p) => <input {...p} className="field" placeholder="留空就用：DeepSeek" />}
+          </SettingsField>
+          <SettingsActions>
+            <button type="submit" className="btn primary" disabled={!key}>
+              保存并验证
+            </button>
+            <SettingsSaveState missing={key ? undefined : "还差 key 没填"} />
+          </SettingsActions>
+        </SettingsForm>
+      </SettingsLayout>
+    </Frame>
+  );
+}
+
+type ReadState = "load" | "empty" | "data" | "error" | "deny" | "off";
+const READ_STATES: [ReadState, string][] = [
+  ["load", "加载"],
+  ["empty", "空"],
+  ["data", "有数据"],
+  ["error", "读失败"],
+  ["deny", "没有权限"],
+  ["off", "环境没开通"],
+];
+
+/** 读取四态加两种权限状态：页头照常画，变的只有内容区。 */
+function SettingsStates() {
+  const [state, setState] = useState<ReadState>("load");
+  const add = (disabled = false) => (
+    <button type="button" className="btn primary" disabled={disabled}>
+      添加渠道
+    </button>
+  );
+  const body: Record<ReadState, ReactNode> = {
+    load: <SettingsLoading text="正在读取通知渠道…" />,
+    empty: (
+      <SettingsEmpty action={add()}>
+        还没有通知渠道。加一个以后，有人要批准、回合结束时会发到这里。
+      </SettingsEmpty>
+    ),
+    data: (
+      <SettingsRows label="通知渠道">
+        <SettingsRow title="产品组群" meta={["企业微信", "要批准、回合结束"]} onOpen={noop} />
+        <SettingsRow title="陈一" meta={["邮件", "只发要批准"]} onOpen={noop} />
+      </SettingsRows>
+    ),
+    error: <SettingsReadError retry={noop}>通知渠道没读出来：网络断了</SettingsReadError>,
+    deny: (
+      <SettingsNoAccess title="没有权限看通知渠道" action={{ label: "回到项目", onClick: noop }}>
+        只有项目管理员能看和改。要加渠道请找王敏。
+      </SettingsNoAccess>
+    ),
+    off: (
+      <SettingsNoAccess title="这个环境没有开通通知">
+        部署没有配置消息出口，通知渠道在这里用不了。
+      </SettingsNoAccess>
+    ),
+  };
+  const denied = state === "deny" || state === "off";
+  return (
+    <div className="rd-stack">
+      {/* biome-ignore lint/a11y/useSemanticElements: Band Design 的 .seg 是按钮组，fieldset 会带上浏览器的框与 legend 排版 */}
+      <div className="seg" role="group" aria-label="读取状态">
+        {READ_STATES.map(([k, label]) => (
+          <button type="button" key={k} aria-pressed={state === k} onClick={() => setState(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <Frame>
+        <SettingsLayout
+          navLabel="项目设置分区"
+          title="项目设置"
+          groups={PROJECT}
+          current="notify"
+          onNavigate={noop}
+        >
+          {denied ? null : (
+            <SettingsHead
+              title="通知渠道"
+              desc="有人要批准、回合结束时发到哪里。项目成员都看得到。"
+              action={state === "data" ? add() : state === "load" ? add(true) : undefined}
+            />
+          )}
+          {body[state]}
+        </SettingsLayout>
+      </Frame>
+    </div>
+  );
+}
+
+/** 字段行：必填、提示、出错、计数、只读。 */
+function FormFields() {
+  const [note, setNote] = useState("团队的配音账号，月底对账");
+  return (
+    <SettingsForm label="字段行">
+      <SettingsField label="渠道地址" required hint="企业微信群机器人的 webhook 地址。">
+        {(p) => <input {...p} className="field" placeholder="例如 https://hooks.example.com/…" />}
+      </SettingsField>
+      <SettingsField label="生效域名" required error="只写域名，不带 https:// 和路径">
+        {(p) => <input {...p} className="field" defaultValue="https://api.example.com/v1" />}
+      </SettingsField>
+      <SettingsField label="备注" count={`${note.length} / 200`} over={note.length > 200}>
+        {(p) => (
+          <textarea
+            {...p}
+            className="field"
+            rows={2}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        )}
+      </SettingsField>
+      <SettingsField label="端点" hint="由预设定好。">
+        {(p) => <input {...p} className="field" readOnly value="api.example.com/anthropic" />}
+      </SettingsField>
+      <SettingsActions>
+        <button type="submit" className="btn primary" disabled>
+          保存
+        </button>
+        <SettingsSaveState missing="还差渠道地址没填" />
+      </SettingsActions>
+    </SettingsForm>
+  );
+}
+
+/** 三档保存反馈都能点：第一下演示失败，第二下成功。 */
+function FormSave() {
+  const [on, setOn] = useState(false);
+  const [lock, setLock] = useState(false);
+  const [t1, setT1] = useState<"" | "saved" | "failed">("");
+  const [n1, setN1] = useState(0);
+  const [name, setName] = useState("春季海报");
+  const [t2, setT2] = useState<"" | "saving" | "saved" | "failed">("");
+  const [n2, setN2] = useState(0);
+  const [t3, setT3] = useState<"" | "checking" | "ok" | "failed">("");
+  const [n3, setN3] = useState(0);
+  useEffect(() => {
+    if (t1 !== "saved" && t2 !== "saved") return;
+    const timer = setTimeout(() => {
+      setT1((v) => (v === "saved" ? "" : v));
+      setT2((v) => (v === "saved" ? "" : v));
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [t1, t2]);
+  return (
+    <div className="rd-stack rd-form">
+      <SettingsSection title="即改即存">
+        <SettingsActions>
+          <label className="choice">
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              checked={on}
+              aria-checked={on}
+              disabled={lock}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setOn(next);
+                setLock(true);
+                setTimeout(() => {
+                  setLock(false);
+                  if (n1 % 2 === 0) {
+                    setOn(!next);
+                    setT1("failed");
+                  } else setT1("saved");
+                  setN1((n) => n + 1);
+                }, 600);
+              }}
+            />
+            回合结束时提醒我
+          </label>
+          {t1 === "saved" ? <SettingsSaveState saved /> : null}
+        </SettingsActions>
+        {t1 === "failed" ? (
+          <SettingsSaveState failed="没保存：网络断了，开关回到了原来的位置" />
+        ) : null}
+      </SettingsSection>
+      <SettingsSection title="点保存">
+        <SettingsForm
+          label="点保存"
+          onSubmit={() => {
+            setT2("saving");
+            setTimeout(() => {
+              setT2(n2 % 2 === 0 ? "failed" : "saved");
+              setN2((n) => n + 1);
+            }, 800);
+          }}
+        >
+          <SettingsField label="项目名">
+            {(p) => (
+              <input
+                {...p}
+                className="field"
+                value={name}
+                disabled={t2 === "saving"}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+          </SettingsField>
+          <SettingsActions>
+            <button type="submit" className="btn primary" disabled={t2 === "saving"}>
+              {t2 === "saving" ? "正在保存…" : "保存"}
+            </button>
+            <SettingsSaveState
+              saved={t2 === "saved"}
+              failed={t2 === "failed" ? "没保存：同名的项目已经有了" : undefined}
+            />
+          </SettingsActions>
+        </SettingsForm>
+      </SettingsSection>
+      <SettingsSection title="校验后保存">
+        <SettingsForm
+          label="校验后保存"
+          onSubmit={() => {
+            setT3("checking");
+            setTimeout(() => {
+              setT3(n3 % 2 === 0 ? "failed" : "ok");
+              setN3((n) => n + 1);
+            }, 1000);
+          }}
+        >
+          <SettingsField label="key" required>
+            {(p) => <input {...p} className="field" type="password" defaultValue="sk-demo-0000" />}
+          </SettingsField>
+          <SettingsActions>
+            <button type="submit" className="btn primary" disabled={t3 === "checking"}>
+              {t3 === "checking" ? "正在验证…" : "保存并验证"}
+            </button>
+            <SettingsSaveState
+              saving={
+                t3 === "checking"
+                  ? "正在用这个 key 向服务商发一次请求"
+                  : t3 === "ok"
+                    ? "已验证，回到列表时新行浅绿底"
+                    : undefined
+              }
+              failed={
+                t3 === "failed"
+                  ? "没保存：服务商没有接受这个 key。检查 key 是否完整、有没有被作废，改好后再点「保存并验证」。"
+                  : undefined
+              }
+            />
+          </SettingsActions>
+        </SettingsForm>
+      </SettingsSection>
+    </div>
+  );
+}
+
+/** 离开确认与危险操作确认。 */
+function FormDialogs() {
+  const [open, setOpen] = useState<"" | "leave" | "danger">("");
+  const close = () => setOpen("");
+  return (
+    <div className="rd-row">
+      <button type="button" className="btn" onClick={() => setOpen("leave")}>
+        离开这一页（有没保存的内容）
+      </button>
+      <button type="button" className="btn danger" onClick={() => setOpen("danger")}>
+        移出成员
+      </button>
+      {open === "leave" ? (
+        <SettingsDialog
+          title="放弃没保存的内容？"
+          onClose={close}
+          actions={
+            <>
+              <button type="button" className="btn" onClick={close}>
+                继续填写
+              </button>
+              <button type="button" className="btn primary" onClick={close}>
+                放弃并离开
+              </button>
+            </>
+          }
+        >
+          <p>这一页填的内容还没保存，离开后不会留在这里，也不会存在浏览器里。</p>
+        </SettingsDialog>
+      ) : null}
+      {open === "danger" ? (
+        <SettingsDialog
+          title="把陈一移出项目？"
+          onClose={close}
+          actions={
+            <>
+              <button type="button" className="btn" onClick={close}>
+                取消
+              </button>
+              <button type="button" className="btn danger" onClick={close}>
+                移出项目
+              </button>
+            </>
+          }
+        >
+          <p>陈一不能再打开这个项目，提过的意见和批准记录保留。之后可以重新加回来。</p>
+        </SettingsDialog>
+      ) : null}
+    </div>
+  );
+}
+
+/** 输入类控件的夹具：成员与产物，全是虚构的。 */
+const PICK_ITEMS: ComboboxItem[] = [
+  { value: "wang", label: "王敏", group: "成员", meta: "设计" },
+  { value: "chen", label: "陈一", group: "成员", meta: "研发", keywords: "chenyi" },
+  { value: "lin", label: "Lin", group: "成员", meta: "运营" },
+  { value: "zhou", label: "周岚", group: "成员", meta: "设计" },
+  { value: "poster", label: "春季海报", group: "产物", meta: "图片" },
+  { value: "landing", label: "活动落地页", group: "产物", meta: "网页" },
+  { value: "intro", label: "产品介绍片", group: "产物", meta: "视频" },
+];
+
+/** 可搜索的多选与单选；多选里查询没命中时可以新建。 */
+function Comboboxes() {
+  const [many, setMany] = useState<readonly string[]>(["wang"]);
+  const [one, setOne] = useState<readonly string[]>([]);
+  const [items, setItems] = useState<ComboboxItem[]>(PICK_ITEMS);
+  const [tags, setTags] = useState<readonly string[]>([]);
+  const [remote, setRemote] = useState<readonly string[]>([]);
+  const [fetching, setFetching] = useState<"ok" | "loading" | "error">("loading");
+  return (
+    <div className="rd-stack rd-wide rd-combos">
+      <div>
+        <div className="rd-label">多选：评审人和产物（试试搜「研发」或「chenyi」）</div>
+        <Combobox
+          label="评审对象"
+          items={items}
+          value={many}
+          onChange={setMany}
+          multiple
+          placeholder="搜成员或产物"
+        />
+      </div>
+      <div>
+        <div className="rd-label">单选：选中即关</div>
+        <Combobox label="负责人" items={PICK_ITEMS.slice(0, 4)} value={one} onChange={setOne} />
+      </div>
+      <div>
+        <div className="rd-label">可新建：查询没有同名项时多一行「新建」</div>
+        <Combobox
+          label="标签"
+          items={items.filter((i) => i.group === "产物")}
+          value={tags}
+          onChange={setTags}
+          multiple
+          onCreate={(name) => {
+            setItems((prev) => [...prev, { value: name, label: name, group: "产物" }]);
+            setTags((prev) => [...prev, name]);
+          }}
+        />
+      </div>
+      <div>
+        <div className="rd-label">
+          边搜边取：加载中、失败时已有候选照常列着（候选由调用方给，控件只画状态）
+        </div>
+        <div className="rd-stack">
+          {/* biome-ignore lint/a11y/useSemanticElements: Band Design 的 .seg 是按钮组，fieldset 会带上浏览器的框与 legend 排版 */}
+          <div className="seg" role="group" aria-label="取候选的状态">
+            {(
+              [
+                ["ok", "已取到"],
+                ["loading", "加载中"],
+                ["error", "失败"],
+              ] as const
+            ).map(([k, text]) => (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={fetching === k}
+                onClick={() => setFetching(k)}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          <Combobox
+            label="远程成员"
+            items={PICK_ITEMS.slice(0, 4)}
+            value={remote}
+            onChange={setRemote}
+            multiple
+            loading={fetching === "loading"}
+            error={fetching === "error" ? "读取成员失败，请稍后再搜" : undefined}
+            placeholder="点开看状态"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 数组值：回车或逗号确认一个，粘贴拆开，重复跳过。 */
+function TagInputs() {
+  const [tags, setTags] = useState<readonly string[]>(["五年级", "分数"]);
+  return (
+    <div className="rd-stack rd-wide">
+      <TagInput
+        label="适用标签"
+        value={tags}
+        onChange={setTags}
+        placeholder="输入后回车"
+        hint="粘贴「五年级, 分数」会拆成两个，重复的会跳过。"
+      />
+      <TagInput label="没有说明与初始值" value={[]} onChange={() => {}} disabled />
+    </div>
+  );
+}
+
+/** 演示用的虚构组织：两个部门，几个人。 */
+const PP_PEOPLE: readonly PickerPerson[] = [
+  { id: "lin.he", name: "林禾", path: "产品部 / 设计组", chain: "1/2/4" },
+  { id: "zhou.ye", name: "周野", path: "产品部 / 设计组", chain: "1/2/4" },
+  { id: "tang.mo", name: "唐墨", path: "产品部 / 研究组", chain: "1/2/5" },
+  { id: "shen.yu", name: "沈宇", path: "工程部", chain: "1/3" },
+];
+const PP_ORGS = [
+  { id: "2", name: "产品部", chain: "1/2", count: 3 },
+  { id: "3", name: "工程部", chain: "1/3", count: 1 },
+];
+const ppPage = (q: string) => ({
+  orgs: PP_ORGS.filter((o) => o.name.includes(q)),
+  people: PP_PEOPLE.filter((p) => p.name.includes(q) || p.id.includes(q)),
+});
+const PP_DIRECTORY: PersonDirectory = {
+  search: async (q) => ppPage(q.trim()),
+  browse: async (orgId) =>
+    orgId === null
+      ? { orgs: PP_ORGS, people: [] }
+      : { orgs: [], people: PP_PEOPLE.filter((p) => p.chain?.split("/").includes(orgId)) },
+  members: async (orgId) => {
+    const people = PP_PEOPLE.filter((p) => p.chain?.split("/").includes(orgId));
+    return { people, total: people.length };
+  },
+};
+
+/** 人员选择器：已选名单（可移出）加搜人、按部门进入的加人框；数据只经目录口子来。 */
+function PersonPickers() {
+  const [value, setValue] = useState<readonly PickerPerson[]>([PP_PEOPLE[0] as PickerPerson]);
+  return (
+    <div className="rd-stack rd-wide">
+      <PersonPicker
+        label="添加成员"
+        directory={PP_DIRECTORY}
+        value={value}
+        onChange={setValue}
+        max={20}
+        locked={{ "lin.he": "创建人" }}
+        confirmRemove
+        placeholder="搜姓名或 ldap，或按部门选"
+      />
+      <PersonPicker
+        label="只读名单"
+        directory={PP_DIRECTORY}
+        value={PP_PEOPLE.slice(1, 3)}
+        onChange={() => {}}
+        readOnly
+      />
+    </div>
+  );
+}
+
+/** 发送框：受控草稿，发出去只记一行，不接宿主。 */
+function Composers() {
+  const [draft, setDraft] = useState<Draft>(emptyDraft());
+  const [last, setLast] = useState("");
+  const [reply, setReply] = useState<Draft>(emptyDraft());
+  return (
+    <div className="rd-stack rd-wide">
+      <Composer
+        variant="prompt"
+        label="需求"
+        placeholder="说说要做什么，@ 成员，# 引用产物"
+        draft={draft}
+        onDraft={setDraft}
+        onSubmit={(d) => {
+          setLast(d.text);
+          setDraft(emptyDraft());
+        }}
+        hint="Enter 发送，Shift+Enter 换行"
+      />
+      {last ? <p className="ds-muted">刚发出：{last}</p> : null}
+      <Composer
+        variant="reply"
+        label="回复"
+        placeholder="回复这条意见"
+        submitText="回复"
+        draft={reply}
+        onDraft={setReply}
+        onSubmit={() => setReply(emptyDraft())}
+      />
+      <Composer
+        variant="comment"
+        label="评论"
+        draft={emptyDraft()}
+        onDraft={() => {}}
+        onSubmit={() => {}}
+        disabledReason="你在这个项目里不能提意见，只能查看。"
+      />
+    </div>
+  );
+}
+
+const FILTER_GROUPS: FilterGroup[] = [
+  {
+    key: "type",
+    label: "类型",
+    options: [
+      { value: "web", label: "网页" },
+      { value: "image", label: "图片" },
+      { value: "video", label: "视频" },
+    ],
+  },
+  {
+    key: "status",
+    label: "状态",
+    options: [
+      { value: "review", label: "待评审" },
+      { value: "approved", label: "已批准" },
+    ],
+  },
+];
+
+const FILTER_ROWS = [
+  { name: "活动落地页", type: "web", status: "review" },
+  { name: "春季海报", type: "image", status: "approved" },
+  { name: "产品介绍片", type: "video", status: "review" },
+  { name: "海报 B 版", type: "image", status: "review" },
+  { name: "官网首页", type: "web", status: "approved" },
+];
+
+/** 分组筛选：组内「或」、组间「且」，计数按其他分组的已选算。 */
+function FilterMenus() {
+  const [sel, setSel] = useState<FilterSelection>({ type: ["image"] });
+  const shown = filterRows(FILTER_ROWS, FILTER_GROUPS, sel);
+  return (
+    <div className="rd-stack rd-wide">
+      <FilterMenu groups={FILTER_GROUPS} rows={FILTER_ROWS} value={sel} onChange={setSel} />
+      <ul className="rd-list rd-results" aria-live="polite">
+        {shown.map((r) => (
+          <li key={r.name} className="rd-line">
+            <span>{r.name}</span>
+          </li>
+        ))}
+        {shown.length === 0 ? <li className="rd-note">没有符合条件的产物</li> : null}
+      </ul>
+    </div>
+  );
+}
+
+/** Toast：三种，动作与成功回执自动收起。舞台里不是整页浮层，把容器放回文档流。 */
+function Toasts() {
+  useEffect(() => () => dismissAllToasts(), []);
+  return (
+    <div className="rd-stack rd-toast">
+      <div className="rd-row">
+        <button type="button" className="btn" onClick={() => toast({ text: "已复制链接" })}>
+          成功
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            toast({
+              kind: "bad",
+              text: "没能收藏",
+              detail: "你可能已经没有这个项目的权限",
+              action: { label: "重试", onClick: () => toast({ text: "已收藏" }) },
+            })
+          }
+        >
+          失败（带重试）
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            const id = toast({ kind: "busy", text: "正在导出…" });
+            setTimeout(() => toast({ id, text: "已导出 3 个文件" }), 1500);
+          }}
+        >
+          进行中 → 成功
+        </button>
+      </div>
+      <ToastHost />
+    </div>
+  );
+}
+
+/** 演示里用的小图标：只画形状，名字由提示或 aria-label 给。 */
+function Dot3() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <circle cx="3.5" cy="8" r="1.3" fill="currentColor" />
+      <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+      <circle cx="12.5" cy="8" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+function Plus() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d="M8 3v10M3 8h10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+function Search() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10.2 10.2L13 13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Tooltip：图标按钮、带字的按钮、带快捷键各一个，外加「同一个按钮既有提示又弹菜单」。悬停停一会儿或 Tab 过去就出现。 */
+function Tooltips() {
+  const [picked, setPicked] = useState("（还没选）");
+  return (
+    <div className="rd-stack rd-tips">
+      <div className="rd-row">
+        <Tooltip label="新建项目">
+          <button type="button" className="iconbtn">
+            <Plus />
+          </button>
+        </Tooltip>
+        <Tooltip label="按住 Shift 可多选" side="bottom">
+          <button type="button" className="btn">
+            选择
+          </button>
+        </Tooltip>
+        <Tooltip label="搜索" shortcut="⌘K" side="right">
+          <button type="button" className="iconbtn">
+            <Search />
+          </button>
+        </Tooltip>
+        <Menu
+          label="项目操作"
+          trigger={
+            <Tooltip label="更多操作">
+              <button type="button" className="iconbtn">
+                <Dot3 />
+              </button>
+            </Tooltip>
+          }
+          items={[
+            { id: "rename", label: "重命名", onSelect: () => setPicked("重命名") },
+            { id: "copy", label: "复制链接", onSelect: () => setPicked("复制链接") },
+          ]}
+        />
+      </div>
+      <span className="rd-note" aria-live="polite">
+        最右一个按钮同时有提示和菜单。刚选了：{picked}
+      </span>
+    </div>
+  );
+}
+
+/** Menu：普通项、危险项、勾选项、分组、分隔线；选了什么写在旁边。 */
+function Menus() {
+  const [last, setLast] = useState("（还没选）");
+  const [notes, setNotes] = useState(true);
+  const [resolved, setResolved] = useState(false);
+  const say = (t: string) => () => setLast(t);
+  const items: MenuEntry[] = [
+    { id: "rename", label: "重命名", onSelect: say("重命名") },
+    { id: "copy", label: "复制链接", shortcut: "⌘L", onSelect: say("复制链接") },
+    { id: "export", label: "导出", hint: "含全部版本", onSelect: say("导出") },
+    { kind: "separator" },
+    {
+      kind: "group",
+      label: "显示",
+      items: [
+        {
+          kind: "check",
+          id: "notes",
+          label: "显示批注",
+          checked: notes,
+          onCheckedChange: (next) => {
+            setNotes(next);
+            setLast(`显示批注：${next ? "开" : "关"}`);
+          },
+        },
+        {
+          kind: "check",
+          id: "resolved",
+          label: "显示已解决",
+          checked: resolved,
+          onCheckedChange: (next) => {
+            setResolved(next);
+            setLast(`显示已解决：${next ? "开" : "关"}`);
+          },
+        },
+      ],
+    },
+    { kind: "separator" },
+    { id: "archive", label: "归档", disabled: true, onSelect: say("归档") },
+    { id: "delete", label: "删除", danger: true, onSelect: say("删除") },
+  ];
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <Menu
+          label="项目操作"
+          trigger={
+            <button type="button" className="btn">
+              项目操作
+            </button>
+          }
+          items={items}
+        />
+        <Menu
+          label="更多"
+          align="end"
+          trigger={
+            <button type="button" className="iconbtn" aria-label="更多">
+              <Dot3 />
+            </button>
+          }
+          items={items.slice(0, 3)}
+        />
+        <span className="rd-note" aria-live="polite">
+          刚选了：{last}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** AgentTrace 的夹具（形状同 `TurnState`，数据全是虚构的）：名字解析、阶段名与门禁也一并给出。 */
+const TRACE_AT = "2026-11-15T10:04:00.000Z";
+const traceOpts = {
+  elapsed: 96_000,
+  name: (id: string) => (id === "rondo" ? "Rondo" : id === "lin" ? "Lin" : id),
+  stageName: (id: string) => ({ draft: "草稿", review: "评审" })[id] ?? id,
+};
+
+/** 回合轨迹的四种状态：做完（等门禁）、进行中（带步骤与流水）、失败（可重试）、进行中没步骤（流水就是轨迹）。 */
+function AgentTraces() {
+  return (
+    <div className="rd-stack rd-wide rd-traces">
+      <div>
+        <div className="rd-label">进行中：步骤、流水、在做什么与已用</div>
+        <AgentTrace
+          turn={{
+            current: {
+              changeRequestId: "cr-1",
+              number: 10,
+              agent: "rondo",
+              threadIds: [],
+              summary: "把开场改一版",
+              steps: ["读意见", "改主视觉", "构建"],
+              step: 1,
+              log: ["在读 #1 · 意见", "在改 kv/night/title.svg"],
+              activity: {
+                note: "标题字重加到 700",
+                action: "在改 kv/night/title.svg",
+                at: TRACE_AT,
+              },
+              startedAt: TRACE_AT,
+              usualMs: 40_000,
+            },
+            last: null,
+            queue: [],
+          }}
+          {...traceOpts}
+        />
+      </div>
+      <div>
+        <div className="rd-label">做完：已交付，还在等「评审」这道门禁批准</div>
+        <AgentTrace
+          turn={{
+            current: null,
+            last: {
+              number: 8,
+              summary: "交付 v8",
+              at: TRACE_AT,
+              outcome: "delivered",
+              totalMs: 192_000,
+            },
+            queue: [],
+          }}
+          {...traceOpts}
+          gate="review"
+        />
+      </div>
+      <div>
+        <div className="rd-label">失败：红点写原因，指去回合栏重试</div>
+        <AgentTrace
+          turn={{
+            current: null,
+            last: {
+              number: 7,
+              summary: "字体缺失，没导出来",
+              at: TRACE_AT,
+              outcome: "failed",
+              reason: "字体缺失，没导出来",
+              retryStage: "draft",
+              totalMs: 40_000,
+            },
+            queue: [],
+          }}
+          {...traceOpts}
+        />
+      </div>
+      <div>
+        <div className="rd-label">进行中、宿主没给步骤：流水本身就是轨迹</div>
+        <AgentTrace
+          turn={{
+            current: {
+              changeRequestId: "cr-2",
+              number: 11,
+              agent: "rondo",
+              threadIds: [],
+              summary: "改落地页文案",
+              steps: [],
+              step: 0,
+              log: ["在读需求", "在改 index.html", "在跑构建"],
+              startedAt: TRACE_AT,
+            },
+            last: null,
+            queue: [],
+          }}
+          {...traceOpts}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Dialog：表单弹窗（里面能弹 toast）与带进行中状态的 ConfirmDialog。确认后由调用方关。 */
+function Dialogs() {
+  useEffect(() => () => dismissAllToasts(), []);
+  const [form, setForm] = useState(false);
+  const [name, setName] = useState("周报");
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const remove = () => {
+    setBusy(true);
+    // 演示：模拟一次要等 1.5 秒的请求；真的请求失败时留在这里重试，不关
+    setTimeout(() => {
+      setBusy(false);
+      setAsk(false);
+      toast({ text: "已删除「周报」" });
+    }, 1500);
+  };
+  return (
+    <div className="rd-stack rd-toast">
+      <div className="rd-row">
+        <button type="button" className="btn" onClick={() => setForm(true)}>
+          重命名工坊…
+        </button>
+        <button type="button" className="btn" onClick={() => setAsk(true)}>
+          删除工坊…
+        </button>
+      </div>
+      <Dialog
+        open={form}
+        onOpenChange={setForm}
+        title="重命名工坊"
+        description="新名字会显示在所有项目里"
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => toast({ text: "草稿已保存", detail: "弹窗开着，这条画在它上面" })}
+            >
+              存为草稿
+            </button>
+            <button type="button" className="btn primary" onClick={() => setForm(false)}>
+              保存
+            </button>
+          </>
+        }
+      >
+        <input
+          className="field"
+          aria-label="工坊名称"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </Dialog>
+      <ConfirmDialog
+        open={ask}
+        onOpenChange={setAsk}
+        title="删除「周报」工坊？"
+        consequence="工坊里的 3 个项目会一起删掉，删除后找不回来。"
+        confirmLabel={busy ? "删除中…" : "删除工坊"}
+        danger
+        busy={busy}
+        onConfirm={remove}
+      />
+      <ToastHost />
+    </div>
+  );
+}
+
+/**
+ * AgentRun：只演示由 props 决定画什么的一层。不放 `startedAt`：「已用」按页面时钟走，截图门禁里每次读数不同；
+ * 走表与长回合提示由行为用例（`agent-run.behavior.test.tsx`）覆盖。
+ */
+const RUN_MEMBERS = [
+  { actor: { kind: "human" as const, id: "u1" }, displayName: "王敏", roles: ["editor"] },
+];
+const RUN_BASE: AgentRunTurn = {
+  changeRequestId: "demo",
+  agent: "rondo",
+  summary: "处理意见 #4",
+  activity: { note: "标题字号调大一号，再核对一遍封面。", action: "在改 index.html" },
+  steps: [],
+  step: 0,
+};
+
+function AgentRuns() {
+  return (
+    <div style={{ display: "grid", gap: 20, maxWidth: 480 }}>
+      <AgentRun turn={RUN_BASE} members={RUN_MEMBERS} context="改「讲义」 · 回合 #3" />
+      <AgentRun
+        turn={{ ...RUN_BASE, steps: ["读素材", "改页面", "核对封面", "交付"], step: 2 }}
+        members={RUN_MEMBERS}
+        stop={
+          <button type="button" className="btn sm">
+            停止
+          </button>
+        }
+      />
+      <AgentRun
+        turn={{ ...RUN_BASE, stopping: { by: "u1" } }}
+        members={RUN_MEMBERS}
+        stop={
+          <button type="button" className="btn sm">
+            停止
+          </button>
+        }
+      />
+      <AgentRun
+        turn={{ ...RUN_BASE, activity: undefined }}
+        members={RUN_MEMBERS}
+        context="回合 #4"
+      />
+    </div>
+  );
+}
+
+/** Markdown 显示：两种疏密，加一块「被挡掉的」——原始 HTML、非 http(s) 链接、图片，都只留字。 */
+const MD_COMMENT =
+  "收到。**两处要改**：\n\n1. 标题换成「春季上新」\n2. 按钮文字改成 `立即查看`\n\n参考 [品牌规范](https://example.com/brand)。";
+const MD_DOCUMENT =
+  "## 发布说明\n\n这一版把评论和对话的正文统一成同一套显示。\n\n- 支持列表、引用、表格和代码\n- 链接只认 http(s)\n\n> 回车换行与否由 `breaks` 决定\n\n| 项 | 说明 |\n|---|---|\n| 标题 | 降两级排版 |";
+const MD_BLOCKED =
+  "<script>alert(1)</script>\n\n[点这里](javascript:alert(1)) 与 [邮件](mailto:a@example.com)，图片 ![封面图](https://example.com/cover.png) 只留替代文字。";
+
+function MarkdownDisplays() {
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-md">
+        <span className="rd-label">comment（评论、对话；回车换行）</span>
+        <Markdown text={MD_COMMENT} breaks />
+      </div>
+      <div className="rd-md">
+        <span className="rd-label">document（说明、记忆）</span>
+        <Markdown text={MD_DOCUMENT} density="document" />
+      </div>
+      <div className="rd-md">
+        <span className="rd-label">被挡掉的：HTML、非 http(s) 链接、图片</span>
+        <Markdown text={MD_BLOCKED} />
+      </div>
+      <p className="rd-note">摘要：{markdownPlainText(MD_COMMENT)}</p>
+    </div>
+  );
+}
+
+/** Markdown 输入框：boxed 与 fill 两种外观，另有禁用、只读与校验未过。 */
+function MarkdownInputs() {
+  const [a, setA] = useState(
+    "# 标题\n\n- 写的时候看到的\n- 就是发出去显示的\n\n点「预览」或按 ⌘⇧P 看看。",
+  );
+  const [b, setB] = useState("");
+  return (
+    <div className="rd-stack rd-wide">
+      <MarkdownInput label="发布说明" value={a} onChange={setA} placeholder="支持 Markdown" />
+      <MarkdownInput
+        label="修改说明"
+        appearance="fill"
+        value={b}
+        onChange={setB}
+        placeholder="fill：卡片与对话框里的表单"
+        minRows={3}
+      />
+      <MarkdownInput
+        label="禁用"
+        value="不能改，也不能切"
+        onChange={() => {}}
+        disabled
+        minRows={2}
+      />
+      <MarkdownInput
+        label="只读"
+        value="只读：能切到预览，**不能改**"
+        onChange={() => {}}
+        readOnly
+        minRows={2}
+      />
+      <MarkdownInput
+        label="校验未过"
+        value=""
+        onChange={() => {}}
+        invalid
+        placeholder="必填"
+        minRows={2}
+      />
+    </div>
+  );
+}
+
+/** 自带输入框的宿主（评论框）用 useMarkdownPreview：一颗按钮在发送键左边，预览区叠在文本框上。 */
+function MarkdownHost() {
+  const [text, setText] = useState("先看这条：\n每行一句，回车就是换行。");
+  const area = useRef<HTMLTextAreaElement>(null);
+  const preview = useMarkdownPreview({ value: text, breaks: true, inputRef: area });
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-md-box field-host" onKeyDown={preview.onKeyDown}>
+        <div {...preview.stackProps}>
+          <textarea
+            ref={area}
+            className="field bare"
+            aria-label="评论"
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          {preview.preview}
+        </div>
+        <div className="rd-row rd-md-bar">
+          <button {...preview.toggleProps} />
+          <button
+            type="button"
+            className="btn sm primary"
+            onClick={() => {
+              setText("");
+              preview.setPreviewing(false);
+            }}
+          >
+            发送
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 消息附件的演示缩略图：一张「步骤 3 截图」样子的小图（窗口条、标题、两行字、主按钮），颜色取演示所在位置
+ * 实际生效的令牌（预览台单独切深色时跟台子走），不手抄色值；台子或页面的 data-theme 一变就重画。
+ * 图片地址是 SVG 数据地址，不请求任何地址。
+ */
+function useTokenShot(ref: { current: HTMLElement | null }): string {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const draw = () => {
+      const cs = getComputedStyle(el);
+      const v = (n: string) => cs.getPropertyValue(n).trim() || "#888";
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><rect width='120' height='90' fill='${v("--sunk")}'/><rect x='8' y='8' width='104' height='74' rx='6' fill='${v("--panel")}' stroke='${v("--rule-strong")}'/><rect x='8' y='8' width='104' height='12' rx='6' fill='${v("--fill-2")}'/><circle cx='16' cy='14' r='2' fill='${v("--muted")}'/><circle cx='23' cy='14' r='2' fill='${v("--muted")}'/><rect x='16' y='30' width='56' height='6' rx='3' fill='${v("--ink")}'/><rect x='16' y='42' width='84' height='4' rx='2' fill='${v("--fill-2")}'/><rect x='16' y='50' width='70' height='4' rx='2' fill='${v("--fill-2")}'/><rect x='16' y='62' width='34' height='12' rx='4' fill='${v("--primary")}'/><rect x='56' y='62' width='26' height='12' rx='4' fill='${v("--accent-soft")}' stroke='${v("--accent")}'/></svg>`;
+      setUrl(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
+    };
+    draw();
+    const mo = new MutationObserver(draw);
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+      subtree: true,
+    });
+    return () => mo.disconnect();
+  }, [ref]);
+  return url;
+}
+
+/** Message：对方的一条带附件与回应、自己的一条带「更多」、一条系统消息。回应、复制、更多都真的能点，结果写在下面。 */
+function Messages() {
+  const shotRef = useRef<HTMLDivElement>(null);
+  const shot = useTokenShot(shotRef);
+  const me = { kind: "human", id: "zhou" } as const;
+  const names: Record<string, string> = { zhou: "周航", lin: "林晓", rondo: "Rondo" };
+  const [log, setLog] = useState("（还没操作）");
+  const [lin, setLin] = useState<MessageReaction[]>([
+    { emoji: "👀", actors: [{ kind: "agent", id: "rondo" }] },
+    { emoji: "🎉", actors: [{ kind: "human", id: "lin" }] },
+  ]);
+  const [mine, setMine] = useState<MessageReaction[]>([]);
+  // 演示：服务端回话要 400ms；真的写口失败时，胶囊退回原样并给「重试」
+  const react =
+    (set: (f: (r: MessageReaction[]) => MessageReaction[]) => void) =>
+    (emoji: MessageReaction["emoji"], on: boolean) =>
+      new Promise<void>((done) =>
+        setTimeout(() => {
+          set((rs) => {
+            const rest = rs.map((r) => ({
+              ...r,
+              actors: r.actors.filter(
+                (a) => !(on === false && a.id === me.id && r.emoji === emoji),
+              ),
+            }));
+            const hit = rest.find((r) => r.emoji === emoji);
+            if (!on) return rest.filter((r) => r.actors.length > 0);
+            if (hit) return rest.map((r) => (r === hit ? { ...r, actors: [...r.actors, me] } : r));
+            return [...rest, { emoji, actors: [me] }];
+          });
+          setLog(`${on ? "回应" : "取消回应"} ${emoji}`);
+          done();
+        }, 400),
+      );
+  const more = (what: string): MenuEntry[] => [
+    { id: "md", label: "复制为 Markdown", onSelect: () => setLog(`${what}：复制为 Markdown`) },
+    { id: "quote", label: "引用", onSelect: () => setLog(`${what}：引用`) },
+    { id: "link", label: "复制链接", onSelect: () => setLog(`${what}：复制链接`) },
+  ];
+  return (
+    <div className="rd-stack rd-msgs" ref={shotRef}>
+      <Message
+        key={shot}
+        message={{
+          id: "m1",
+          body: "封面和说明都改好了，**第 3 步点两次**才出结果。",
+          reactions: lin,
+        }}
+        me={me}
+        actorName={(a) => names[a.id] ?? a.id}
+        label="林晓的消息"
+        fit="bubble"
+        onReact={react(setLin)}
+        onCopy={(_t, ok) => setLog(ok ? "已复制" : "复制不了")}
+        moreActions={more("林晓的消息")}
+        attachments={{
+          items: [
+            { id: "a1", name: "步骤 3 截图.png", size: 184_320, image: true, opensInTab: true },
+            { id: "a2", name: "说明.pdf", size: 1_572_864, image: false, opensInTab: true },
+          ],
+          // 演示的缩略图：按令牌画的一张小截图（useTokenShot），跟浅深色走，不请求任何地址
+          resolveUrl: async () => shot,
+        }}
+      >
+        <div className="rd-bubble">封面和说明都改好了，第 3 步点两次才出结果。</div>
+      </Message>
+      <Message
+        message={{ id: "m2", body: "收到，我再看一遍。", reactions: mine }}
+        me={me}
+        actorName={(a) => names[a.id] ?? a.id}
+        label="我的消息"
+        fit="bubble"
+        onReact={react(setMine)}
+        moreActions={more("我的消息")}
+      >
+        <div className="rd-bubble rd-bubble-mine">收到，我再看一遍。</div>
+      </Message>
+      <Message
+        message={{ id: "m3", body: "Rondo 开始处理回合 #4", system: true }}
+        me={me}
+        label="系统消息"
+      >
+        <div className="rd-system">Rondo 开始处理回合 #4</div>
+      </Message>
+      <span className="rd-note" aria-live="polite">
+        刚才：{log}
+      </span>
+    </div>
+  );
+}
+
+export const DEMOS = {
+  avatars: Avatars,
+  glyphs: Glyphs,
+  notes: Notes,
+  icons: Icons,
+  "line-icons": LineIcons,
+  marks: Marks,
+  "settings-list": SettingsList,
+  "settings-detail": SettingsDetail,
+  "settings-new": SettingsNew,
+  "settings-states": SettingsStates,
+  "form-fields": FormFields,
+  "form-save": FormSave,
+  "form-dialogs": FormDialogs,
+  comboboxes: Comboboxes,
+  "tag-inputs": TagInputs,
+  "person-pickers": PersonPickers,
+  composers: Composers,
+  "markdown-display": MarkdownDisplays,
+  "markdown-inputs": MarkdownInputs,
+  "markdown-host": MarkdownHost,
+  "filter-menus": FilterMenus,
+  toasts: Toasts,
+  tooltips: Tooltips,
+  menus: Menus,
+  dialogs: Dialogs,
+  messages: Messages,
+  "agent-runs": AgentRuns,
+  "agent-traces": AgentTraces,
+  "error-notes": ErrorNotes,
+  "workshop-emblems": WorkshopEmblems,
+};
+
+export type DemoName = keyof typeof DEMOS;
+
+/** 把一个 demo 挂进宿主要的一块元素。样式由 ReactStage 抄进 shadow root。 */
+export function mountDemo(name: DemoName, into: HTMLElement): Root {
+  const Demo = DEMOS[name];
+  if (!Demo)
+    throw new Error(`没有名为「${name}」的 demo，可用的是 ${Object.keys(DEMOS).join("、")}`);
+  const root = createRoot(into);
+  root.render(<Demo />);
+  return root;
+}

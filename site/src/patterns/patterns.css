@@ -1,0 +1,1383 @@
+/*
+ * 页面模式（/patterns）的样式。
+ * 窗口外：原则、控制条、规则表，用站点页面系统。
+ * 窗口里：Band 外壳 + 三种骨架。宽档一律按主区宽度（容器 pm）判，不按屏幕：
+ *   宽 ≥960 · 中 720–959 · 窄 600–719 · 手机 <600。外壳另一条：窗口 ≤860 侧栏变抽屉（由组件按窗口宽度给 .is-compact）。
+ * 值不手抄：颜色、阴影、圆角、字号取 band-tokens；草案 token（--col-read、--col-content、--thirtysecond…）在 next.css 的 .ds-demo 上。
+ */
+
+/* ===== 窗口外：原则 ===== */
+.ds-pm .ds-pm-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
+  margin-top: 8px;
+}
+.ds-pm .ds-pm-lead {
+  max-width: 760px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+.ds-pm .ds-pm-rules ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-pm .ds-pm-rules li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+.ds-pm .ds-pm-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm .ds-pm-rules b {
+  display: block;
+  font-size: var(--fs-row);
+  font-weight: 600;
+  line-height: 22px;
+}
+.ds-pm .ds-pm-rules em {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  font-style: normal;
+}
+.ds-pm .ds-pm-rules p {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+.ds-pm .ds-pm-rules p > span {
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+.ds-pm .ds-pm-rules small {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+}
+.ds-pm .ds-pm-rules small svg {
+  flex: none;
+  color: var(--ok);
+  transform: translateY(1px);
+}
+.ds-pm .ds-pm-h2 {
+  margin: 56px 0 6px;
+}
+.ds-pm .ds-pm-bar {
+  margin: 20px 0 14px;
+}
+.ds-pm .ds-pm-readout {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm .ds-pm-readout b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ds-pm .ds-pm-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+
+/* 规则表：不画线，靠行距与一层浅底 */
+.ds-pm .ds-pm-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+}
+.ds-pm .ds-pm-table th {
+  padding: 0 12px 8px 0;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  text-align: left;
+}
+.ds-pm .ds-pm-table td {
+  padding: 9px 12px 9px 0;
+  vertical-align: top;
+  border: 0;
+}
+.ds-pm .ds-pm-table td:first-child {
+  padding-left: 12px;
+}
+.ds-pm .ds-pm-table th:first-child {
+  padding-left: 12px;
+}
+.ds-pm .ds-pm-table tbody tr:nth-child(odd) td {
+  background: var(--fill);
+}
+.ds-pm .ds-pm-table tbody tr td:first-child {
+  border-radius: var(--r) 0 0 var(--r);
+}
+.ds-pm .ds-pm-table tbody tr td:last-child {
+  border-radius: 0 var(--r) var(--r) 0;
+}
+.ds-pm .ds-pm-table th,
+.ds-pm .ds-pm-table td:first-child {
+  white-space: nowrap;
+}
+.ds-pm .ds-pm-table .num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm .ds-pm-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-pm .ds-pm-bullets {
+  max-width: 760px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+.ds-pm .ds-pm-bullets li {
+  margin: 0 0 8px;
+}
+@media (max-width: 900px) {
+  .ds-pm .ds-pm-rules ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-pm .ds-pm-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== 窗口：真宽度画，放不下整体缩小 ===== */
+.ds-pm .ds-pm-stage {
+  position: relative;
+  overflow: hidden;
+}
+.ds-pm .ds-pm-scaler {
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* 外壳：桌面上一列侧栏 248，主区是一张纸。next.css 里按屏幕宽度的几条在这里压住，窗口只认自己的宽度。 */
+.ds-pm .ds-pm-win {
+  height: 100%;
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+.ds-pm .ds-pm-win.is-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-pm .ds-pm-win .ds-n-side {
+  display: flex;
+  background: none;
+  box-shadow: none;
+  padding: 14px 10px;
+  overflow: auto;
+}
+.ds-pm .ds-pm-win .ds-pm-side-x {
+  margin-left: auto;
+}
+.ds-pm .ds-pm-ell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-pm .ds-pm-main {
+  container: pm / inline-size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 8px 8px 8px 4px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.ds-pm .ds-pm-win.is-compact .ds-pm-main {
+  margin: 8px;
+}
+
+/* 抽屉：≤860 侧栏从左边滑出，盖在罩上 */
+.ds-pm .ds-pm-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--layer-drawer) - 1);
+  border: 0;
+  padding: 0;
+  background: var(--scrim);
+  cursor: default;
+  animation: ds-n-fade var(--eighth) var(--ease);
+}
+.ds-pm .ds-pm-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--layer-drawer);
+  display: flex;
+  width: 272px;
+  max-width: calc(100% - 48px);
+  background: var(--side-solid);
+  box-shadow: var(--shadow-pop);
+  animation: ds-pm-drawer var(--eighth) var(--ease);
+}
+.ds-pm .ds-pm-drawer .ds-n-side {
+  flex: 1;
+}
+@keyframes ds-pm-drawer {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+/* ===== 一行控件：高 32、图标 16、字号 --fs-ui ===== */
+.ds-pm-win :is(.ds-pm-head, .ds-pm-tools, .ds-pm-wbhead) :is(.btn, .iconbtn) {
+  box-sizing: border-box;
+  height: 32px;
+  font-size: var(--fs-ui);
+}
+.ds-pm-win :is(.ds-pm-head, .ds-pm-tools, .ds-pm-wbhead) .btn {
+  padding: 0 12px;
+  gap: 6px;
+}
+.ds-pm-win :is(.ds-pm-head, .ds-pm-tools, .ds-pm-wbhead) .btn.ghost {
+  padding: 0 10px;
+}
+.ds-pm-win :is(.ds-pm-head, .ds-pm-tools, .ds-pm-wbhead) .iconbtn {
+  width: 32px;
+  flex: none;
+}
+.ds-pm-win :is(.btn, .iconbtn) svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ds-pm-win .iconbtn[aria-pressed="true"] {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.ds-pm-win .ds-pm-primary .badge {
+  margin-left: 2px;
+}
+.ds-pm-win .ds-pm-menubtn {
+  margin-left: -6px;
+}
+.ds-pm-win h2,
+.ds-pm-win h3 {
+  margin: 0;
+}
+
+/* 条目上的菜单：用整体演示那一份（.ds-n-menu），补一条危险项 */
+.ds-pm-win .ds-n-menu {
+  min-width: 184px;
+}
+.ds-pm-win .ds-n-menu button.danger {
+  color: var(--bad);
+}
+.ds-pm-win .ds-n-menu .badge,
+.ds-pm-win .ds-n-menu .kbd {
+  flex: none;
+}
+
+/* ===== 应用页（集合页、阅读页）共用：滚动区 + 内容列 ===== */
+.ds-pm-win .ds-pm-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 36px 40px 56px;
+}
+.ds-pm-win .ds-pm-col {
+  max-width: var(--col-content);
+  margin-inline: auto;
+}
+
+/* 页头：面包屑（第二层起）/ 标题行（标题 + 动作）/ 一行说明 */
+.ds-pm-win .ds-pm-head {
+  margin: 0 0 20px;
+}
+.ds-pm-win .ds-pm-crumbrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin: 0 0 8px;
+}
+.ds-pm-win .ds-pm-crumb {
+  min-width: 0;
+}
+.ds-pm-win .ds-pm-crumb ol {
+  flex-wrap: nowrap;
+}
+.ds-pm-win .ds-pm-back {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.ds-pm-win .ds-pm-back:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.ds-pm-win .ds-pm-back:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ds-pm-win .ds-pm-back svg {
+  width: 16px;
+  height: 16px;
+}
+.ds-pm-win .ds-pm-titlerow {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 40px;
+}
+.ds-pm-win .ds-pm-titlerow h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-pm-win .ds-pm-titlerow .ds-pm-menubtn + h1 {
+  margin-left: -16px;
+}
+.ds-pm-win .ds-pm-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.ds-pm-win .ds-pm-desc {
+  max-width: var(--col-read);
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+
+/* ===== 集合页：工具栏 ===== */
+.ds-pm-win .ds-pm-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 0 0 24px;
+}
+.ds-pm-win .ds-pm-grow {
+  flex: 1;
+}
+.ds-pm-win .ds-pm-tools.is-bulk {
+  padding: 4px 4px 4px 14px;
+  border-radius: var(--r);
+  background: var(--fill);
+  animation: ds-pm-swap var(--eighth) var(--ease);
+}
+.ds-pm-win .ds-pm-tools.is-bulk b {
+  margin-right: 8px;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm-win .ds-pm-bulk-q {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@container pm (max-width: 599px) {
+  .ds-pm-win .ds-pm-bulk-q {
+    display: none;
+  }
+}
+.ds-pm-win .ds-pm-tools.is-search {
+  animation: ds-pm-swap var(--eighth) var(--ease);
+}
+@keyframes ds-pm-swap {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+.ds-pm-win .ds-pm-search {
+  position: relative;
+  display: block;
+  width: 240px;
+}
+.ds-pm-win .ds-pm-search.is-wide {
+  flex: 1;
+  width: auto;
+}
+.ds-pm-win .ds-pm-search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.ds-pm-win .ds-pm-search .field {
+  height: 32px;
+  padding: 0 10px 0 32px;
+  font-size: var(--fs-ui);
+}
+.ds-pm-win .ds-pm-view {
+  display: inline-flex;
+  gap: 2px;
+}
+.ds-pm-win .ds-pm-more {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ===== 集合页：分节、网格、列表 ===== */
+.ds-pm-win .ds-pm-sec {
+  margin: 0 0 32px;
+}
+.ds-pm-win .ds-pm-sechead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 14px;
+}
+.ds-pm-win .ds-pm-sechead h2 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+.ds-pm-win .ds-pm-sechead > span {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-pm-win .ds-pm-sechead .ds-n-wschips {
+  align-self: center;
+}
+
+.ds-pm-win .ds-pm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 168px);
+  gap: 24px;
+  align-items: end;
+}
+.ds-pm-win .ds-pm-card {
+  position: relative;
+}
+.ds-pm-win .ds-pm-card > .ds-n-item {
+  width: 100%;
+}
+/* 条目上的动作：左上选择框、右上「⋯」，悬停或聚焦时出现；选中后选择框留着 */
+.ds-pm-win .ds-pm-card > .ds-pm-pick,
+.ds-pm-win .ds-pm-card > .ds-pm-more {
+  position: absolute;
+  top: 8px;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity var(--eighth) var(--ease-exit);
+}
+.ds-pm-win .ds-pm-card > .ds-pm-pick {
+  top: -8px;
+  left: -8px;
+  border-radius: 50%;
+}
+.ds-pm-win .ds-pm-card > .ds-pm-more {
+  right: 8px;
+}
+.ds-pm-win .ds-pm-pick {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.ds-pm-win .ds-pm-card > .ds-pm-pick {
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+}
+.ds-pm-win .ds-pm-card > .ds-pm-more .iconbtn {
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+}
+.ds-pm-win .ds-pm-card > .ds-pm-more .iconbtn:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
+.ds-pm-win .ds-pm-card:hover > :is(.ds-pm-pick, .ds-pm-more),
+.ds-pm-win .ds-pm-card:focus-within > :is(.ds-pm-pick, .ds-pm-more),
+.ds-pm-win .ds-pm-card.is-picked > .ds-pm-pick,
+.ds-pm-win .ds-pm-card > .ds-pm-more:has([aria-expanded="true"]) {
+  opacity: 1;
+  transition-duration: var(--thirtysecond);
+}
+/* 「⋯」出现时，纸右上角的状态签让位 */
+.ds-pm-win .ds-pm-card .ds-n-state {
+  transition: opacity var(--eighth) var(--ease-exit);
+}
+.ds-pm-win .ds-pm-card:is(:hover, :focus-within) .ds-n-state {
+  opacity: 0;
+}
+.ds-pm-win .ds-pm-card.is-picked .ds-n-ring {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* 触屏没有悬停：「⋯」一直在，选择从「⋯」进入；状态签往左让一格 */
+@media (hover: none) {
+  .ds-pm-win .ds-pm-card > .ds-pm-more {
+    opacity: 1;
+  }
+  .ds-pm-win .ds-pm-card .ds-n-state {
+    right: 44px;
+    opacity: 1;
+  }
+}
+
+.ds-pm-win .ds-pm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ds-pm-win .ds-pm-row {
+  --pm-cols: minmax(0, 1fr) 168px 112px 88px 68px;
+  display: grid;
+  grid-template-columns: var(--pm-cols);
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--row-roomy);
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  transition: background var(--eighth) var(--ease-exit);
+}
+.ds-pm-win .ds-pm-row:hover {
+  background: var(--fill);
+  transition-duration: var(--thirtysecond);
+}
+.ds-pm-win .ds-pm-row.is-picked {
+  background: var(--accent-soft);
+}
+.ds-pm-win .ds-pm-row.is-folder {
+  cursor: pointer;
+}
+.ds-pm-win .ds-pm-row.is-folder:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ds-pm-win .ds-pm-row.is-head {
+  min-height: 28px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-pm-win .ds-pm-row.is-head:hover {
+  background: none;
+}
+.ds-pm-win .ds-pm-row.is-head .ds-pm-c-name {
+  padding-left: 38px;
+}
+.ds-pm-win .ds-pm-c-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ds-pm-win .ds-pm-c-name > svg,
+.ds-pm-win .ds-pm-c-name > .ds-wsicon,
+.ds-pm-win .ds-pm-row.is-folder .ds-pm-c-name > :first-child {
+  flex: none;
+  margin: 0 4px;
+}
+.ds-pm-win .ds-pm-kind {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--sunk);
+  color: var(--muted);
+}
+.ds-pm-win .ds-pm-kind svg {
+  width: 16px;
+  height: 16px;
+}
+.ds-pm-win .ds-pm-row-t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ds-pm-win .ds-pm-row-t b {
+  overflow: hidden;
+  font-size: var(--fs-row);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-pm-win .ds-pm-row-t small {
+  display: none;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-pm-win .ds-pm-row.is-folder .ds-pm-row-t small {
+  display: block;
+}
+.ds-pm-win .ds-pm-row.is-folder .ds-pm-c-where {
+  display: none;
+}
+.ds-pm-win .ds-pm-row.is-folder {
+  grid-template-columns: minmax(0, 1fr) 112px 88px 68px;
+}
+.ds-pm-win :is(.ds-pm-c-where, .ds-pm-c-when) {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-pm-win .ds-pm-row.is-head :is(.ds-pm-c-where, .ds-pm-c-when) {
+  color: inherit;
+}
+.ds-pm-win .ds-pm-c-state .ds-n-state {
+  position: static;
+  display: inline-block;
+}
+.ds-pm-win .ds-pm-c-act {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.ds-pm-win .ds-pm-c-act > :is(.ds-pm-pick, .ds-pm-more) {
+  opacity: 0;
+  transition: opacity var(--eighth) var(--ease-exit);
+}
+.ds-pm-win .ds-pm-row:is(:hover, :focus-within, .is-picked) .ds-pm-c-act > :is(.ds-pm-pick, .ds-pm-more),
+.ds-pm-win .ds-pm-c-act > .ds-pm-more:has([aria-expanded="true"]) {
+  opacity: 1;
+  transition-duration: var(--thirtysecond);
+}
+@media (hover: none) {
+  .ds-pm-win .ds-pm-c-act > .ds-pm-more {
+    opacity: 1;
+  }
+}
+
+.ds-pm-win .ds-pm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 48px 16px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  text-align: center;
+}
+.ds-pm-win .ds-pm-empty b {
+  font-size: var(--fs-row);
+  font-weight: 600;
+}
+.ds-pm-win .ds-pm-empty span {
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+.ds-pm-win .ds-pm-empty .btn {
+  margin-top: 10px;
+}
+
+/* ===== 阅读页：分区导航 200 + 阅读列 ≤760 ===== */
+.ds-pm-win .ds-pm-split {
+  display: grid;
+  grid-template-columns: 200px minmax(0, var(--col-read));
+  gap: 40px;
+  align-items: start;
+}
+.ds-pm-win .ds-pm-secnav {
+  margin-left: -10px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ds-pm-win .ds-pm-secnav button {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--eighth) var(--ease-exit),
+    color var(--eighth) var(--ease-exit);
+}
+.ds-pm-win .ds-pm-secnav button:hover {
+  background: var(--fill);
+  color: var(--ink);
+  transition-duration: var(--thirtysecond);
+}
+.ds-pm-win .ds-pm-secnav button[aria-current="page"] {
+  background: var(--fill-2);
+  color: var(--ink);
+  font-weight: 500;
+}
+.ds-pm-win .ds-pm-secnav button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ds-pm-win .ds-pm-secselect {
+  display: none;
+}
+.ds-pm-win .ds-pm-secselect .select {
+  box-sizing: border-box;
+  height: 32px;
+  min-width: 160px;
+}
+.ds-pm-win .ds-pm-read h2 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ds-pm-win .ds-pm-secdesc {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+.ds-pm-win .ds-pm-rows {
+  display: flex;
+  flex-direction: column;
+}
+.ds-pm-win .ds-pm-setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  cursor: pointer;
+}
+.ds-pm-win .ds-pm-setrow.is-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  cursor: default;
+}
+.ds-pm-win .ds-pm-setrow legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.ds-pm-win .ds-pm-setrow legend + * {
+  clear: both;
+}
+.ds-pm-win .ds-pm-setrow :is(b, small) {
+  display: block;
+}
+.ds-pm-win .ds-pm-setrow b {
+  font-size: var(--fs-row);
+  font-weight: 500;
+}
+.ds-pm-win .ds-pm-setrow small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-pm-win .ds-n-pick b {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.ds-pm-win .ds-n-pick small {
+  margin: 0;
+  line-height: 1.5;
+}
+.ds-pm-win .ds-pm-setrow .switch {
+  flex: none;
+}
+.ds-pm-win .ds-pm-setrow .field {
+  box-sizing: border-box;
+  height: 36px;
+  font-size: var(--fs-ui);
+}
+
+/* ===== 工作台：页头 48（已定稿的项目页头骨架）/ 提醒带 / 面板 ===== */
+.ds-pm-win .ds-pm-wb {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ds-pm-win .ds-pm-wbhead {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex: none;
+  height: 48px;
+  padding: 0 12px 0 16px;
+}
+.ds-pm-win .ds-pm-z {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ds-pm-win .ds-pm-z.id {
+  flex: 1;
+}
+.ds-pm-win .ds-pm-z.art,
+.ds-pm-win .ds-pm-z.proj {
+  flex: none;
+}
+.ds-pm-win .ds-pm-wbcrumb {
+  min-width: 96px;
+}
+.ds-pm-win .ds-pm-wbcrumb ol {
+  flex-wrap: nowrap;
+}
+.ds-pm-win .ds-pm-wbcrumb li:last-child {
+  min-width: 0;
+}
+.ds-pm-win .ds-pm-wbcrumb li.ws {
+  flex: none;
+}
+.ds-pm-win .ds-pm-wbcrumb li.ws a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px 0 4px;
+  margin: 0 -2px 0 -4px;
+  border-radius: 7px;
+}
+.ds-pm-win .ds-pm-wbcrumb .ds-pm-pname {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+.ds-pm-win .ds-pm-avs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: 8px;
+}
+.ds-pm-win .ds-pm-avs .more {
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm-win .ds-pm-ver {
+  font-variant-numeric: tabular-nums;
+}
+.ds-pm-win .ds-pm-approve {
+  display: none;
+  height: 24px;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition: box-shadow var(--sixteenth) var(--ease);
+}
+.ds-pm-win .ds-pm-approve:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.ds-pm-win .ds-pm-approve:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.ds-pm-win .ds-pm-flowbtn {
+  display: none;
+}
+
+.ds-pm-win .ds-pm-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin: 0 12px;
+  padding: 6px 12px;
+  border-radius: var(--r);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-dense);
+}
+.ds-pm-win .ds-pm-notice svg {
+  flex: none;
+}
+
+.ds-pm-win .ds-pm-panels {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 260px;
+  gap: 24px;
+  padding: 12px 12px 0;
+}
+.ds-pm-win .ds-pm-p {
+  min-width: 0;
+}
+/* 工作台和别的页一样是一张白纸：栏不再各自浮起，只靠留白分开；收起后滑出时才是浮层 */
+.ds-pm-win .ds-pm-panels .ds-pm-p {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.ds-pm-win .ds-pm-panels > .ds-pm-scrim {
+  display: none;
+}
+.ds-pm-win .ds-pm-doc {
+  position: relative;
+  max-width: 600px;
+  padding: 28px 40px 56px 48px;
+}
+.ds-pm-win .ds-pm-doc h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.ds-pm-win .ds-pm-docinfo {
+  margin: 6px 0 24px;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.ds-pm-win .ds-pm-doc h3 {
+  margin: 24px 0 6px;
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+.ds-pm-win .ds-pm-doc p,
+.ds-pm-win .ds-pm-doc li {
+  font-size: var(--fs-body);
+  line-height: 1.8;
+}
+.ds-pm-win .ds-pm-doc p {
+  margin: 0;
+}
+.ds-pm-win .ds-pm-doc ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.ds-pm-win .ds-pm-tabbar {
+  display: none;
+}
+/* 意见标记钉在它所指的那个词的末尾、字的上方 */
+.ds-pm-win .ds-pm-pinat {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: baseline;
+}
+.ds-pm-win .ds-pm-pinat .ds-n-pin {
+  left: -8px;
+  top: 4px;
+}
+
+/* ===== 骨架标注 ===== */
+.ds-pm.is-skel [data-skel] {
+  outline: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: -1px;
+}
+.ds-pm.is-skel
+  :is(
+    .ds-pm-side,
+    .ds-pm-col,
+    .ds-pm-head,
+    .ds-pm-crumbrow,
+    .ds-pm-titlerow,
+    .ds-pm-tools,
+    .ds-pm-grid,
+    .ds-pm-list,
+    .ds-pm-read,
+    .ds-pm-wbhead,
+    .ds-pm-z,
+    .ds-pm-notice,
+    .ds-pm-tabbar
+  ) {
+  position: relative;
+}
+.ds-pm.is-skel [data-skel]::after {
+  content: attr(data-skel);
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 20;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 10.5px/16px var(--font);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ds-pm.is-skel :is(.ds-pm-z, .ds-pm-crumbrow, .ds-pm-titlerow, .ds-pm-tools, .ds-pm-notice)[data-skel]::after {
+  top: -9px;
+  right: auto;
+  left: 4px;
+}
+.ds-pm.is-skel .ds-pm-col {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.ds-pm.is-skel :is(.ds-pm-main, .ds-pm-col)[data-skel]::after {
+  top: auto;
+  bottom: 4px;
+}
+.ds-pm.is-skel .ds-pm-head[data-skel]::after {
+  top: -9px;
+}
+.ds-pm.is-skel .ds-pm-wbhead[data-skel]::after {
+  top: auto;
+  bottom: -9px;
+}
+
+/* ===== 四档：按主区宽度（容器 pm）重排 ===== */
+
+/* 宽 ≥960 才有的；以下各档按「在这一档以上才显示」写，收起只靠 display: none，不必还原 */
+@container pm (min-width: 960px) {
+  .ds-pm-win .ds-pm-below-wide {
+    display: none;
+  }
+}
+@container pm (min-width: 600px) {
+  .ds-pm-win .ds-pm-only-phone {
+    display: none;
+  }
+}
+
+/* 中 720–959 */
+@container pm (max-width: 959px) {
+  .ds-pm-win .ds-pm-only-wide {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-page {
+    padding: 28px 32px 48px;
+  }
+  /* 工作台：右栏收起，换成页头里的「等你批准」，点开从右边滑出 */
+  .ds-pm-win .ds-pm-panels {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .ds-pm-win .ds-pm-p.right {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: var(--layer-drawer);
+    width: 280px;
+    max-width: calc(100% - 48px);
+    display: none;
+    background: var(--panel);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-pop);
+    animation: ds-pm-from-right var(--eighth) var(--ease);
+  }
+  .ds-pm-win .ds-pm-panels.show-right .ds-pm-p.right {
+    display: block;
+  }
+  .ds-pm-win .ds-pm-panels.show-right > .ds-pm-scrim {
+    display: block;
+    border-radius: var(--r-lg);
+  }
+  .ds-pm-win .ds-pm-approve {
+    display: inline-flex;
+  }
+  /* 项目页头：<960 收工坊名、头像、Context 字 */
+  .ds-pm-win :is(.ds-pm-wsname, .ds-pm-avs, .ds-pm-ctx .t) {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-ctx.btn.ghost {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+@keyframes ds-pm-from-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes ds-pm-from-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+/* 窄 600–719 */
+@container pm (max-width: 719px) {
+  .ds-pm-win .ds-pm-above-narrow {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-page {
+    padding: 24px 24px 40px;
+  }
+  /* 筛选只留图标 */
+  .ds-pm-win .ds-pm-tools .btn.ghost:has(> .ds-pm-above-narrow) {
+    padding: 0 8px;
+  }
+  /* 列表去掉「位置」列 */
+  .ds-pm-win .ds-pm-row {
+    --pm-cols: minmax(0, 1fr) 104px 88px 68px;
+  }
+  .ds-pm-win .ds-pm-c-where {
+    display: none;
+  }
+  /* 阅读页：分区导航变下拉，阅读列占满 */
+  .ds-pm-win .ds-pm-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ds-pm-win .ds-pm-secnav {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-secselect {
+    display: block;
+  }
+  /* 工作台：左栏也收起，页头出「流程」按钮，点开从左边滑出 */
+  .ds-pm-win .ds-pm-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-pm-win .ds-pm-p.flow {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+    z-index: var(--layer-drawer);
+    width: 240px;
+    display: none;
+    background: var(--panel);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-pop);
+    animation: ds-pm-from-left var(--eighth) var(--ease);
+  }
+  .ds-pm-win .ds-pm-panels.show-flow .ds-pm-p.flow {
+    display: block;
+  }
+  .ds-pm-win .ds-pm-panels.show-flow > .ds-pm-scrim {
+    display: block;
+    border-radius: var(--r-lg);
+  }
+  .ds-pm-win .ds-pm-flowbtn {
+    display: inline-grid;
+  }
+  /* 项目页头：<720 版本按钮只写「第 N 版」 */
+  .ds-pm-win .ds-pm-ver .t1 {
+    display: none;
+  }
+}
+
+/* 手机 <600 */
+@container pm (max-width: 599px) {
+  .ds-pm-win .ds-pm-above-phone {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-page {
+    padding: 12px 16px 32px;
+  }
+  .ds-pm-win .ds-pm-head {
+    margin-bottom: 16px;
+  }
+  .ds-pm-win .ds-pm-titlerow h1 {
+    font-size: var(--fs-h2);
+  }
+  /* 主动作只留图标，仍是墨色 */
+  .ds-pm-win .ds-pm-primary-t {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-head .ds-pm-primary.btn {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  /* 面包屑只留「‹ 上一层」 */
+  .ds-pm-win .ds-pm-crumb {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-back {
+    display: inline-flex;
+  }
+  .ds-pm-win .ds-pm-tools {
+    margin-bottom: 20px;
+  }
+  .ds-pm-win .ds-pm-tools .ds-n-seg {
+    min-width: 0;
+  }
+  /* 网格两列等分 */
+  .ds-pm-win .ds-pm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* 列表只剩名称（第二行写位置与时间）和动作 */
+  .ds-pm-win .ds-pm-row,
+  .ds-pm-win .ds-pm-row.is-folder {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 52px;
+  }
+  .ds-pm-win .ds-pm-row :is(.ds-pm-c-when, .ds-pm-c-state) {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-row.is-head {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-row-t small {
+    display: block;
+  }
+  .ds-pm-win .ds-pm-row.is-folder .ds-pm-c-act {
+    display: none;
+  }
+  .ds-pm-win .ds-n-picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 工作台：一次只看一块，底部切换 */
+  .ds-pm-win .ds-pm-wbhead {
+    gap: 12px;
+    padding: 0 8px 0 12px;
+  }
+  .ds-pm-win .ds-pm-z.art {
+    gap: 4px;
+  }
+  .ds-pm-win :is(.ds-pm-wbcrumb li.ws, .ds-pm-ctx, .ds-pm-flowbtn, .ds-pm-approve) {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-wbcrumb {
+    min-width: 64px;
+  }
+  .ds-pm-win .ds-pm-wbcrumb li.ws + li::before {
+    display: none;
+  }
+  .ds-pm-win .ds-pm-wbhead .ds-pm-primary.btn {
+    padding: 0 8px;
+  }
+  .ds-pm-win .ds-pm-notice {
+    margin: 0 8px;
+  }
+  .ds-pm-win .ds-pm-panels {
+    padding: 8px 8px 0;
+  }
+  .ds-pm-win .ds-pm-panels .ds-pm-p {
+    position: static;
+    display: none;
+    width: auto;
+    max-width: none;
+    background: none;
+    box-shadow: none;
+    animation: none;
+  }
+  .ds-pm-win .ds-pm-panels.tab-doc .ds-pm-p.doc,
+  .ds-pm-win .ds-pm-panels.tab-flow .ds-pm-p.flow,
+  .ds-pm-win .ds-pm-panels.tab-right .ds-pm-p.right {
+    display: block;
+  }
+  .ds-pm-win .ds-pm-panels > .ds-pm-scrim {
+    display: none !important;
+  }
+  .ds-pm-win .ds-pm-doc {
+    padding: 20px 20px 40px;
+  }
+  .ds-pm-win .ds-pm-doc h2 {
+    font-size: var(--fs-h2);
+  }
+  .ds-pm-win .ds-pm-tabbar {
+    display: flex;
+    gap: 2px;
+    flex: none;
+    margin: 8px;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--fill-2);
+  }
+  .ds-pm-win .ds-pm-tabbar button {
+    flex: 1;
+    height: 32px;
+    border: 0;
+    border-radius: var(--r);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--fs-ui);
+    cursor: pointer;
+    transition:
+      background var(--eighth) var(--ease-exit),
+      color var(--eighth) var(--ease-exit);
+  }
+  .ds-pm-win .ds-pm-tabbar button[aria-pressed="true"] {
+    background: var(--panel);
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(22, 28, 45, 0.12);
+  }
+  .ds-pm-win .ds-pm-tabbar button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}

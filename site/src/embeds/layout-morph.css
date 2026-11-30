@@ -1,0 +1,880 @@
+/* 项目页示意图（layout-morph.tsx）的样式，照搬旧站 LayoutMorph.vue 的 scoped 样式。
+   React 站里 components.css 是全局的，类名一律带 ds-lm- 前缀、挂在根 .ds-lm 下，选择器的相对特异性与原来一致。 */
+.ds-lm {
+  margin: 0;
+}
+/* 旧站的 base.css 全局给了 border-box，骨架里定宽定高又带内边距的块按它算尺寸；React 站没有这条全局重置 */
+.ds-lm *,
+.ds-lm *::before,
+.ds-lm *::after {
+  box-sizing: border-box;
+}
+.ds-lm .ds-lm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.ds-lm .ds-lm-key {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--muted);
+  background: var(--fill);
+  transition: color var(--beat) var(--ease), background var(--beat) var(--ease);
+}
+.ds-lm .ds-lm-key.ds-lm-on {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+.ds-lm .ds-lm-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.ds-lm .ds-lm-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+}
+.ds-lm .ds-lm-frame,
+.ds-lm .ds-lm-blk,
+.ds-lm .ds-lm-paper {
+  transition-property: left, top, width, height, opacity, border-radius;
+  transition-duration: var(--beat);
+  transition-timing-function: var(--ease);
+}
+.ds-lm .ds-lm-frame {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 22px;
+  background: radial-gradient(60% 50% at 10% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(50% 50% at 100% 100%, var(--glow-b), transparent 70%), var(--bg);
+  box-shadow: 0 30px 80px -30px rgba(22, 28, 45, 0.35), 0 0 0 1px var(--rule);
+}
+.ds-lm .ds-lm-frame.ds-lm-phone {
+  border-radius: 56px;
+  box-shadow: 0 30px 80px -30px rgba(22, 28, 45, 0.35), 0 0 0 10px var(--ink), 0 0 0 11px
+    var(--rule-strong);
+}
+.ds-lm .ds-lm-paper {
+  position: absolute;
+  left: 248px;
+  top: 10px;
+  right: 12px;
+  bottom: 10px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-paper.ds-lm-flat {
+  border-radius: 14px;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-paper {
+  border-radius: 0;
+  box-shadow: none;
+}
+.ds-lm .ds-lm-blk {
+  position: absolute;
+  box-sizing: border-box;
+}
+.ds-lm .ds-lm-blk.ds-lm-off {
+  opacity: 0;
+  pointer-events: none;
+}
+.ds-lm .ds-lm-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+.ds-lm .ds-lm-swap-enter-active,
+.ds-lm .ds-lm-swap-leave-active {
+  transition: opacity var(--eighth) var(--ease);
+}
+.ds-lm .ds-lm-swap-enter-from,
+.ds-lm .ds-lm-swap-leave-to {
+  opacity: 0;
+}
+.ds-lm .ds-lm-tag-l {
+  position: absolute;
+  z-index: 9;
+  right: 10px;
+  top: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font: 600 19px / 26px var(--font);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+.ds-lm .ds-lm-tag-l b {
+  font: 500 17px var(--mono);
+}
+.ds-lm.ds-lm-small .ds-lm-tag-l {
+  display: none;
+}
+.ds-lm .ds-lm-blk[data-id="side"] .ds-lm-tag-l {
+  top: auto;
+  bottom: 70px;
+}
+.ds-lm .ds-lm-blk[data-id="head"] .ds-lm-tag-l,
+.ds-lm .ds-lm-blk[data-id="turn"] .ds-lm-tag-l,
+.ds-lm .ds-lm-blk[data-id="top"] .ds-lm-tag-l,
+.ds-lm .ds-lm-blk[data-id="seg"] .ds-lm-tag-l {
+  top: 50%;
+  transform: translateY(-50%);
+  right: auto;
+  left: 50%;
+}
+.ds-lm .ds-lm-blk[data-id="top"] .ds-lm-tag-l {
+  left: calc(100% + 10px);
+}
+.ds-lm .ds-lm-blk[data-id="seg"] .ds-lm-tag-l {
+  display: none;
+}
+
+/* 骨架的基本笔画 */
+.ds-lm i {
+  display: block;
+  font-style: normal;
+}
+.ds-lm .ds-lm-ln {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--fill-3);
+  flex: none;
+}
+.ds-lm .ds-lm-ln.ds-lm-bold {
+  height: 13px;
+  background: var(--muted);
+  opacity: 0.55;
+}
+.ds-lm .ds-lm-ln.ds-lm-mono {
+  background: var(--fill-2);
+  height: 8px;
+}
+.ds-lm .ds-lm-ln.ds-lm-title {
+  height: 20px;
+  width: 34%;
+  background: var(--ink);
+  opacity: 0.8;
+  border-radius: 6px;
+}
+.ds-lm .ds-lm-ln.ds-lm-acc {
+  background: var(--accent);
+  opacity: 0.7;
+}
+.ds-lm .ds-lm-ln.ds-lm-r {
+  margin-left: auto;
+}
+.ds-lm .ds-lm-w15 {
+  width: 15%;
+}
+.ds-lm .ds-lm-w20 {
+  width: 20%;
+}
+.ds-lm .ds-lm-w25 {
+  width: 25%;
+}
+.ds-lm .ds-lm-w30 {
+  width: 30%;
+}
+.ds-lm .ds-lm-w35 {
+  width: 35%;
+}
+.ds-lm .ds-lm-w40 {
+  width: 40%;
+}
+.ds-lm .ds-lm-w45 {
+  width: 45%;
+}
+.ds-lm .ds-lm-w50 {
+  width: 50%;
+}
+.ds-lm .ds-lm-w55 {
+  width: 55%;
+}
+.ds-lm .ds-lm-w60 {
+  width: 60%;
+}
+.ds-lm .ds-lm-w70 {
+  width: 70%;
+}
+.ds-lm .ds-lm-w75 {
+  width: 75%;
+}
+.ds-lm .ds-lm-w80 {
+  width: 80%;
+}
+.ds-lm .ds-lm-w85 {
+  width: 85%;
+}
+.ds-lm .ds-lm-w90 {
+  width: 90%;
+}
+.ds-lm .ds-lm-cap {
+  height: 8px;
+  margin: 6px 0 2px 12px;
+  background: var(--fill-2);
+}
+
+/* 侧栏 */
+.ds-lm .ds-lm-k-side .ds-lm-in {
+  padding: 22px 14px;
+  gap: 8px;
+}
+.ds-lm .ds-lm-k-scrim {
+  background: var(--scrim);
+}
+.ds-lm .ds-lm-k-side {
+  background: var(--side-solid);
+}
+.ds-lm .ds-lm-frame:not(.ds-lm-phone) .ds-lm-k-side {
+  background: transparent;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-side {
+  box-shadow: var(--shadow-pop);
+}
+.ds-lm .ds-lm-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 6px 10px;
+}
+.ds-lm .ds-lm-mk {
+  width: 28px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--ink) 0 30%, var(--accent) 30% 60%, var(--ink) 60%);
+  opacity: 0.85;
+}
+.ds-lm .ds-lm-pill.ds-lm-search {
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fill-2);
+  margin-bottom: 10px;
+}
+.ds-lm .ds-lm-row {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.ds-lm .ds-lm-row.ds-lm-active,
+.ds-lm .ds-lm-row.ds-lm-sel {
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-row.ds-lm-active .ds-lm-ln {
+  background: var(--ink);
+  opacity: 0.6;
+}
+.ds-lm .ds-lm-gh {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin-top: 12px;
+  padding: 0 12px;
+}
+.ds-lm .ds-lm-gh .ds-lm-ln {
+  height: 8px;
+  background: var(--fill-2);
+}
+
+/* 侧栏收起后的顶行 */
+.ds-lm .ds-lm-k-mhead .ds-lm-in {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 0 10px;
+}
+.ds-lm .ds-lm-burger {
+  display: grid;
+  gap: 5px;
+  width: 22px;
+}
+.ds-lm .ds-lm-burger i {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.7;
+}
+
+/* 项目头 */
+.ds-lm .ds-lm-k-head .ds-lm-in {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 10px 22px;
+}
+.ds-lm .ds-lm-crumb {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ds-lm .ds-lm-crumb .ds-lm-ln {
+  height: 8px;
+}
+.ds-lm .ds-lm-k-head .ds-lm-ln.ds-lm-title {
+  width: 30%;
+  min-width: 140px;
+  grid-column: 1;
+}
+.ds-lm .ds-lm-avs {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+}
+.ds-lm .ds-lm-avs i {
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--av1);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+.ds-lm .ds-lm-avs i:nth-child(2) {
+  background: var(--av2);
+}
+.ds-lm .ds-lm-avs i:nth-child(3) {
+  background: var(--av3);
+}
+.ds-lm .ds-lm-avs i.ds-lm-bot {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 9px var(--accent), 0 0 0 3px var(--panel);
+}
+.ds-lm .ds-lm-seg2 {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  align-self: center;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-seg2 i {
+  width: 56px;
+  height: 26px;
+  border-radius: 7px;
+}
+.ds-lm .ds-lm-seg2 i.ds-lm-on {
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-in {
+  grid-template-columns: 1fr auto;
+  align-content: start;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-seg2 {
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: start;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-avs {
+  grid-row: 1 / 3;
+}
+
+/* 分段切换 */
+.ds-lm .ds-lm-k-seg .ds-lm-in {
+  flex-direction: row;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-k-seg span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font: 500 15px var(--font);
+  color: var(--muted);
+  transition: background var(--eighth) var(--ease);
+}
+.ds-lm .ds-lm-k-seg span.ds-lm-on {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+/* 左栏：流程与产物 */
+.ds-lm .ds-lm-k-flow .ds-lm-in {
+  gap: 10px;
+  padding: 6px 8px 0 0;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-flow .ds-lm-in,
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-threads .ds-lm-in {
+  padding: 12px 16px;
+}
+.ds-lm .ds-lm-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.ds-lm .ds-lm-stage-row .ds-lm-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+.ds-lm .ds-lm-stage-row.ds-lm-done .ds-lm-dot {
+  background: var(--ink);
+  box-shadow: none;
+  opacity: 0.85;
+}
+.ds-lm .ds-lm-stage-row.ds-lm-cur {
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-stage-row.ds-lm-cur .ds-lm-dot {
+  box-shadow: inset 0 0 0 2px var(--wait), inset 0 0 0 5px var(--panel), inset 0 0 0 9px var(--wait);
+}
+.ds-lm .ds-lm-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.ds-lm .ds-lm-go {
+  height: 26px;
+  border-radius: 7px;
+  background: var(--primary);
+}
+.ds-lm .ds-lm-art {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+.ds-lm .ds-lm-art.ds-lm-sel {
+  background: var(--fill-2);
+}
+
+/* 左栏：对话 */
+.ds-lm .ds-lm-k-chat .ds-lm-in {
+  gap: 16px;
+  padding-top: 6px;
+}
+.ds-lm .ds-lm-msg {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px 10px;
+  align-items: start;
+}
+.ds-lm .ds-lm-msg .ds-lm-av {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--av1);
+}
+.ds-lm .ds-lm-msg.ds-lm-bot .ds-lm-av {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 6px var(--accent);
+}
+.ds-lm .ds-lm-msg.ds-lm-bot .ds-lm-ln {
+  grid-column: 2;
+}
+.ds-lm .ds-lm-bub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-self: start;
+  width: 80%;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-bub .ds-lm-ln {
+  background: var(--fill-3);
+}
+.ds-lm .ds-lm-composer {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 96px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+}
+.ds-lm .ds-lm-send {
+  align-self: flex-end;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill-3);
+}
+
+/* 主区 */
+.ds-lm .ds-lm-k-viewer,
+.ds-lm .ds-lm-k-board {
+  border-radius: 12px;
+  background: var(--sunk);
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-viewer {
+  border-radius: 0;
+}
+.ds-lm .ds-lm-k-viewer .ds-lm-in,
+.ds-lm .ds-lm-k-board .ds-lm-in {
+  padding: 14px;
+  gap: 14px;
+}
+.ds-lm .ds-lm-tool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  flex: none;
+}
+.ds-lm .ds-lm-tool.ds-lm-low {
+  margin-top: 40px;
+}
+.ds-lm .ds-lm-tool .ds-lm-seg2 {
+  grid-row: auto;
+  padding: 3px;
+}
+.ds-lm .ds-lm-tool .ds-lm-seg2 i {
+  width: 44px;
+  height: 24px;
+}
+.ds-lm .ds-lm-ic {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px var(--fill-3);
+  flex: none;
+}
+.ds-lm .ds-lm-addr {
+  width: 140px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--panel);
+  flex: none;
+}
+.ds-lm .ds-lm-sp {
+  flex: 1;
+}
+.ds-lm .ds-lm-pill2 {
+  width: 60px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--fill-2);
+  flex: none;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-addr,
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-pill2 + .ds-lm-pill2 {
+  display: none;
+}
+.ds-lm .ds-lm-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.ds-lm .ds-lm-page .ds-lm-ln.ds-lm-title {
+  width: 40%;
+}
+.ds-lm .ds-lm-hero {
+  height: 18%;
+  min-height: 60px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  flex: none;
+}
+.ds-lm .ds-lm-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  height: 22%;
+  min-height: 70px;
+  flex: none;
+}
+.ds-lm .ds-lm-cards i {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--fill-3);
+}
+.ds-lm .ds-lm-btns {
+  display: flex;
+  gap: 12px;
+}
+.ds-lm .ds-lm-btns i {
+  width: 110px;
+  height: 40px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 2px var(--fill-3);
+}
+.ds-lm .ds-lm-btns i.ds-lm-ink {
+  background: var(--accent);
+  box-shadow: none;
+  opacity: 0.75;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-cards {
+  grid-template-columns: 1fr;
+  height: auto;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-cards i {
+  height: 70px;
+}
+.ds-lm .ds-lm-cols {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.ds-lm .ds-lm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ds-lm .ds-lm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-thumb {
+  height: 70px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+/* 流程条 */
+.ds-lm .ds-lm-k-strip .ds-lm-in {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.ds-lm .ds-lm-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 150px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-step .ds-lm-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+.ds-lm .ds-lm-step.ds-lm-on .ds-lm-dot {
+  box-shadow: inset 0 0 0 2px var(--wait), inset 0 0 0 4px var(--panel), inset 0 0 0 7px var(--wait);
+}
+.ds-lm .ds-lm-join {
+  width: 18px;
+  height: 2px;
+  background: var(--rule-strong);
+}
+
+/* 右栏：意见 */
+.ds-lm .ds-lm-k-threads .ds-lm-in {
+  gap: 12px;
+}
+.ds-lm .ds-lm-k-threads .ds-lm-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 4px 6px;
+}
+.ds-lm .ds-lm-k-threads .ds-lm-tabs > i {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 28px;
+  border-radius: 7px;
+}
+.ds-lm .ds-lm-k-threads .ds-lm-tabs > i.ds-lm-on {
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-k-threads .ds-lm-tabs .ds-lm-ln {
+  width: 60%;
+  height: 9px;
+}
+.ds-lm .ds-lm-th {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+.ds-lm .ds-lm-hd,
+.ds-lm .ds-lm-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ds-lm .ds-lm-mark {
+  width: 26px;
+  height: 18px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+.ds-lm .ds-lm-chip {
+  width: 64px;
+  height: 18px;
+  border-radius: 9px;
+}
+.ds-lm .ds-lm-chip.ds-lm-wait {
+  background: radial-gradient(circle at 10px 50%, var(--wait) 3px, transparent 3.5px),
+    var(--wait-soft);
+}
+.ds-lm .ds-lm-chip.ds-lm-acc {
+  background: radial-gradient(circle at 10px 50%, var(--accent) 3px, transparent 3.5px),
+    var(--accent-soft);
+}
+.ds-lm .ds-lm-chip.ds-lm-ok {
+  background: radial-gradient(circle at 10px 50%, var(--ok) 3px, transparent 3.5px), var(--ok-soft);
+}
+.ds-lm .ds-lm-tag {
+  width: 90px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-who .ds-lm-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--av2);
+}
+.ds-lm .ds-lm-who .ds-lm-av.ds-lm-a2 {
+  background: var(--av1);
+}
+.ds-lm .ds-lm-who .ds-lm-av.ds-lm-a3 {
+  background: var(--av3);
+}
+.ds-lm .ds-lm-rc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+/* 回合栏 */
+.ds-lm .ds-lm-k-turn .ds-lm-in {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.ds-lm .ds-lm-tchip {
+  width: 150px;
+  height: 22px;
+  border-radius: 11px;
+  background: radial-gradient(circle at 12px 50%, var(--ok) 3.5px, transparent 4px), var(--ok-soft);
+}
+
+/* 说明与控件 */
+.ds-lm figcaption {
+  margin-top: 18px;
+}
+.ds-lm .ds-lm-cap-t {
+  min-height: 3em;
+  margin: 0 auto 12px;
+  max-width: 700px;
+  font-size: 14px;
+  text-wrap: pretty;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--muted);
+}
+.ds-lm .ds-lm-ctl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.ds-lm .ds-lm-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-tabs-row button,
+.ds-lm .ds-lm-play {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  font: 500 12px var(--font);
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.ds-lm .ds-lm-tabs-row button:hover {
+  color: var(--ink);
+}
+.ds-lm .ds-lm-tabs-row button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-play {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  padding: 0;
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-play svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--ink);
+}
+.ds-lm .ds-lm-tabs-row button:focus-visible,
+.ds-lm .ds-lm-play:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ds-lm.ds-lm-still .ds-lm-frame,
+.ds-lm.ds-lm-still .ds-lm-blk,
+.ds-lm.ds-lm-still .ds-lm-paper,
+.ds-lm.ds-lm-still .ds-lm-key {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-lm .ds-lm-frame,
+  .ds-lm .ds-lm-blk,
+  .ds-lm .ds-lm-paper,
+  .ds-lm .ds-lm-key {
+    transition: none;
+  }
+}

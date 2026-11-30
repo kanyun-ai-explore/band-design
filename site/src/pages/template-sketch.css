@@ -1,0 +1,469 @@
+/* 工坊模板整页示意（template-sketch.tsx）。画法同首页的项目页拆解（layout-morph.css）：
+   页面底加两团光晕、一张纸、骨架条、蓝色区块标签。按 1200×700 画，外层缩放。 */
+.ds-tsk-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.ds-tsk-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 700px;
+  transform-origin: 0 0;
+}
+.ds-tsk,
+.ds-tsk * {
+  box-sizing: border-box;
+}
+.ds-tsk {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  border-radius: 22px;
+  background: radial-gradient(60% 50% at 10% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(50% 50% at 100% 100%, var(--glow-b), transparent 70%), var(--bg);
+  box-shadow: 0 0 0 1px var(--rule);
+  font-family: var(--font);
+  color: var(--ink);
+}
+.ds-tsk-paper {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 64px minmax(0, 1fr) 48px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* 骨架条 */
+.ds-tsk-bar {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  flex: none;
+}
+.ds-tsk-bar.faint {
+  background: var(--fill);
+}
+.ds-tsk-bar.ink {
+  height: 14px;
+  background: var(--ink);
+  opacity: 0.8;
+}
+.ds-tsk-bar.hl {
+  background: var(--warn-soft);
+  box-shadow: 0 0 0 3px var(--warn-soft);
+}
+.ds-tsk-bar.light {
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+
+/* 区块标签：同首页 */
+.ds-tsk-tag {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  top: 10px;
+  display: block;
+  text-align: right;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font: 600 17px / 24px var(--font);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+.ds-tsk-tag b {
+  font: 500 15px var(--mono);
+  display: inline;
+}
+.ds-tsk-tag code {
+  display: block;
+  font: 500 13px / 18px var(--mono);
+  opacity: 0.85;
+}
+.ds-tsk-notags .ds-tsk-tag code {
+  display: none;
+}
+
+/* 项目头 */
+.ds-tsk-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  box-shadow: inset 0 -1px 0 var(--rule);
+}
+.ds-tsk-head .ds-tsk-tag {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ds-tsk-headl {
+  display: grid;
+  gap: 8px;
+}
+.ds-tsk-headr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ds-tsk-av {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--av1);
+  flex: none;
+}
+.ds-tsk-av.av2 {
+  background: var(--av2);
+}
+.ds-tsk-av.av3 {
+  background: var(--accent);
+}
+.ds-tsk-btn {
+  width: 78px;
+  height: 30px;
+  margin-left: 12px;
+  border-radius: var(--r);
+  background: var(--primary);
+}
+
+/* 三栏 */
+.ds-tsk-body {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+.ds-tsk-col {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 14px;
+  min-width: 0;
+}
+.ds-tsk-sec {
+  display: grid;
+  gap: 8px;
+}
+.ds-tsk-sec small,
+.ds-tsk-sectitle {
+  font-size: 15px;
+  color: var(--muted);
+}
+.ds-tsk-list {
+  display: grid;
+  gap: 4px;
+}
+.ds-tsk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+.ds-tsk-row.on {
+  background: var(--fill-2);
+}
+.ds-tsk-row .ds-tsk-bar.faint {
+  margin-left: auto;
+}
+.ds-tsk-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  flex: none;
+}
+.ds-tsk-dot.cur {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--wait), inset 0 0 0 4px var(--panel), inset 0 0 0 7px var(--wait);
+}
+.ds-tsk-dot.todo {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--rule-strong);
+}
+.ds-tsk-ver {
+  margin-left: auto;
+  font: 500 13px var(--mono);
+  color: var(--muted);
+}
+
+/* 主区：凹底上一张查看器 */
+.ds-tsk-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--sunk);
+  min-width: 0;
+}
+.ds-tsk-sheet {
+  grid-row: 2;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
+  padding: 26px 30px;
+  overflow: hidden;
+  min-height: 0;
+}
+.ds-tsk-flowbar {
+  display: flex;
+  gap: 8px;
+}
+.ds-tsk-flowbar span {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--panel);
+}
+.ds-tsk-flowbar span.on {
+  color: var(--wait);
+  box-shadow: inset 0 0 0 1.5px var(--wait);
+}
+.ds-tsk-pin {
+  font-size: 13px;
+}
+
+/* 文稿 */
+.ds-tsk-doc {
+  display: grid;
+  gap: 14px;
+}
+.ds-tsk-gap {
+  height: 8px;
+}
+.ds-tsk-mark {
+  position: relative;
+}
+.ds-tsk-mark .ds-tsk-pin {
+  position: absolute;
+  left: calc(72% + 10px);
+  top: -6px;
+}
+
+/* 分镜 */
+.ds-tsk-frames {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.ds-tsk-shot {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: linear-gradient(160deg, var(--fill-2), var(--fill));
+}
+.ds-tsk-shot span:first-child {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+.ds-tsk-shot.pinned {
+  box-shadow: 0 0 0 2px var(--warn);
+}
+.ds-tsk-shot .ds-tsk-pin {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+}
+
+/* Web 应用 */
+.ds-tsk-browser {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--rule);
+  overflow: hidden;
+  margin: -10px -14px;
+}
+.ds-tsk-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--fill);
+}
+.ds-tsk-chrome > i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+}
+.ds-tsk-chrome .ds-tsk-bar {
+  margin-left: 16px;
+}
+.ds-tsk-app {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.ds-tsk-hero {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 26px 20px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--warn);
+}
+.ds-tsk-hero .ds-tsk-pin {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+}
+.ds-tsk-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.ds-tsk-tiles i {
+  height: 70px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+
+/* 阶段产物 */
+.ds-tsk-staged {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.ds-tsk-stagecard {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ds-tsk-stagecard.on {
+  box-shadow: 0 0 0 2px var(--wait);
+}
+.ds-tsk-stagecard b {
+  font-size: 15px;
+}
+.ds-tsk-thumb {
+  height: 120px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+
+/* 对话 */
+.ds-tsk-chat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.ds-tsk-msg {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+  max-width: 88%;
+}
+.ds-tsk-msg.me {
+  justify-self: end;
+  width: 60%;
+  background: var(--primary);
+}
+.ds-tsk-composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 60px;
+  padding: 14px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+.ds-tsk-send {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* 右栏 */
+.ds-tsk-tabs {
+  display: flex;
+  gap: 16px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.ds-tsk-tabs .on {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ds-tsk-threads {
+  display: grid;
+  gap: 10px;
+}
+.ds-tsk-card {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.ds-tsk-cardhead,
+.ds-tsk-cardline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-tsk-cardline .ds-tsk-av {
+  width: 18px;
+  height: 18px;
+}
+.ds-tsk-pinmini {
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+.ds-tsk-chip {
+  display: block;
+  width: 76px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--fill-2);
+}
+.ds-tsk-chip.warn {
+  background: var(--warn-soft);
+}
+.ds-tsk-chip.accent {
+  background: var(--accent-soft);
+}
+.ds-tsk-chip.ok {
+  background: var(--ok-soft);
+}
+.ds-tsk-chip.wide {
+  width: 150px;
+}
+
+/* 回合栏 */
+.ds-tsk-turn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  box-shadow: inset 0 1px 0 var(--rule);
+}
+.ds-tsk-turn .ds-tsk-tag {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

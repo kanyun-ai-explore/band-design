@@ -1,0 +1,3427 @@
+{
+  "AgentAvatar": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "members",
+      "type": "readonly MemberView[] | undefined",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\" | \"xs\"",
+      "optional": true,
+      "default": "\"xs\"",
+      "description": ""
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    }
+  ],
+  "AgentRun": [
+    {
+      "name": "turn",
+      "type": "AgentRunTurn",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "members",
+      "type": "readonly MemberView[] | undefined",
+      "optional": false,
+      "default": null,
+      "description": "成员表：用来把 id 换成显示名；没有（刚开始读）时 Rondo 写「Rondo」，其余写 id。"
+    },
+    {
+      "name": "context",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "名字后面的一小段（如「改「讲义」」「回合 #3」）；不给就只写名字。"
+    },
+    {
+      "name": "stop",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "「停止」插槽：放在状态下面，不在读屏播报区里。宿主放自己的 `StopTurn`（先问再停、没有权限不显示）；不给就没有。 正在停下（`turn.stopping`）时不画，那句话已经说明白了。"
+    },
+    {
+      "name": "stopOnPage",
+      "type": "boolean",
+      "optional": true,
+      "default": "随 stop 是否存在",
+      "description": "页面上这条状态带着「停止」：在外层标 `data-band-turn-status`（值是回合 id），回合栏据此不再重复写一份。 缺省随 `stop` 里有没有真东西（不是 undefined、null、false、空串）；宿主因没有权限没放 `stop`、但仍要占住回合栏的位置时，显式传 true。"
+    }
+  ],
+  "AgentTrace": [
+    {
+      "name": "turn",
+      "type": "TurnState",
+      "optional": false,
+      "default": null,
+      "description": "`ctx.turns.state()` 读回来的回合状态：`current` 在跑、否则画 `last`；两者都没有画 `empty`。"
+    },
+    {
+      "name": "elapsed",
+      "type": "number | null",
+      "optional": false,
+      "default": null,
+      "description": "已用毫秒；宿主没给 `startedAt` 时传 null（头部与当前步不写已用）。"
+    },
+    {
+      "name": "name",
+      "type": "(id: string) => string",
+      "optional": false,
+      "default": null,
+      "description": "agent / 成员 id → 显示名（如 `memberName(members, id)`）。"
+    },
+    {
+      "name": "stageName",
+      "type": "(id: string) => string",
+      "optional": false,
+      "default": null,
+      "description": "阶段 id → 显示名（门禁那一行写等的是哪个阶段）。"
+    },
+    {
+      "name": "gate",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "此刻在等批准的门禁阶段（已交付、还没批）；没有就不画那一行。"
+    },
+    {
+      "name": "gateFinal",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "`gate` 是流程的最后一个阶段（批准后就定稿）；不给按「还有下一阶段」写。"
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "一次回合都没跑过时画的东西（空态说明由调用方给）；不给就什么都不画。"
+    }
+  ],
+  "AppHeader": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "crumbTitle",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "面包屑末段（当前页）的文字；不给就用 `title`。标题里带链接或签时给一段纯文字， 免得当前页那一段也成了链接、带上签。"
+    },
+    {
+      "name": "desc",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "一行说明，`--muted`，最宽阅读列。"
+    },
+    {
+      "name": "crumbs",
+      "type": "readonly AppHeaderCrumb[]",
+      "optional": true,
+      "default": null,
+      "description": "上层路径，从根到父；当前页不放进来（标题就是当前页）。第二层起才给。"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "右侧动作：主动作在最右。"
+    },
+    {
+      "name": "lead",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "标题前的东西，比如窄屏打开侧栏的按钮。有面包屑时放在面包屑行，没有时放在标题行。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "页头下面的标签页（`.tabs.plain`）。"
+    },
+    {
+      "name": "keepCrumbRow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "没有面包屑也留出面包屑那一行（空着；`lead` 放进这一行）。集合页的顶层（产物）与下一层（项目 Context、 我的资料）来回进出时，标题、动作与工具栏不上下跳（DESIGN.md「页面模式 · 集合页」）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "AttachmentList": [
+    {
+      "name": "items",
+      "type": "readonly AttachmentView[] | undefined",
+      "optional": false,
+      "default": null,
+      "description": "这条消息的附件，已按 id 去重；`undefined` 是清单还没读回来（先画占位）。"
+    },
+    {
+      "name": "pendingCount",
+      "type": "number",
+      "optional": true,
+      "default": "0",
+      "description": "清单还没读回来时占位的个数。"
+    },
+    {
+      "name": "resolveUrl",
+      "type": "ResolveAttachmentUrl",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onError",
+      "type": "((e: unknown) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点文件卡片取地址失败。"
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "意见卡上的一条紧凑行：只画前 3 张缩略图，其余写「+N」，不能点开。"
+    }
+  ],
+  "Avatar": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "agent",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "instrument",
+      "type": "\"drum\" | \"guitar\" | \"keys\" | \"sax\" | \"trumpet\" | \"violin\"",
+      "optional": true,
+      "default": null,
+      "description": "工坊 Agent 的乐器（`instrumentOf`）；不给就画 Rondo 的符头。只对 `agent` 有效。"
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\" | \"xs\"",
+      "optional": true,
+      "default": "\"sm\"",
+      "description": ""
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "order",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "项目里人的 id（`memberOrder(members)`），决定底色；见 `avatarTone`。"
+    }
+  ],
+  "BandMark": [
+    {
+      "name": "size",
+      "type": "number",
+      "optional": true,
+      "default": "20",
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "CollectionPage": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "crumbTitle",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "面包屑末段（当前页）的文字；标题里带链接或签时给纯文字，不给就用 `title`。"
+    },
+    {
+      "name": "desc",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "一行说明。"
+    },
+    {
+      "name": "crumbs",
+      "type": "readonly AppHeaderCrumb[]",
+      "optional": true,
+      "default": null,
+      "description": "上层路径（第二层起才给）；不给时面包屑那一行仍留着、空着。"
+    },
+    {
+      "name": "lead",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "面包屑那一行最前面的东西，比如窄屏打开侧栏的按钮。"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "页头右侧：这一页最该做的事（墨色、全页唯一）在最右。"
+    },
+    {
+      "name": "toolbar",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "工具栏左边（范围分段）；多选时换成批量条。"
+    },
+    {
+      "name": "search",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "工具栏右边，顺序与样子由本件定死（搜索 → 筛选 → 显示方式「网格 | 列表」），各页不另画， 来回进出时这一排不跳。搜索框由页面给（它管输入、快捷键与输入法），筛选与显示方式只给状态。"
+    },
+    {
+      "name": "searchActive",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "搜索框里有字：手机档上搜索保持展开。"
+    },
+    {
+      "name": "onSearchClear",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "手机档展开搜索后点「收起」：页面清空搜索词（本件随后收回这一行）。"
+    },
+    {
+      "name": "filter",
+      "type": "CollectionPageFilter",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "view",
+      "type": "{ value: CollectionView; onChange(v: CollectionView): void; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "toolbarLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "工具栏的读屏名；批量条之类需要 `role=\"toolbar\"` 时给。给了就只画 `toolbar`，不画右边一排。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "内容：条件条、错误、空态、网格或列表，依次排，各隔 `--space-5`。"
+    }
+  ],
+  "Combobox": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "输入框的无障碍名，也是空结果那句「没有匹配的<label>」里的名字。"
+    },
+    {
+      "name": "items",
+      "type": "readonly ComboboxItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "readonly string[]",
+      "optional": false,
+      "default": null,
+      "description": "受控：已选的值，按选中的先后。"
+    },
+    {
+      "name": "onChange",
+      "type": "(next: readonly string[]) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "多选：回车与空格切换选中、列表不关；单选：回车选中并关闭。"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "空结果那一行的整句，缺省「没有匹配的<label>」。"
+    },
+    {
+      "name": "onCreate",
+      "type": "((name: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": "查询非空、且没有名字正好相同的候选时，列表末尾多一行「新建」。选中它时把这句查询交回调用方 （建完由调用方把新值放进 `value`）。"
+    },
+    {
+      "name": "createLabel",
+      "type": "((name: string) => string)",
+      "optional": true,
+      "default": null,
+      "description": "「新建」那行的写法，缺省「新建「<查询>」」。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "候选正在取（调用方边搜边取时）：列表里画一行「加载中…」，已有的候选照常显示，空结果那句不说。 只是显示状态：控件不取数，候选仍由调用方给。"
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "候选取失败：列表里画这一句（写明原因与怎么办），已有的候选照常显示，空结果那句不说。同时 `loading` 时先说失败。"
+    },
+    {
+      "name": "allowCustom",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "自由输入（只用于单选，`multiple` 时忽略）：输入框里的字就是值，候选只是建议。每敲一个字就经 `onChange([文字])` 交回；选中候选把它的 `value` 写进框里；没用方向键或鼠标挪到某个候选时回车保留原文， 不会被首个候选顶替。值不画成 chip、不出「没有匹配的」与「新建」行（`emptyText`、`onCreate`、`createLabel` 在这个模式下不用）。输入框空着时 `value` 是 `[]`。"
+    },
+    {
+      "name": "inputProps",
+      "type": "ComboboxInputProps",
+      "optional": true,
+      "default": null,
+      "description": "透传给输入框的少数原生属性（`label` 之外的 id、长度上限与校验关联），读屏名仍是 `label`。 调用方在外面自画可见的 `<label htmlFor>` 时靠 `id` 关联。只在 `allowCustom` 下有效（`multiple` 时 `allowCustom` 被忽略，`inputProps` 一并无效），运行时只取这四个键，别的键不落到输入框。"
+    },
+    {
+      "name": "autoOpen",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "候选一出现（`items` 从无到有或换了一批）就展开列表，不等聚焦。给「填完 key 就想看到可选项」的场景， 只在 `allowCustom` 下有效；焦点进了别的控件时收起，不留一个没人管的下拉。"
+    }
+  ],
+  "Composer": [
+    {
+      "name": "usePreview",
+      "type": "UseComposerPreview",
+      "optional": true,
+      "default": "noPreview",
+      "description": "写 / 预览（M3-01b）。包入口的 `PromptInput` 传 `useMarkdownPreview`；不传则没有预览。"
+    },
+    {
+      "name": "draft",
+      "type": "Draft",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onDraft",
+      "type": "(next: Draft) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(draft: Draft) => unknown",
+      "optional": false,
+      "default": null,
+      "description": "发送。成功后输入框清空草稿。抛错：错误写在框上方，草稿留着。返回 `false`：宿主没发出去、自己已经说明了原因（首页把焦点移到没填的仓库那一格）， 草稿和附件原样留着，不写错误。返回值只认 `false`（或兑现成 false 的 Promise），别的都当发出去了；类型写成 unknown，返回 void、Promise<void> 或带 false 的回调都能直接传。"
+    },
+    {
+      "name": "variant",
+      "type": "\"comment\" | \"prompt\" | \"reply\"",
+      "optional": false,
+      "default": null,
+      "description": "只决定外观（`prompt` 是页面上的大框，`comment` / `reply` 是弹层里的小框），按键全站一致： Enter 发送、Shift+Enter 换行。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "后果行（第 8 区，框外下方）：现在按下会怎样、还差什么，如「Enter 用 教具 新建「分数教具」」。键上动词已说清时不给。"
+    },
+    {
+      "name": "consequence",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "后果行（第 8 区，框外下方）：现在按下会怎样、还差什么；键上动词已说清时不给"
+    },
+    {
+      "name": "notice",
+      "type": "ReactNode | ComposerNotice",
+      "optional": true,
+      "default": null,
+      "description": "框上方的提醒（第 2 区）：一次一条。输入框自己的错误（发送失败、附件没传上）优先。"
+    },
+    {
+      "name": "object",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "对象（第 1 区，框外上方）：这条话针对什么，评论锚点与截图、首条需求的标题、「上一轮没做完」。"
+    },
+    {
+      "name": "route",
+      "type": "ComposerRoute",
+      "optional": true,
+      "default": null,
+      "description": "去向（第 7 区左，「+」之后）。"
+    },
+    {
+      "name": "model",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "模型与 key（第 7 区右，发送键左边）。没有一把 key 时不画。"
+    },
+    {
+      "name": "size",
+      "type": "\"compact\" | \"standard\"",
+      "optional": true,
+      "default": "variant === \"prompt\" ? \"standard\" : \"compact\"",
+      "description": "尺寸跟宿主走：页面里用 `standard`（圆角 20、15 号字），面板和弹层里用 `compact`（圆角 16、14 号字）。 缺省 `prompt` 是标准，`comment` / `reply` 是紧凑。"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "页面在手机档（主区 < 600）：去向只留图标、模型写短名。宿主用 `isNarrow` 判，框自己不另写断点。"
+    },
+    {
+      "name": "disabledReason",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "给了就不画输入框，只画这句话（没权限、看着旧版本）。"
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "外部的忙（例如回合状态在读）；发送键禁用但能继续打字。"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "框里还有别的必填格（首页选了要填仓库的工坊），整个框当表单用：正文空着（只带附件也算）发送键也能按，按了不发，正文标红 （`aria-invalid`）、焦点回到正文，再调 `onMissing` 让宿主把自己没填的格一起标红。填上字就消。缺省关： 发送框的惯例是空着就灰。"
+    },
+    {
+      "name": "onMissing",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "submitKey",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "不画发送键（新建工坊页的流程描述：提交交给页头的「新建」）。这时 Enter 照常换行，不发送。"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "宿主判正文不合格（页头「新建」时没写流程）：正文标红（`aria-invalid`），与 `required` 的标红同一种样子。"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "正文的行数（不含自动长高）；缺省 prompt 两行、其余三行。"
+    },
+    {
+      "name": "mentions",
+      "type": "{ members: readonly MemberView[]; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "references",
+      "type": "{ search(q: string): Promise<RefCandidate[]>; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "capabilities",
+      "type": "{ list: readonly { id: string; name: string; kind: \"command\" | \"skill\"; descrip…",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "connectors",
+      "type": "{ list: readonly { id: string; name: string; builtIn: boolean; authorized: bool…",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "attach",
+      "type": "Uploader",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "sources",
+      "type": "readonly AttachSource[]",
+      "optional": true,
+      "default": "[]",
+      "description": "「+」菜单里插件来源。"
+    },
+    {
+      "name": "externalImport",
+      "type": "ExternalImportSource<UploadedAttachment> | readonly ExternalImportSource<Upload…",
+      "optional": true,
+      "default": null,
+      "description": "「+」菜单里的「从 X 导入」：一个或几个来源（docz、石墨），各占一项。"
+    },
+    {
+      "name": "footerStart",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底栏「+」之后的自定义件。"
+    },
+    {
+      "name": "fields",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "框里、底栏之上的附加字段（首页的目标仓库地址）：和输入框同在一圈里。"
+    },
+    {
+      "name": "foldPaste",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "长粘贴折成「粘贴的文本」条目（缺省开）。条目要由宿主发出去（`toMessageExtras` 把它当带 `text` 的引用）； `onSubmit` 不把 `text` 条目发出去的入口一律传 false（首页的首条需求只有正文和附件；对话框「发送并重新开始」的补发只收正文和附件，同理）， 粘贴照普通输入框留在正文里。开着却不发条目，粘的那段会静默丢掉。"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "optional": true,
+      "default": "\"发送\"",
+      "description": "发送键的无障碍名称：发送 / 开始 / 发布 / 回复。"
+    },
+    {
+      "name": "submitText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "发送键用文字按钮而不是圆形箭头（浮层里的「发布」「回复」）。"
+    },
+    {
+      "name": "submitTitle",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "文字发送键悬停时的说明（键上只写短动词，整句放这里）"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "footerEnd",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底栏右侧、发送键之前：取消按钮这类。"
+    },
+    {
+      "name": "plusMenuItems",
+      "type": "readonly PromptPlusMenuItem[]",
+      "optional": true,
+      "default": "[]",
+      "description": "「+」菜单末尾的宿主自带项（评论框的「在对话里引用」：底栏放不下，收进这里）。"
+    }
+  ],
+  "ConfirmDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "consequence",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "写清后果：会删掉什么、能不能找回"
+    },
+    {
+      "name": "confirmLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "确认按钮写动作本身（「删除工坊」），不写「确定」。进行中时调用方换成进行中的说法（「删除中…」）"
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string",
+      "optional": true,
+      "default": "\"取消\"",
+      "description": "缺省「取消」"
+    },
+    {
+      "name": "danger",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "进行中：确认按钮 aria-disabled 并转圈，取消、Esc 都不能关"
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void",
+      "optional": false,
+      "default": null,
+      "description": "点确认：不会自己关，成功后由调用方把 `open` 置为 false（失败要留在这里重试）"
+    }
+  ],
+  "Dialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "description",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底部动作区里调用方自己的按钮，主按钮放最右。动作区**固定**在最左带一个关闭按钮（Dialog 没有右上角 ×， 触屏上也没有 Esc），所以这里别再放取消。"
+    },
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "optional": true,
+      "default": "传了 `actions` 时「取消」，没传时「关闭」",
+      "description": "关闭按钮的字。"
+    },
+    {
+      "name": "size",
+      "type": "\"lg\" | \"md\" | \"sm\"",
+      "optional": true,
+      "default": "\"md\"",
+      "description": "缺省 md"
+    },
+    {
+      "name": "dismissible",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "进行中不许关：false 时 Esc 与点遮罩都不关。缺省 true"
+    }
+  ],
+  "DoneDisc": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ErrorNote": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "retry",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ExternalImportPanel": [
+    {
+      "name": "source",
+      "type": "ExternalImportSource<T>",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onAdd",
+      "type": "(attachment: T) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onBusy",
+      "type": "(busy: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "FailedDisc": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Fermata": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "FileCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "产物或文件名：文档写在纸顶，图片写在底部压暗带上。"
+    },
+    {
+      "name": "meta",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "一行灰字：谁 · 什么时候。"
+    },
+    {
+      "name": "state",
+      "type": "FileCardState",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "body",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "文档的正文缩影，按纸上的小字号排。不给就画表格骨架。卡片是链接或按钮，里面只放行内内容 （`<span>`、`<b>`、`<br>` 这类），段落与表格用行内元素加样式模拟。"
+    },
+    {
+      "name": "image",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "图片类：满铺的画面（`<img>` 或背景块）；给了它就不画纸顶标题与正文。"
+    },
+    {
+      "name": "picked",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "被选中：纸外一圈蓝，可访问名后面跟「已选」。"
+    },
+    {
+      "name": "badge",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "纸左上角的类型签（「文档」「网页」「PDF」「图片」……）：产物与文件同页时一眼分得出是哪一种。 和右上角的状态签分开：类型一直在，状态只在要人动手时画。条目上的选择框悬停时叠在它上面（页面的事）。"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "有地址就渲染成链接（能新标签打开）；只给 `onOpen` 时是按钮。"
+    },
+    {
+      "name": "onOpen",
+      "type": "((event: MouseEvent<HTMLElement, MouseEvent>) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点开。给了 `href` 时只拦无修饰键的主键点击，调用方自己 `preventDefault`。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "FilterMenu": [
+    {
+      "name": "groups",
+      "type": "readonly FilterGroup[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "rows",
+      "type": "readonly Readonly<Record<string, string>>[]",
+      "optional": false,
+      "default": null,
+      "description": "用来算计数的行（通常是未筛选的全量；传筛过的会让计数越筛越小）。"
+    },
+    {
+      "name": "value",
+      "type": "Readonly<Record<string, readonly string[]>>",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(next: Readonly<Record<string, readonly string[]>>) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "一段里一个选项都没有时那一行，缺省「没有可筛的」。"
+    }
+  ],
+  "FolderCard": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "名称下面一行灰字（份数 · 阶段 · 状态）。"
+    },
+    {
+      "name": "frontTitle",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "最前一张纸顶上的标题（文件夹里最新一份的名字），缺省用文件夹名。"
+    },
+    {
+      "name": "frontBody",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "最前一张纸上的正文缩影。"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "有地址就渲染成链接（能新标签打开）；只给 `onOpen` 时是按钮。"
+    },
+    {
+      "name": "onOpen",
+      "type": "((event: MouseEvent<HTMLElement, MouseEvent>) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点开。给了 `href` 时只拦无修饰键的主键点击，调用方自己 `preventDefault`。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Glyph": [
+    {
+      "name": "kind",
+      "type": "GlyphKind",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "bg",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    }
+  ],
+  "HoverCard": [
+    {
+      "name": "href",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "链接去哪：点了照常跳转。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "链接上的字（或图标加字）。"
+    },
+    {
+      "name": "card",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "卡里的预览。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "链接的类名（链接自己的样子由调用方定）。"
+    },
+    {
+      "name": "external",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "在新标签页打开（站外链接）：带上 `rel=\"noopener noreferrer\"`。"
+    },
+    {
+      "name": "side",
+      "type": "\"bottom\" | \"top\"",
+      "optional": true,
+      "default": "\"bottom\"",
+      "description": "缺省 bottom，放不下翻面。"
+    }
+  ],
+  "Icon": [
+    {
+      "name": "icon",
+      "type": "LucideIcon",
+      "optional": false,
+      "default": null,
+      "description": "图标从 lucide-react 按需导入，不按字符串查全量图标表。"
+    },
+    {
+      "name": "size",
+      "type": "16 | 20 | 24",
+      "optional": true,
+      "default": "16",
+      "description": ""
+    },
+    {
+      "name": "strokeWidth",
+      "type": "number",
+      "optional": true,
+      "default": "16、20 档 2.1；24 档 1.75",
+      "description": "24 网格内的线宽。默认随档位：16 / 20px 用 2.1（16px 渲染 1.4px、20px 渲染 1.75px）， 24px 用 1.75（渲染 1.75px，与 20px 同粗，与品牌标记的 1.75 同线）。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "独立传达含义时给可访问名；旁边已有文字时省略，避免重复读出。"
+    }
+  ],
+  "InfoNote": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "LogoLockup": [],
+  "Markdown": [
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "Markdown 原文。"
+    },
+    {
+      "name": "breaks",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "段内单换行是否按换行显示。缺省 false（Markdown 的标准写法：单换行显示成空格，说明文档照这个）； 评论、对话这类「回车就是换行」的地方传 true。"
+    },
+    {
+      "name": "headingOffset",
+      "type": "number",
+      "optional": true,
+      "default": "2",
+      "description": "标题降几级，排在宿主自己的标题下面。"
+    },
+    {
+      "name": "density",
+      "type": "\"comment\" | \"document\"",
+      "optional": true,
+      "default": "\"comment\"",
+      "description": "疏密：comment（评论、对话，段距小）/ document（说明、记忆，段距大）。"
+    }
+  ],
+  "MarkdownInput": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "当前原文（受控）。"
+    },
+    {
+      "name": "onChange",
+      "type": "(next: string) => void",
+      "optional": false,
+      "default": null,
+      "description": "文字变了，给的是新原文。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "无障碍名；表单里由外层 SettingsField 的 label 关联时可不传"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "空着时的占位文字。"
+    },
+    {
+      "name": "minRows",
+      "type": "number",
+      "optional": true,
+      "default": "4",
+      "description": "最少几行高；预览区与它同高，切换不跳。文本框最高 60vh：行数撑过它时文本框自己滚，预览区同样是同一格里自己滚"
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "最多几个字符。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用：文本框与切换按钮都不可操作。"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "只读：不能改文字，仍可切到预览。"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "校验没过：底边（fill）或整圈（boxed）换成错误色，文本框带 aria-invalid。"
+    },
+    {
+      "name": "appearance",
+      "type": "\"boxed\" | \"fill\"",
+      "optional": true,
+      "default": "\"boxed\"",
+      "description": "外观：boxed（单独一个，画一圈）/ fill（卡片、对话框里的表单：浅底加底线）"
+    },
+    {
+      "name": "density",
+      "type": "\"comment\" | \"document\"",
+      "optional": true,
+      "default": "\"document\"",
+      "description": "预览的疏密，透传给 Markdown；缺省 document（与 `Markdown` 的缺省 comment 不同），显示处必须传同一个值"
+    },
+    {
+      "name": "breaks",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "预览的换行规则，透传给 Markdown；必须与这段文字显示处传的值相同（预览与显示同参）"
+    },
+    {
+      "name": "headingOffset",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "预览的标题降级，透传给 Markdown；显示处传同一个值"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "文本框的 id，给外面的 label 关联用；缺省自动生成。"
+    },
+    {
+      "name": "inputRef",
+      "type": "Ref<HTMLTextAreaElement>",
+      "optional": true,
+      "default": null,
+      "description": "内部文本框的 ref（对象或回调），宿主要聚焦、读选区时用；组件自己的预览切换也在用同一个元素，两边都拿得到。回调请保持稳定身份：内联箭头函数每次重渲染都会换一次：旧的先收尾（带 cleanup 的走 cleanup，否则收到 null），新的再收到元素"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "挂载时聚焦文本框；缺省不抢焦点"
+    }
+  ],
+  "Menu": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "菜单的无障碍名（也用于触发器没有文字时）"
+    },
+    {
+      "name": "trigger",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "optional": false,
+      "default": null,
+      "description": "触发器：一个 button 元素"
+    },
+    {
+      "name": "items",
+      "type": "readonly MenuEntry[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "side",
+      "type": "\"bottom\" | \"top\"",
+      "optional": true,
+      "default": "\"bottom\"",
+      "description": "缺省 bottom，放不下翻面"
+    },
+    {
+      "name": "align",
+      "type": "\"end\" | \"start\"",
+      "optional": true,
+      "default": "\"start\"",
+      "description": "缺省 start：贴着触发它的元素弹出，左边对齐，右边放不下改右对齐（DESIGN.md）"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控：菜单开没开。不传由菜单自己管。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "菜单要开或关时调（点触发器、点外面、Esc、选了一项、按了快捷键）。"
+    },
+    {
+      "name": "contextArea",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "optional": true,
+      "default": null,
+      "description": "右键区域：右键、触屏长按、Shift+F10 在这块上也弹同一份菜单，菜单贴着指针。给一个元素（通常是列表行里打开它的 那个按钮），菜单把它画在触发器前面；它和触发器是兄弟，别把触发器放进它里面。"
+    }
+  ],
+  "Message": [
+    {
+      "name": "message",
+      "type": "MessageData",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "me",
+      "type": "MessageActor",
+      "optional": false,
+      "default": null,
+      "description": "我是谁：回应里「你」「我回过的」按它认。"
+    },
+    {
+      "name": "actorName",
+      "type": "((a: MessageActor) => string)",
+      "optional": true,
+      "default": null,
+      "description": "回应胶囊上谁的名字；缺省写 id。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏念的消息名，如「林晓的消息」。"
+    },
+    {
+      "name": "onReact",
+      "type": "((emoji: \"❤️\" | \"🎉\" | \"👀\" | \"👍\" | \"🙏\" | \"🚀\", on: boolean) => void | Promis…",
+      "optional": true,
+      "default": null,
+      "description": "点回应（`on` 为 true 是加上、false 是取消）。返回的承诺失败时胶囊退回原样并写出原因、给「重试」。 不给就只读：没有「回应」入口，胶囊点不动。"
+    },
+    {
+      "name": "onCopy",
+      "type": "((text: string, ok: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "「复制」做完了（`ok` 是剪贴板写没写成）；复制本身由消息自己做。"
+    },
+    {
+      "name": "moreActions",
+      "type": "readonly MenuEntry[]",
+      "optional": true,
+      "default": "[]",
+      "description": "「更多」菜单里的动作；空数组或不给就没有「更多」。触屏长按的操作单里也是这几项。"
+    },
+    {
+      "name": "attachments",
+      "type": "AttachmentListProps",
+      "optional": true,
+      "default": null,
+      "description": "正文下的附件；不给就不画。"
+    },
+    {
+      "name": "notice",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏播报的一句（「已复制」「复制不了：…」）。给了（哪怕是空串）就由调用方管，消息自己的「复制」只经 `onCopy` 交出结果； 不给就由消息自己播报「复制」的结果。"
+    },
+    {
+      "name": "copied",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "「复制」按钮的对勾：调用方自己做了复制（「更多」里的复制为 Markdown、复制链接）时由它点亮， 让所有复制都有同一个可见确认。给了就以它为准（调用方管计时）；不给由消息自己的「复制」点亮两秒。"
+    },
+    {
+      "name": "fit",
+      "type": "\"bubble\" | \"row\"",
+      "optional": true,
+      "default": "\"row\"",
+      "description": "操作条贴哪：`bubble` 消息只占气泡宽、贴气泡右上角；`row` 占整行（回执）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "消息内容（气泡、回执）。"
+    }
+  ],
+  "Meter": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "NewDot": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "NoticeStack": [
+    {
+      "name": "items",
+      "type": "readonly NoticeItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控展开；不给就自己记。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "summary",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "收起那一行的说法；缺省「N 条提醒：第一条 · 第二条」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "PaneHeader": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Pending": [
+    {
+      "name": "pending",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "fallback",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "delay",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "minVisible",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "PersonPicker": [
+    {
+      "name": "value",
+      "type": "readonly PickerPerson[]",
+      "optional": false,
+      "default": null,
+      "description": "受控：名单上的人，按加入先后。"
+    },
+    {
+      "name": "onChange",
+      "type": "(next: readonly PickerPerson[]) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "名单上限（同服务端）。"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "只读：只列名单，没有加人和移出。"
+    },
+    {
+      "name": "confirmRemove",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "移出前在行内再确认一次（改动即时生效的名单用；有「保存」的表单不用）。"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": "\"还没有人\"",
+      "description": "名单为空时的一句话。"
+    },
+    {
+      "name": "locked",
+      "type": "Readonly<Record<string, string>>",
+      "optional": true,
+      "default": "{}",
+      "description": "这些人不能移出与原因（「创建人」）；取消整个部门时也不动他们。"
+    },
+    {
+      "name": "addSlot",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "换掉下面的加人框（一次加一个、要另填角色再提交的地方：放单选的 `PersonSearch` 和提交按钮）。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "输入框的无障碍名（「添加管理员」「加人」）。"
+    },
+    {
+      "name": "inputId",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "输入框的 id（可见 `<label htmlFor>` 指向它，如 `SettingsField` 给的 `id`）。"
+    },
+    {
+      "name": "describedBy",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "输入框的说明链（如 `SettingsField` 给的 `aria-describedby`）。"
+    },
+    {
+      "name": "directory",
+      "type": "PersonDirectory",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "readonly Blocked[]",
+      "optional": true,
+      "default": "[]",
+      "description": "不能选的人与原因（「已经是管理员」）。"
+    },
+    {
+      "name": "allowUnknown",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "目录里没有的 ldap 也能加（名字先写 ldap）。"
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "搜索词；给了就由宿主管值，与 onQueryChange 配合，让表单能保护尚未加入名单的输入。"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "((query: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": "用户输入或选择使搜索词变化时通知宿主；不给 query 时仍由组件自己记。"
+    },
+    {
+      "name": "unknownIdKind",
+      "type": "\"account\" | \"ldap\"",
+      "optional": true,
+      "default": "\"ldap\"",
+      "description": "手动输入与粘贴的账号形状；分享兼容历史账号用 account（contracts 的 isUsableId），缺省仍只收 ldap。读回的人不再判。"
+    },
+    {
+      "name": "companyEmailDomains",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": "[]",
+      "description": "公司邮箱域名：粘贴里只有这些域名的邮箱才取 @ 前面的部分当 ldap，别的邮箱当外部、不加。给了就用它， 不给用 `directory.companyEmailDomains`，都没有就是空：所有邮箱都当外部。"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "整个控件禁用（保存中）。"
+    },
+    {
+      "name": "rootLabel",
+      "type": "string",
+      "optional": true,
+      "default": "\"全部门\"",
+      "description": "根的名字（浏览时路径的第一段）。"
+    },
+    {
+      "name": "onLearn",
+      "type": "((people: readonly PickerPerson[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "取到一个部门的全员时，把带部门链的人交给宿主（宿主拿来给名单里已有、还没链的人补链，省一次解析）。 包括已经在名单里、这次没有新加的人。"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "一开始就展开（样张、设计站用）。"
+    },
+    {
+      "name": "defaultQuery",
+      "type": "string",
+      "optional": true,
+      "default": "\"\"",
+      "description": "一开始的搜索词（样张用）。"
+    },
+    {
+      "name": "defaultTrail",
+      "type": "readonly PickerOrg[]",
+      "optional": true,
+      "default": "[]",
+      "description": "一开始浏览到哪（从根往下的部门，样张用）。"
+    }
+  ],
+  "PersonSearch": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "输入框的无障碍名（「添加管理员」「加人」）。"
+    },
+    {
+      "name": "inputId",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "输入框的 id（可见 `<label htmlFor>` 指向它，如 `SettingsField` 给的 `id`）。"
+    },
+    {
+      "name": "describedBy",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "输入框的说明链（如 `SettingsField` 给的 `aria-describedby`）。"
+    },
+    {
+      "name": "directory",
+      "type": "PersonDirectory",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "picked",
+      "type": "readonly PickerPerson[]",
+      "optional": false,
+      "default": null,
+      "description": "已选的人：在候选里打勾（多选）或显示在输入框里（单选），不再重复加。"
+    },
+    {
+      "name": "onPick",
+      "type": "(people: readonly PickerPerson[]) => void",
+      "optional": false,
+      "default": null,
+      "description": "选中的人（单选一个；多选可能是整个部门或一次粘贴的一批，已按 ldap 去重）。"
+    },
+    {
+      "name": "onUnpick",
+      "type": "((ids: readonly string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "取消选中（多选里点已勾的人、取消整个部门；单选里点 ×）。"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "room",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "还能再加几个人（名单上限减去已选）；不给就不限。"
+    },
+    {
+      "name": "disabled",
+      "type": "readonly Blocked[]",
+      "optional": true,
+      "default": "[]",
+      "description": "不能选的人与原因（「已经是管理员」）。"
+    },
+    {
+      "name": "allowUnknown",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "目录里没有的 ldap 也能加（名字先写 ldap）。"
+    },
+    {
+      "name": "query",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "搜索词；给了就由宿主管值，与 onQueryChange 配合，让表单能保护尚未加入名单的输入。"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "((query: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": "用户输入或选择使搜索词变化时通知宿主；不给 query 时仍由组件自己记。"
+    },
+    {
+      "name": "unknownIdKind",
+      "type": "\"account\" | \"ldap\"",
+      "optional": true,
+      "default": "\"ldap\"",
+      "description": "手动输入与粘贴的账号形状；分享兼容历史账号用 account（contracts 的 isUsableId），缺省仍只收 ldap。读回的人不再判。"
+    },
+    {
+      "name": "companyEmailDomains",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": "[]",
+      "description": "公司邮箱域名：粘贴里只有这些域名的邮箱才取 @ 前面的部分当 ldap，别的邮箱当外部、不加。给了就用它， 不给用 `directory.companyEmailDomains`，都没有就是空：所有邮箱都当外部。"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "整个控件禁用（保存中）。"
+    },
+    {
+      "name": "rootLabel",
+      "type": "string",
+      "optional": true,
+      "default": "\"全部门\"",
+      "description": "根的名字（浏览时路径的第一段）。"
+    },
+    {
+      "name": "onLearn",
+      "type": "((people: readonly PickerPerson[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "取到一个部门的全员时，把带部门链的人交给宿主（宿主拿来给名单里已有、还没链的人补链，省一次解析）。 包括已经在名单里、这次没有新加的人。"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "一开始就展开（样张、设计站用）。"
+    },
+    {
+      "name": "defaultQuery",
+      "type": "string",
+      "optional": true,
+      "default": "\"\"",
+      "description": "一开始的搜索词（样张用）。"
+    },
+    {
+      "name": "defaultTrail",
+      "type": "readonly PickerOrg[]",
+      "optional": true,
+      "default": "[]",
+      "description": "一开始浏览到哪（从根往下的部门，样张用）。"
+    }
+  ],
+  "Popover": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "anchor",
+      "type": "Element | null",
+      "optional": false,
+      "default": null,
+      "description": "贴着谁弹：一个元素；为 null 时贴视口右上角的位置由 ui-sdk 定"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "浮层的名字，画在左上角（读屏也读它）"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "标题行右端的动作（关闭按钮等）"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "align",
+      "type": "\"end\" | \"start\"",
+      "optional": true,
+      "default": "\"end\"",
+      "description": "缺省 end：右边对齐（锚点在页头最右时不出屏）"
+    },
+    {
+      "name": "size",
+      "type": "\"lg\" | \"md\"",
+      "optional": true,
+      "default": "\"md\"",
+      "description": "宽度档：md 360，lg 440"
+    }
+  ],
+  "PromptInput": [
+    {
+      "name": "object",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "对象（第 1 区，框外上方）：这条话针对什么，评论锚点与截图、首条需求的标题、「上一轮没做完」。"
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(draft: Draft) => unknown",
+      "optional": false,
+      "default": null,
+      "description": "发送。成功后输入框清空草稿。抛错：错误写在框上方，草稿留着。返回 `false`：宿主没发出去、自己已经说明了原因（首页把焦点移到没填的仓库那一格）， 草稿和附件原样留着，不写错误。返回值只认 `false`（或兑现成 false 的 Promise），别的都当发出去了；类型写成 unknown，返回 void、Promise<void> 或带 false 的回调都能直接传。"
+    },
+    {
+      "name": "size",
+      "type": "\"compact\" | \"standard\"",
+      "optional": true,
+      "default": "variant === \"prompt\" ? \"standard\" : \"compact\"",
+      "description": "尺寸跟宿主走：页面里用 `standard`（圆角 20、15 号字），面板和弹层里用 `compact`（圆角 16、14 号字）。 缺省 `prompt` 是标准，`comment` / `reply` 是紧凑。"
+    },
+    {
+      "name": "sources",
+      "type": "readonly AttachSource[]",
+      "optional": true,
+      "default": "[]",
+      "description": "「+」菜单里插件来源。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "外部的忙（例如回合状态在读）；发送键禁用但能继续打字。"
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "框里还有别的必填格（首页选了要填仓库的工坊），整个框当表单用：正文空着（只带附件也算）发送键也能按，按了不发，正文标红 （`aria-invalid`）、焦点回到正文，再调 `onMissing` 让宿主把自己没填的格一起标红。填上字就消。缺省关： 发送框的惯例是空着就灰。"
+    },
+    {
+      "name": "draft",
+      "type": "Draft",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onDraft",
+      "type": "(next: Draft) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "variant",
+      "type": "\"comment\" | \"prompt\" | \"reply\"",
+      "optional": false,
+      "default": null,
+      "description": "只决定外观（`prompt` 是页面上的大框，`comment` / `reply` 是弹层里的小框），按键全站一致： Enter 发送、Shift+Enter 换行。"
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "后果行（第 8 区，框外下方）：现在按下会怎样、还差什么，如「Enter 用 教具 新建「分数教具」」。键上动词已说清时不给。"
+    },
+    {
+      "name": "consequence",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "后果行（第 8 区，框外下方）：现在按下会怎样、还差什么；键上动词已说清时不给"
+    },
+    {
+      "name": "notice",
+      "type": "ReactNode | ComposerNotice",
+      "optional": true,
+      "default": null,
+      "description": "框上方的提醒（第 2 区）：一次一条。输入框自己的错误（发送失败、附件没传上）优先。"
+    },
+    {
+      "name": "route",
+      "type": "ComposerRoute",
+      "optional": true,
+      "default": null,
+      "description": "去向（第 7 区左，「+」之后）。"
+    },
+    {
+      "name": "model",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "模型与 key（第 7 区右，发送键左边）。没有一把 key 时不画。"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "页面在手机档（主区 < 600）：去向只留图标、模型写短名。宿主用 `isNarrow` 判，框自己不另写断点。"
+    },
+    {
+      "name": "disabledReason",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "给了就不画输入框，只画这句话（没权限、看着旧版本）。"
+    },
+    {
+      "name": "onMissing",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "submitKey",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "不画发送键（新建工坊页的流程描述：提交交给页头的「新建」）。这时 Enter 照常换行，不发送。"
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "宿主判正文不合格（页头「新建」时没写流程）：正文标红（`aria-invalid`），与 `required` 的标红同一种样子。"
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "正文的行数（不含自动长高）；缺省 prompt 两行、其余三行。"
+    },
+    {
+      "name": "mentions",
+      "type": "{ members: readonly MemberView[]; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "references",
+      "type": "{ search(q: string): Promise<RefCandidate[]>; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "capabilities",
+      "type": "{ list: readonly { id: string; name: string; kind: \"command\" | \"skill\"; descrip…",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "connectors",
+      "type": "{ list: readonly { id: string; name: string; builtIn: boolean; authorized: bool…",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "attach",
+      "type": "Uploader",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "externalImport",
+      "type": "ExternalImportSource<UploadedAttachment> | readonly ExternalImportSource<Upload…",
+      "optional": true,
+      "default": null,
+      "description": "「+」菜单里的「从 X 导入」：一个或几个来源（docz、石墨），各占一项。"
+    },
+    {
+      "name": "footerStart",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底栏「+」之后的自定义件。"
+    },
+    {
+      "name": "fields",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "框里、底栏之上的附加字段（首页的目标仓库地址）：和输入框同在一圈里。"
+    },
+    {
+      "name": "foldPaste",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "长粘贴折成「粘贴的文本」条目（缺省开）。条目要由宿主发出去（`toMessageExtras` 把它当带 `text` 的引用）； `onSubmit` 不把 `text` 条目发出去的入口一律传 false（首页的首条需求只有正文和附件；对话框「发送并重新开始」的补发只收正文和附件，同理）， 粘贴照普通输入框留在正文里。开着却不发条目，粘的那段会静默丢掉。"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "optional": true,
+      "default": "\"发送\"",
+      "description": "发送键的无障碍名称：发送 / 开始 / 发布 / 回复。"
+    },
+    {
+      "name": "submitText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "发送键用文字按钮而不是圆形箭头（浮层里的「发布」「回复」）。"
+    },
+    {
+      "name": "submitTitle",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "文字发送键悬停时的说明（键上只写短动词，整句放这里）"
+    },
+    {
+      "name": "footerEnd",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底栏右侧、发送键之前：取消按钮这类。"
+    },
+    {
+      "name": "plusMenuItems",
+      "type": "readonly PromptPlusMenuItem[]",
+      "optional": true,
+      "default": "[]",
+      "description": "「+」菜单末尾的宿主自带项（评论框的「在对话里引用」：底栏放不下，收进这里）。"
+    }
+  ],
+  "Reveal": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "给触发器的 `aria-controls` 用。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Saxophone": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SayMessage": [
+    {
+      "name": "agent",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "说话的 Agent 的 id。"
+    },
+    {
+      "name": "members",
+      "type": "readonly MemberView[] | undefined",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "parts",
+      "type": "readonly SayPart[]",
+      "optional": false,
+      "default": null,
+      "description": "各次 `say`，按发生顺序；落下的评论传一项（`ended`）。"
+    },
+    {
+      "name": "streaming",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "回合还没收尾：名字后写「正在说」、正文区不播报。"
+    }
+  ],
+  "SearchField": [
+    {
+      "name": "value",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string, e: ChangeEvent<HTMLInputElement, Element>) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏名；不给 `placeholder` 时也当占位字。"
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "快捷键提示，比如 `/`；只画提示，不注册按键。"
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\"",
+      "optional": true,
+      "default": "\"md\"",
+      "description": ""
+    },
+    {
+      "name": "ref",
+      "type": "Ref<HTMLInputElement>",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SegmentedControl": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "这一组叫什么（读屏念），如「范围」「视图」。"
+    },
+    {
+      "name": "value",
+      "type": "T",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "readonly SegmentedOption<T>[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "display",
+      "type": "\"icon\" | \"text\"",
+      "optional": true,
+      "default": "\"text\"",
+      "description": "`text` 只写字；`icon` 只画图标（网格 / 列表这种），字退成读屏名。"
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\"",
+      "optional": true,
+      "default": "\"md\"",
+      "description": "档位，同一行的控件同档（DESIGN.md「控件尺寸」）。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsActions": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "end",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    }
+  ],
+  "SettingsBack": [
+    {
+      "name": "target",
+      "type": "SettingsBackTarget",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onNavigate",
+      "type": "Navigate",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "mobileOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    }
+  ],
+  "SettingsChoices": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsDanger": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsDangerRow": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "note",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsDialog": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsEmpty": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsFacts": [
+    {
+      "name": "items",
+      "type": "readonly SettingsFact[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsField": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "optional",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "选填：标签旁写「选填」（稿 §3.5 的样张两种都标）；与 `required` 不同时给。"
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "出错的话；有它时不画提示。"
+    },
+    {
+      "name": "count",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "计数（「12 / 200」），靠右。"
+    },
+    {
+      "name": "over",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "计数超了：计数变红。"
+    },
+    {
+      "name": "children",
+      "type": "(props: SettingsFieldProps) => ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsForm": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSubmit",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsHead": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "desc",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsLayout": [
+    {
+      "name": "navLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "分区导航的 aria-label（「设置分区」「项目设置分区」）。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "obj",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "导航头第二行（「只有你看得到这里」）。"
+    },
+    {
+      "name": "crumb",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "导航头上方的面包屑；项目、工坊作用域的对象头沿用页面顶栏，一般不传。"
+    },
+    {
+      "name": "groups",
+      "type": "readonly SettingsGroup[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "current",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "当前分区的 slug；目录页不传。"
+    },
+    {
+      "name": "view",
+      "type": "\"index\" | \"page\"",
+      "optional": true,
+      "default": "\"page\"",
+      "description": ""
+    },
+    {
+      "name": "back",
+      "type": "SettingsBackTarget",
+      "optional": true,
+      "default": null,
+      "description": "详情 / 新增页头上的「‹ 列表名」：宽窄都画（稿 §3.2）。"
+    },
+    {
+      "name": "backMobile",
+      "type": "SettingsBackTarget",
+      "optional": true,
+      "default": null,
+      "description": "分区页给手机宽度的「‹ 设置」：只在窄屏画（稿 §3.7）。"
+    },
+    {
+      "name": "onNavigate",
+      "type": "Navigate",
+      "optional": true,
+      "default": null,
+      "description": "页内跳转；不给就按普通链接走。"
+    },
+    {
+      "name": "mainRef",
+      "type": "Ref<HTMLElement>",
+      "optional": true,
+      "default": null,
+      "description": "内容区的 ref（接线层在上面装未保存离开的守卫）。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsLoading": [
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsLoadingStatic": [
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsNoAccess": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "action",
+      "type": "{ label: string; onClick: () => void; }",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsNotice": [
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsPicks": [
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "value",
+      "type": "T",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onChange",
+      "type": "(value: T) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "options",
+      "type": "readonly SettingsPick<T>[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    }
+  ],
+  "SettingsReadError": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "retry",
+      "type": "() => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsRow": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "tags",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "meta",
+      "type": "readonly ReactNode[]",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "名称左边的头像或图标（成员行用 `Avatar`），占两行高。"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpen",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "mono",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "isNew",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "刚保存的那一行垫 `--ok-soft`（回列表时标出来）。"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "行内展开的一块，占满整行宽。画它时别给 `onOpen`：整行链接会盖住它。"
+    }
+  ],
+  "SettingsRows": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsSaveState": [
+    {
+      "name": "saving",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "saved",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "`true` 写「已保存」；给文字或节点就照它写（「已保存，连接验证通过」）。"
+    },
+    {
+      "name": "failed",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "missing",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsSaved": [
+    {
+      "name": "text",
+      "type": "ReactNode",
+      "optional": true,
+      "default": "\"已保存\"",
+      "description": ""
+    }
+  ],
+  "SettingsSection": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "desc",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SettingsSingle": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Skeleton": [
+    {
+      "name": "shape",
+      "type": "\"avatar\" | \"block\" | \"line\" | \"pill\"",
+      "optional": true,
+      "default": "\"line\"",
+      "description": "形状：`line` 一行文字、`block` 一块、`pill` 按钮 / 页签、`avatar` 头像。"
+    },
+    {
+      "name": "width",
+      "type": "Size",
+      "optional": true,
+      "default": null,
+      "description": "数字按 px，字符串原样（如 `\"60%\"`）。"
+    },
+    {
+      "name": "height",
+      "type": "Size",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SkeletonLines": [
+    {
+      "name": "lines",
+      "type": "number",
+      "optional": true,
+      "default": "4",
+      "description": "画几行（没给 `widths` 时用）。"
+    },
+    {
+      "name": "widths",
+      "type": "readonly number[]",
+      "optional": true,
+      "default": null,
+      "description": "每行的宽度（百分比）；给了就按它画。"
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "行间距（px）。"
+    }
+  ],
+  "SkeletonListItem": [
+    {
+      "name": "avatar",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "左边画不画头像。"
+    },
+    {
+      "name": "lines",
+      "type": "2 | 1 | 3",
+      "optional": true,
+      "default": "2",
+      "description": "右边画几行字。"
+    }
+  ],
+  "SkeletonRegion": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": "\"正在读取…\"",
+      "description": "读屏听到的那一句。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "TagInput": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "输入框的无障碍名。"
+    },
+    {
+      "name": "value",
+      "type": "readonly string[]",
+      "optional": false,
+      "default": null,
+      "description": "受控：标签，按加入的先后。"
+    },
+    {
+      "name": "onChange",
+      "type": "(next: readonly string[]) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "常态那句说明（「粘贴「五年级, 分数」会拆成两个」）；重复时换成提示，1.8 秒后退回这句。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ToastHost": [],
+  "Tooltip": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "纯文字，几个字。不能放链接、按钮（提示不可聚焦）；要可交互的内容用 Popover。"
+    },
+    {
+      "name": "children",
+      "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+      "optional": false,
+      "default": null,
+      "description": "触发器：一个可聚焦元素（通常是 button / .iconbtn）。"
+    },
+    {
+      "name": "side",
+      "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+      "optional": true,
+      "default": "\"top\"",
+      "description": "缺省 top，放不下翻面。"
+    },
+    {
+      "name": "shortcut",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "快捷键提示，如 \"⌘K\"，画在文字右边。只是文字：不绑定按键（按键绑定在各自的处理函数里）。"
+    }
+  ],
+  "Trumpet": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Violin": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "WaitingRing": [
+    {
+      "name": "size",
+      "type": "string | number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "absoluteStrokeWidth",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "nonScalingStroke",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "WorkshopEmblem": [
+    {
+      "name": "icon",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "optional": true,
+      "default": "48",
+      "description": ""
+    }
+  ],
+  "WorkshopIcon": [
+    {
+      "name": "icon",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "optional": true,
+      "default": "20",
+      "description": ""
+    },
+    {
+      "name": "tile",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "画在方底板上（DESIGN.md「工坊 icon」：底板归宿主）。"
+    }
+  ]
+}

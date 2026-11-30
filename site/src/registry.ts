@@ -1,0 +1,181 @@
+/**
+ * 组件注册表：每个有页面的组件一行，路由、总览卡片墙、侧栏、⌘K、components.json 都读它。纯数据，构建配置也引。
+ * 页面内容（导语、各节、演示）在 `components/<slug>.md`，由 `doc-plugin.ts` 构建期解析；这里只放 md 里没有的：
+ * 分组、英文名、对应的 React 导出（props 表从 TS 类型生成，见 `scripts/gen-props.mjs`）。
+ * 分组 id 与中文名就是组件覆盖规划的十五类（`gaps.ts` 的 `GAP_GROUPS`，一致由 `gaps.test.mjs` 核）；没有组件的类不列，加组件时放进最贴近的一类。
+ * 加组件：写 md、在这里加一行；还没有页面的件不进表（缺口清单在 `gaps.ts` 里）。
+ */
+export interface Entry {
+  /** 路由与 md 文件名 */
+  slug: string;
+  /** 英文名，⌘K 也按它搜 */
+  name: string;
+  /** 类名组件写主要类名；React 组件留空，看 `exports` */
+  classes?: string;
+  /** `band-design` 根入口里的导出，props 表、import 行按它取 */
+  exports?: readonly string[];
+}
+
+/**
+ * 页面上的 import 行、「复制给 agent」、components.json 一律写这个模块名：只从 `band-design` 根入口引，
+ * 不写子路径，也不写旧包 `@kanyun-ai-infra/band-plugin-react`（免得用户引错包）。
+ * `scripts/check-imports.mjs` 在源码与构建产物里守着。
+ */
+export const IMPORT_FROM = "band-design";
+
+export interface Group {
+  id: string;
+  zh: string;
+  items: readonly Entry[];
+}
+
+export const GROUPS: readonly Group[] = [
+  {
+    id: "session",
+    zh: "会话与流",
+    items: [
+      { slug: "message", name: "Message", exports: ["Message"] },
+      { slug: "thread", name: "Thread", classes: ".thread .receipt" },
+    ],
+  },
+  {
+    id: "compose",
+    zh: "发送框",
+    items: [
+      { slug: "composer", name: "Composer", classes: ".composer", exports: ["Composer"] },
+      { slug: "queue", name: "Queue", classes: ".qlist .qt" },
+    ],
+  },
+  {
+    id: "tools",
+    zh: "工具与执行",
+    items: [
+      { slug: "agent-run", name: "AgentRun", exports: ["AgentRun"] },
+      { slug: "agent-trace", name: "AgentTrace", exports: ["AgentTrace"] },
+    ],
+  },
+  {
+    id: "context",
+    zh: "上下文与用量",
+    items: [
+      { slug: "usage", name: "Usage meter", classes: ".usage" },
+    ],
+  },
+  {
+    id: "rich",
+    zh: "回答与富文本",
+    items: [
+      {
+        slug: "markdown",
+        name: "Markdown",
+        exports: ["Markdown", "markdownPlainText", "MarkdownInput", "useMarkdownPreview"],
+      },
+    ],
+  },
+  {
+    id: "tasks",
+    zh: "任务与协作",
+    items: [
+      { slug: "filter-menu", name: "FilterMenu", exports: ["FilterMenu"] },
+      { slug: "pin", name: "Pin", classes: ".pin" },
+    ],
+  },
+  {
+    id: "forms",
+    zh: "表单与操作",
+    items: [
+      { slug: "button", name: "Button", classes: ".btn .iconbtn" },
+      { slug: "seg", name: "Segmented", classes: ".seg" },
+      { slug: "field", name: "Input", classes: ".field" },
+      { slug: "select", name: "Select", classes: ".select" },
+      { slug: "checkbox", name: "Checkbox", classes: ".checkbox .choice" },
+      { slug: "radio", name: "Radio", classes: ".radio .choice" },
+      { slug: "switch", name: "Switch", classes: ".switch" },
+      { slug: "combobox", name: "Combobox", exports: ["Combobox"] },
+      { slug: "tag-input", name: "TagInput", exports: ["TagInput"] },
+      { slug: "person-picker", name: "PersonPicker", exports: ["PersonPicker", "PersonSearch"] },
+      {
+        slug: "form",
+        name: "Settings form",
+        exports: [
+          "SettingsForm",
+          "SettingsField",
+          "SettingsSection",
+          "SettingsActions",
+          "SettingsSaveState",
+        ],
+      },
+      { slug: "menu", name: "Menu", exports: ["Menu"] },
+      { slug: "chip", name: "Chip & tag", classes: ".chip .tag" },
+    ],
+  },
+  {
+    id: "nav",
+    zh: "导航",
+    items: [
+      { slug: "link", name: "Link", classes: ".link" },
+      { slug: "tabs", name: "Tabs", classes: ".tabs" },
+      { slug: "crumbs", name: "Breadcrumb", classes: ".crumbs" },
+    ],
+  },
+  {
+    id: "overlays",
+    zh: "浮层",
+    items: [
+      { slug: "popover", name: "Popover", classes: ".pop" },
+      { slug: "tooltip", name: "Tooltip", exports: ["Tooltip"] },
+      { slug: "dialog", name: "Dialog", exports: ["Dialog", "ConfirmDialog"] },
+      { slug: "toast", name: "Toast", exports: ["ToastHost"] },
+    ],
+  },
+  {
+    id: "data",
+    zh: "列表与数据",
+    items: [
+      { slug: "rows", name: "Rows", classes: ".srow .ib" },
+      { slug: "tbl", name: "Table", classes: "table.tbl .tbl-wrap" },
+      { slug: "divider", name: "Divider", classes: ".divider" },
+    ],
+  },
+  {
+    id: "feedback",
+    zh: "反馈",
+    items: [
+      { slug: "badge", name: "Badge", classes: ".badge" },
+      { slug: "progress", name: "Progress", classes: ".progress" },
+      { slug: "error-note", name: "ErrorNote", exports: ["ErrorNote"] },
+      { slug: "empty", name: "Empty & loading", classes: ".rest .tuning" },
+    ],
+  },
+  {
+    id: "layout",
+    zh: "布局与基础件",
+    items: [
+      { slug: "surface", name: "Card", classes: ".surface" },
+      { slug: "ratio", name: "Aspect ratio", classes: ".ratio" },
+    ],
+  },
+  {
+    id: "identity",
+    zh: "身份",
+    items: [
+      { slug: "avatar", name: "Avatar", classes: ".av", exports: ["Avatar", "AgentAvatar"] },
+      { slug: "kbd", name: "Kbd", classes: ".kbd" },
+      { slug: "icon", name: "Icon", exports: ["Icon"] },
+      { slug: "workshop-emblem", name: "WorkshopEmblem", exports: ["WorkshopEmblem"] },
+      {
+        slug: "react",
+        name: "Glyphs & marks",
+        exports: ["Glyph", "InfoNote", "PaneHeader", "WorkshopIcon", "BandMark"],
+      },
+    ],
+  },
+];
+
+export type Listed = Entry & { group: Group };
+
+export const ENTRIES: readonly Listed[] = GROUPS.flatMap((g) =>
+  g.items.map((e) => ({ ...e, group: g })),
+);
+
+export const SLUGS: readonly string[] = ENTRIES.map((e) => e.slug);

@@ -1,0 +1,331 @@
+/* 首页（pages/home.tsx）：移植自旧 VitePress 首页的 scoped 样式，类名一律 ds-hm- 前缀；.ds-home 抵消 .ds-content 的内边距，整幅铺开。 */
+.ds-home {
+  margin: -36px -40px -96px;
+  padding: 56px 24px 96px;
+  background: var(--panel);
+}
+.ds-home :where(section) {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.ds-hm-hero {
+  max-width: 760px;
+  text-align: center;
+}
+.ds-hm-eyebrow {
+  margin: 0 0 14px;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+.ds-home h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ds-hm-lead {
+  margin: 18px auto 0;
+  max-width: 620px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.ds-hm-cta {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.ds-hm-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--fill-2);
+  text-decoration: none;
+  transition: background var(--sixteenth) var(--ease);
+}
+.ds-hm-btn:hover {
+  background: var(--fill-3);
+}
+.ds-hm-btn.ds-hm-primary {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+.ds-hm-btn.ds-hm-primary:hover {
+  opacity: 0.9;
+}
+.ds-hm-btn:focus-visible,
+.ds-hm-cards a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ds-hm-anatomy {
+  margin-top: 56px;
+}
+.ds-home h2 {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.ds-hm-principles {
+  margin-top: 96px;
+}
+.ds-hm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.ds-home article {
+  padding: 20px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--beat) var(--ease),
+    transform var(--beat) var(--ease);
+}
+.ds-hm-seen article {
+  opacity: 1;
+  transform: none;
+}
+.ds-hm-seen article:nth-child(2) { transition-delay: var(--sixteenth); }
+.ds-hm-seen article:nth-child(3) { transition-delay: var(--eighth); }
+.ds-hm-seen article:nth-child(4) { transition-delay: calc(var(--sixteenth) * 3); }
+.ds-home article h3 {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ds-home article p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.ds-hm-fig {
+  height: 64px;
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+}
+.ds-hm-fig i {
+  display: block;
+}
+.ds-hm-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ds-hm-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.ds-hm-ring {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px;
+}
+.ds-hm-ring > div {
+  border-radius: 8px;
+}
+.ds-hm-ring .ds-hm-bad {
+  padding: 5px;
+  box-shadow: inset 0 0 0 1px var(--bad);
+  opacity: 0.7;
+}
+.ds-hm-ring .ds-hm-bad div {
+  height: 100%;
+  padding: 5px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+.ds-hm-ring .ds-hm-bad div div {
+  height: 100%;
+  padding: 0;
+  border-radius: 3px;
+}
+.ds-hm-ring .ds-hm-good {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-hm-ring .ds-hm-good i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--fill-3);
+}
+.ds-hm-ring .ds-hm-good i:nth-child(2) { width: 70%; }
+.ds-hm-ring .ds-hm-good i:nth-child(3) { width: 45%; }
+.ds-hm-beats {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+}
+.ds-hm-beats i {
+  height: 6px;
+  width: var(--w);
+  min-width: 6px;
+  border-radius: 3px;
+  background: var(--ink);
+  opacity: 0.7;
+}
+.ds-hm-beats i:last-child {
+  background: var(--accent);
+  opacity: 1;
+}
+.ds-hm-slots {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+  padding: 8px;
+}
+.ds-hm-slots i {
+  border-radius: 4px;
+  background: var(--fill-2);
+}
+.ds-hm-slots i.ds-hm-on {
+  grid-row: 1 / 3;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ds-hm-scale {
+  margin-top: 88px;
+}
+.ds-home dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin: 0;
+}
+.ds-home dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.ds-home dt b {
+  margin-right: 2px;
+  font: 600 34px/1.2 var(--font);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ds-home dd {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ds-hm-parts {
+  margin-top: 88px;
+}
+.ds-hm-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ds-hm-cards a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 40px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  transition: box-shadow var(--sixteenth) var(--ease);
+}
+.ds-hm-cards a:hover {
+  box-shadow: var(--shadow-pop);
+}
+.ds-hm-cards b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ds-hm-cards span {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.ds-hm-cards i {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  font-style: normal;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+.ds-hm-cards a:hover i {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+@media (max-width: 1000px) {
+  .ds-hm-grid,
+  .ds-home dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-hm-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ds-home {
+    padding: 32px 16px 72px;
+  }
+  .ds-home h1 {
+    font-size: 22px;
+  }
+  .ds-hm-br {
+    display: none;
+  }
+  .ds-hm-grid,
+  .ds-hm-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-hm-principles,
+  .ds-hm-scale,
+  .ds-hm-parts {
+    margin-top: 64px;
+  }
+  .ds-home dt b {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-home article {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  .ds-home {
+    margin: -24px -16px -72px;
+  }
+}
