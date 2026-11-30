@@ -22,6 +22,8 @@ pnpm start     # 预览 dist，http://localhost:8080/band-design/
 
 推送到 main 后，Pages 工作流构建并扫描源树与 `dist/`。需要私有预览时，先将 Pages 的来源设成 GitHub Actions、可见性设成 Private，再从 main 手动运行 Pages，打开 `private_preview`。工作流发布前复核站点可见性，并按私有预览地址的路径构建。
 
+公开前删除仓库变量 `PRIVATE_CI_RUNS_ON`，复核仓库没有组织 runner 组访问，并确认工作流已使用 GitHub 托管 runner。切换可见性后需要按公开地址重新构建产物。
+
 发布扫描使用导出门禁提供的词表与扫描器快照，由维护者在仓库的 Actions secret `PAGES_SCAN_BUNDLE` 中配置。它仅包含扫描工具和词表。更换快照后复跑 Pages 检查。
 
 ## 现在有什么（2026-10-26）

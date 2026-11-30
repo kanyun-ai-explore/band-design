@@ -19,7 +19,7 @@ permissions: {}
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.PRIVATE_CI_RUNS_ON != '' && fromJSON(vars.PRIVATE_CI_RUNS_ON) || 'ubuntu-latest' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -38,16 +38,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          site=$(gh api "repos/$GITHUB_REPOSITORY/pages")
-          url=$(jq -er 'select(.public == false and .build_type == "workflow") | .html_url | strings' <<< "$site")
-          node --input-type=module -e '
-            const url = new URL(process.argv[1]);
-            if (url.protocol !== "https:" || !url.hostname.endsWith(".pages.github.io")) {
-              throw new Error("Pages 私有预览地址不符合预期");
-            }
-            console.log("base=" + url.pathname.replace(/\/?$/, "/"));
-          ' "$url" >> "$GITHUB_OUTPUT"
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import urllib.request
+          from urllib.parse import urlsplit
+
+          endpoint = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/pages"
+          request = urllib.request.Request(
+              endpoint, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              site = json.load(response)
+          if site.get("public") is not False or site.get("build_type") != "workflow":
+              raise SystemExit("Pages 站点必须设成 Private，发布来源必须是 GitHub Actions")
+          url = urlsplit(site["html_url"])
+          if url.scheme != "https" or not (url.hostname or "").endswith(".pages.github.io"):
+              raise SystemExit("Pages 私有预览地址不符合预期")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print("base=" + url.path.rstrip("/") + "/", file=output)
+          PYTHON
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         env:
@@ -76,7 +86,7 @@ jobs:
   deploy:
     if: inputs.private_preview && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && vars.PRIVATE_CI_RUNS_ON != '' && fromJSON(vars.PRIVATE_CI_RUNS_ON) || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
       pages: write
@@ -89,8 +99,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/pages" |
-            jq -e '.public == false and .build_type == "workflow"'
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import urllib.request
+
+          endpoint = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/pages"
+          request = urllib.request.Request(
+              endpoint, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              site = json.load(response)
+          if site.get("public") is not False or site.get("build_type") != "workflow":
+              raise SystemExit("Pages 站点必须设成 Private，发布来源必须是 GitHub Actions")
+          print("Pages public=false, build_type=workflow")
+          PYTHON
       - id: deploy
         uses: actions/deploy-pages@v5
