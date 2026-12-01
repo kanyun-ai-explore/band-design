@@ -65,7 +65,7 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
       <a href="https://kanyun-ai-explore.github.io/band-design/pages">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-pages-dark.png">
-          <img alt="页面：工坊整页里的锁定区块，意见卡带回执与回合栏" src=".github/assets/shot-pages-light.png">
+          <img alt="页面：一条意见的来回，待确认的意见卡与 Rondo 交回 v4 的执行过程" src=".github/assets/shot-pages-light.png">
         </picture>
       </a>
       <p><b><a href="https://kanyun-ai-explore.github.io/band-design/pages">页面</a></b><br>项目页的构成、四种布局与屏幕适配，五种工坊整页与设置页的拼法，以及写面板、查看器、浮层时要守的规矩。</p>
