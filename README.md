@@ -1,67 +1,133 @@
-# Band Design 站点
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+    <img alt="Band Design" src=".github/assets/hero-light.svg" width="100%">
+  </picture>
+</p>
 
-Band 设计规范站部署到 GitHub Pages，公开地址使用 `/band-design/`。它有两个用途：
+<h1 align="center">Band Design</h1>
 
-1. 让人一眼看出这套设计是成套、精细的；
-2. 把组件和视图怎么设计、怎么运作、怎么交互讲清楚，写 View 插件的人照着做。
+<p align="center">
+  人和 Agent 共用的界面，怎么设计、怎么运作。<br>
+  Band 的令牌、组件与页面规范：每一条都写清用在哪、为什么，在各种状态和宽度下长什么样。
+</p>
 
-本仓的地图与规则在 [AGENTS.md](AGENTS.md)。
+<p align="center">
+  <a href="https://kanyun-ai-explore.github.io/band-design/"><img alt="site" src="https://img.shields.io/badge/site-Band%20Design-3462e6"></a>
+  <a href="https://www.npmjs.com/package/band-design"><img alt="band-design" src="https://img.shields.io/npm/v/band-design?label=band-design"></a>
+  <a href="https://www.npmjs.com/package/@kanyun-ai-infra/band-tokens"><img alt="band-tokens" src="https://img.shields.io/npm/v/@kanyun-ai-infra/band-tokens?label=band-tokens"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+</p>
 
-## 本地跑
+<p align="center">
+  <a href="https://kanyun-ai-explore.github.io/band-design/"><b>在线站点</b></a> ·
+  <a href="https://kanyun-ai-explore.github.io/band-design/theme">基础</a> ·
+  <a href="https://kanyun-ai-explore.github.io/band-design/components">组件</a> ·
+  <a href="https://kanyun-ai-explore.github.io/band-design/pages">页面</a> ·
+  <a href="#在插件里使用">在插件里使用</a> ·
+  <a href="#交给-agent">交给 Agent</a>
+</p>
 
-```bash
-pnpm install
-pnpm dev       # http://localhost:5183/band-design/，改完即时刷新
-pnpm build     # vite build 直接输出 dist/，再核契约（每个路由与旧地址、llms、.md 原文都在）
-pnpm start     # 预览 dist，http://localhost:8080/band-design/
+> **English.** Band Design is the design system behind [Band](https://kanyun-ai-explore.github.io/band/), a platform where teams review, comment on and ship what AI produces. This repository is the source of its public site: tokens, 44 documented components with live previews, and page-level rules for building Band plugins. Components ship on npm as [`band-design`](https://www.npmjs.com/package/band-design); tokens as [`@kanyun-ai-infra/band-tokens`](https://www.npmjs.com/package/@kanyun-ai-infra/band-tokens). The site and docs are written in Chinese.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-home-dark.png">
+  <img alt="Band Design 站点首页：标题与 Band 项目页的结构拆解" src=".github/assets/shot-home-light.png" width="100%">
+</picture>
+
+## 这是什么
+
+Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的每一块界面都由插件拼成，Band Design 让平台自带的插件和你写的插件看起来、用起来是同一个产品。
+
+本仓是 Band Design 站点的源码。站点分三部分：
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://kanyun-ai-explore.github.io/band-design/theme">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-theme-dark.png">
+          <img alt="基础：颜色、字、间距、圆角、动效的样张卡片" src=".github/assets/shot-theme-light.png">
+        </picture>
+      </a>
+      <p><b><a href="https://kanyun-ai-explore.github.io/band-design/theme">基础</a></b><br>颜色、字、间距、边界与圆角、动效、状态符号、文案、主题，以及标志、工坊图标、头像。每个值都来自同一份令牌文件。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://kanyun-ai-explore.github.io/band-design/components">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-thread-dark.png">
+          <img alt="组件详情页：意见卡的几种状态" src=".github/assets/shot-thread-light.png">
+        </picture>
+      </a>
+      <p><b><a href="https://kanyun-ai-explore.github.io/band-design/components">组件</a></b><br>44 个组件，每页都有活的预览台（浅色、深色、390 宽）、变体与状态、API、代码、何时用与何时不用、键盘与读屏行为。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://kanyun-ai-explore.github.io/band-design/pages">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-pages-dark.png">
+          <img alt="页面：项目页的构成、四种布局、屏幕适配" src=".github/assets/shot-pages-light.png">
+        </picture>
+      </a>
+      <p><b><a href="https://kanyun-ai-explore.github.io/band-design/pages">页面</a></b><br>项目页的构成、四种布局与屏幕适配，五种工坊整页与设置页的拼法，以及写面板、查看器、浮层时要守的规矩。</p>
+    </td>
+  </tr>
+</table>
+
+## 四条原则
+
+| 原则 | 含义 |
+|---|---|
+| **一种颜色，一种含义** | 蓝是 Agent 与焦点，琥珀是「需要你」，紫、绿、红是待确认、完成、失败。颜色不拿来装饰，看颜色就知道状态。 |
+| **最多一圈** | 从页面背景往里看，最多穿过一圈闭合边框。只给能拿走或浮起的东西画圈，容器里的行靠间距分开。 |
+| **动效踩同一个节拍** | ♩ = 120：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节 2s。系统要求减少动态时全部停下。 |
+| **一切皆插件** | 平台自带的界面和你写的插件用同一套组件与令牌，没有只给官方用的样式。 |
+
+## 在插件里使用
+
+插件运行在 Band 里时，宿主已经带着组件包与样式，插件代码直接引用即可，打包时不会再带一份：
+
+```ts
+import { Avatar, Combobox, toast } from "band-design";
 ```
 
-令牌、组件都来自 npm 上的 `@kanyun-ai-infra/band-tokens`、`band-design`，升级依赖后重启 dev。
+本地开发需要类型与编辑器提示时，把组件包装成开发依赖：
 
-## 发布
+```bash
+npm install -D band-design
+```
 
-推送到 main 后，Pages 工作流构建并扫描源树与 `dist/`。需要私有预览时，先将 Pages 的来源设成 GitHub Actions、可见性设成 Private，再从 main 手动运行 Pages，打开 `private_preview`。工作流发布前复核站点可见性，并按私有预览地址的路径构建。
+类名组件（按钮、输入框、分段等）直接写类名，例如 `<button type="button" class="btn primary">交给 Rondo</button>`；颜色、字号、圆角、阴影、动效一律用令牌 `var(--…)`，不写死数值。从零开始写插件，见 [Band 官方插件](https://github.com/kanyun-ai-explore/band-official-plugins)。
 
-公开前删除仓库变量 `PRIVATE_CI_RUNS_ON`，复核仓库没有组织 runner 组访问，并确认工作流已使用 GitHub 托管 runner。仓库与 Pages 都设成 Public 后，推送到 main 会构建、扫描并部署到公开站点，部署前复核站点可见性为 Public；切换后从 main 手动运行一次 Pages（不勾 `private_preview`），按公开地址重新构建产物。
+## 交给 Agent
 
-发布扫描使用导出门禁提供的词表与扫描器快照，由维护者在仓库的 Actions secret `PAGES_SCAN_BUNDLE` 中配置。它仅包含扫描工具和词表。更换快照后复跑 Pages 检查。
+站点为写界面的 coding agent 准备了三份机器可读的入口：
 
-## 现在有什么（2026-10-26）
+| 文件 | 用途 |
+|---|---|
+| [`rules.md`](https://kanyun-ai-explore.github.io/band-design/rules.md) | 常驻规则，整段贴进你仓库的 `AGENTS.md` 或 `CLAUDE.md` |
+| [`components.json`](https://kanyun-ai-explore.github.io/band-design/components.json) | 组件清单：名字、用途、页面、引法、props |
+| [`llms.txt`](https://kanyun-ai-explore.github.io/band-design/llms.txt) | 全站索引；`llms-full.txt` 为全文，每页另有 `.md` 原文 |
 
-| 部分 | 页面 | 状态 |
-|---|---|---|
-| 首页 | `site/src/pages/home.tsx` | 项目页拆解动画（8 个场景）、四条原则、规模数字、三个部分入口。完成 |
-| 页面 | `views/` 10 页 + `site/src/pages/templates.tsx` | 2026-11-17 视图、模板、区块并成「页面」（`/pages`）：项目页（构成、四种布局、屏幕适配）、工坊整页 5 种（整页示意 + 锁定区块）、设置页（并进视图 · 设置）、写插件（面板、查看器、浮层与层级、选中与焦点、一条意见的来回、插件设计清单） |
-| 基础 | `foundations/` 13 页 | 总览（样张卡片墙）、颜色、字、间距、边界与圆角、动效、状态符号、文案、主题，身份四页（标志、工坊 icon、头像、叙事，2026-11-17 从身份页并入）。每项写了用在哪、为什么、要与不要 |
-| 组件 | `components/*.md` → React 站（`site/`） | 2026-11-15 起由 React 站出：卡片墙总览、⌘K、每个组件一页统一详情模板（活的预览台、变体与构成、状态、API、代码、什么时候用 / 不用、键盘）。内容仍写在 `components/*.md` |
+每个组件页右上角有「复制给 agent」，把引入、用法和规则拼成一段，贴给 agent 照着写。
 
-手工截图检查用 Playwright（容器与 Mac 上都能跑）：每页浅色、深色、390 宽各一张，390 宽下 `document.documentElement.scrollWidth` 必须等于 390，且没有页面报错。
+## 仓库结构
 
-本仓暂时没有截图门禁：拆仓前 Band 仓的截图门禁截过本站的演示块，那套留在 Band 仓（2026-11-16 起也已暂停）。改界面的 PR 照上面手工截三张贴进 PR。
+```text
+foundations/   基础各页的正文（Markdown）
+components/    组件各页的正文，一个组件一页
+views/         「页面」一节的规则正文
+site/          站点源码（React + Vite），构建时读取上面三个目录
+scripts/       本地预览与发布前的检查
+```
 
-## 接着做
+改规则只改 Markdown；令牌与组件的取值来自 npm 上发布的 `band-design` 与 `@kanyun-ai-infra/band-tokens`，本仓不手抄。本地运行与提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-基础和组件两部分已完成（2026-10-26，组件分四批做完）。下一批按顺序做，每项一个 PR，带浅色、深色、390 宽截图。验收标准不变：每一项都写清**用在哪、为什么这样、要和不要**，并有活的演示。
+## 反馈与参与
 
-### 已定的做法（改页面前先看）
+- 文档有误、示例跑不通、想要新的组件或规则：到 Band Community [选择反馈模板](https://github.com/kanyun-ai-explore/band-community/issues/new/choose)提交。
+- 安全问题请勿公开提交，按[私密漏洞报告](https://github.com/kanyun-ai-explore/band-community/security/advisories/new)流程报告。
+- 想直接改文档或站点：见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-- **字号**是 12 档 `--fs-*` 令牌；**间距**有六档令牌 `--space-1`…`--space-6`（4/8/12/16/24/32），更密、更疏的值仍取间距页的固定值；事实以代码为准，令牌值由 `tokens.data.ts` 读出。
-- **组件页**由 React 站的统一模板画（`site/src/pages/component.tsx`）：预览台 → 变体与构成 → 状态 → API → 代码 → 什么时候用 / 不用 → 键盘与无障碍。md 的 `##` 各节按节名归到这些槽位；`<Specimen set="…">`（数据在 `theme/specimens.ts`，每行一个变体）与 `<ReactStage demo="…">` 变成活示例。Band Design 没管、插件得自己补的样式（按钮重置等）写在 specimen 的 `css` 里，示例的「代码」一栏给出同样的写法。
-- 写组件页前，先对照真实插件的代码核对每一条说法：插件怎么用、什么时候出现、键盘行为。review 抓到的错多半出在这里。
-- 以后 `components.css` 加了新组件，在同一个 PR 里加它的一页 md、一组 specimen，并在 `site/src/registry.ts` 登记一行。
+## 许可
 
-### 下一批
-
-1. **补焦点环**：Band Design 给 `.srow`、`.ib` 加键盘焦点环（现在要插件自己加），同时改列表行页的状态表。顺手修队列插件：`div.qlist` 上的 `aria-label` 没有 `role="list"`，读屏不念。
-2. **圆角令牌**：4.5/5/7/9/10/14/20px 这类字面值收成有名字的档位，做改前后像素对比，再改「边界与圆角」页。同一批里把示例工坊插件的字面字号换成 `--fs-*`，并处理 `GlyphKind` 里多余的 `new`。
-3. **DESIGN.md 搬家**：设计规则搬进站点页面，DESIGN.md 只留开发者约定和索引。
-4. **插件一致性**：`band new plugin` 模板与 `band-plugin` skill 默认用 Band Design 组件类并链到组件页；`band check` 加样式警告（写死颜色、工坊 views 装进来的插件用 `--warn*`、类名不带包名前缀）。
-5. **作品页**：界面截图、夹具版演示、概念视频。视频成片待交付。对外宣传前还要做一次公开内容审查、字标转轮廓、曲风与乐器设计评审。
-6. **Agent 流水**（`.stream` `.ev`）：等有官方插件用到时再写这一页。
-7. **根依赖对齐**：`package.json` 里的 `@kanyun-ai-infra/band-plugin-sdk` 还是 `^2.26.0`，而 `band-design` 0.0.7 起依赖 3.x，依赖树里有两份 plugin-sdk、两份 `band-contracts`。把根依赖升到与 `band-design` 同一大版本时要一起看：⌘K 面板 `site/src/palette.tsx` 是站点唯一在运行时用 plugin-sdk 的地方（`/keys` 的 `withImeGuard`，3.41.0 仍导出），升完核一次输入法下的键盘行为；`site/src/templates/skeleton.ts` 给读者看的插件模板里 `peerDependencies` 写的是 `^2.0.0`，跟着改成 3.x——这份模板拆仓后没有测试守着，改完要人工对一遍 Band 侧 `band-plugin` skill 的模板。顺手删掉 `site/src/demos/demos.tsx` 里只剩注释提到的 `TurnState` 类型导入（不影响版本）。类型检查、构建、`check:dist` 都过后合。
-
-## 踩过的坑
-
-- 站点外框自己的类名一律 `ds-` 前缀，不用 `.shell` `.side` `.main` `.pop` 这些已被 Band Design 占用的名字。
-- 用 Playwright 截全页时，靠进入视口才显示的块（首页原则卡片等）不会出现，要滚到那里再单独截。
-- markdown 里的相对链接写 `.md` 后缀：渲染器把它换成站内路由，llms 的每页 `.md` 原文里链接照原样。
+[Apache-2.0](LICENSE)
