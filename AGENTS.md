@@ -67,7 +67,7 @@ pnpm start        # 本地预览 dist（PORT 缺省 8080）
 
 公开前删除仓库变量 `PRIVATE_CI_RUNS_ON`，复核仓库没有组织 runner 组访问，并确认工作流已使用 GitHub 托管 runner。仓库与 Pages 都设成 Public 后，推送到 main 会构建、扫描并部署到公开站点，部署前复核站点可见性为 Public；切换后从 main 手动运行一次 Pages（不勾 `private_preview`），按公开地址重新构建产物。
 
-发布扫描使用导出门禁提供的词表与扫描器快照，由维护者在仓库的 Actions secret `PAGES_SCAN_BUNDLE` 中配置。它仅包含扫描工具和词表。更换快照后复跑 Pages 检查。
+发布扫描使用导出门禁提供的词表与扫描器快照，由维护者在仓库的 Actions secret `PAGES_SCAN_BUNDLE` 中配置。它仅包含扫描工具和词表。更换快照后复跑 Pages 检查。源树扫描带白名单 `.github/pages-scan-allowlist.json`，只对 README.md、CONTRIBUTING.md 放行 `x-internal-repo-link`（指向已公开的 Band Community 的反馈入口）；导出词表不再把 band-community 当内部仓后删掉这份白名单。
 
 ## 现状与路线（维护者笔记，2026-10-26 起）
 
