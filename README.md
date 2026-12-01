@@ -31,8 +31,8 @@
 > **English.** Band Design is the design system behind [Band](https://kanyun-ai-explore.github.io/band/), a platform where teams review, comment on and ship what AI produces. This repository is the source of its public site: tokens, 44 documented components with live previews, and page-level rules for building Band plugins. Components ship on npm as [`band-design`](https://www.npmjs.com/package/band-design); tokens as [`@kanyun-ai-infra/band-tokens`](https://www.npmjs.com/package/@kanyun-ai-infra/band-tokens). The site and docs are written in Chinese.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-home-dark.png">
-  <img alt="Band Design 站点首页：标题与 Band 项目页的结构拆解" src=".github/assets/shot-home-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-wall-dark.png">
+  <img alt="Band Design 组件墙：意见卡的几种状态、发送框、按钮、分段、队列、头像、开关、Agent 执行过程与消息，均为站点上的真实渲染" src=".github/assets/shot-wall-light.png" width="100%">
 </picture>
 
 ## 这是什么
@@ -47,7 +47,7 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
       <a href="https://kanyun-ai-explore.github.io/band-design/theme">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-theme-dark.png">
-          <img alt="基础：颜色、字、间距、圆角、动效的样张卡片" src=".github/assets/shot-theme-light.png">
+          <img alt="基础：颜色、字号、间距、动效的样张" src=".github/assets/shot-theme-light.png">
         </picture>
       </a>
       <p><b><a href="https://kanyun-ai-explore.github.io/band-design/theme">基础</a></b><br>颜色、字、间距、边界与圆角、动效、状态符号、文案、主题，以及标志、工坊图标、头像。每个值都来自同一份令牌文件。</p>
@@ -55,8 +55,8 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
     <td width="33%" valign="top">
       <a href="https://kanyun-ai-explore.github.io/band-design/components">
         <picture>
-          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-thread-dark.png">
-          <img alt="组件详情页：意见卡的几种状态" src=".github/assets/shot-thread-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-components-dark.png">
+          <img alt="组件：意见卡的几种状态" src=".github/assets/shot-components-light.png">
         </picture>
       </a>
       <p><b><a href="https://kanyun-ai-explore.github.io/band-design/components">组件</a></b><br>44 个组件，每页都有活的预览台（浅色、深色、390 宽）、变体与状态、API、代码、何时用与何时不用、键盘与读屏行为。</p>
@@ -65,7 +65,7 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
       <a href="https://kanyun-ai-explore.github.io/band-design/pages">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-pages-dark.png">
-          <img alt="页面：项目页的构成、四种布局、屏幕适配" src=".github/assets/shot-pages-light.png">
+          <img alt="页面：工坊整页里的锁定区块，意见卡带回执与回合栏" src=".github/assets/shot-pages-light.png">
         </picture>
       </a>
       <p><b><a href="https://kanyun-ai-explore.github.io/band-design/pages">页面</a></b><br>项目页的构成、四种布局与屏幕适配，五种工坊整页与设置页的拼法，以及写面板、查看器、浮层时要守的规矩。</p>
