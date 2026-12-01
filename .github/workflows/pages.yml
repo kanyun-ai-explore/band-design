@@ -78,13 +78,15 @@ jobs:
           git archive "$GITHUB_SHA" | tar -x -C "$gate/source"
           node "$gate/scripts/open-source-export.mjs" scan --dir "$gate/source"
           node "$gate/scripts/open-source-export.mjs" scan --dir "$GITHUB_WORKSPACE/dist"
+      # 私有预览手动触发时上传；仓库公开后 push main 与手动运行都上传，发到公开站点
       - uses: actions/upload-pages-artifact@v5
-        if: inputs.private_preview
+        if: inputs.private_preview || !github.event.repository.private
         with:
           path: dist
 
   deploy:
-    if: inputs.private_preview && github.ref == 'refs/heads/main'
+    # 仓库私有时只有私有预览会部署；公开后 push main 直接部署到公开站点
+    if: github.ref == 'refs/heads/main' && (inputs.private_preview || !github.event.repository.private)
     needs: build
     runs-on: ${{ github.event.repository.private && vars.PRIVATE_CI_RUNS_ON != '' && fromJSON(vars.PRIVATE_CI_RUNS_ON) || 'ubuntu-latest' }}
     timeout-minutes: 10
@@ -98,6 +100,8 @@ jobs:
       - name: 部署前复核 Pages 可见性
         env:
           GH_TOKEN: ${{ github.token }}
+          # 私有预览要求站点 Private；公开发布要求站点 Public，防止任一方向发错
+          EXPECT_PUBLIC: ${{ inputs.private_preview && 'false' || 'true' }}
         run: |
           python3 - <<'PYTHON'
           import json
@@ -110,9 +114,13 @@ jobs:
           )
           with urllib.request.urlopen(request, timeout=20) as response:
               site = json.load(response)
-          if site.get("public") is not False or site.get("build_type") != "workflow":
-              raise SystemExit("Pages 站点必须设成 Private，发布来源必须是 GitHub Actions")
-          print("Pages public=false, build_type=workflow")
+          expect_public = os.environ["EXPECT_PUBLIC"] == "true"
+          if site.get("public") is not expect_public or site.get("build_type") != "workflow":
+              raise SystemExit(
+                  "Pages 站点可见性必须是 " + ("Public" if expect_public else "Private")
+                  + "，发布来源必须是 GitHub Actions"
+              )
+          print(f"Pages public={str(expect_public).lower()}, build_type=workflow")
           PYTHON
       - id: deploy
         uses: actions/deploy-pages@v5
