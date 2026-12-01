@@ -1100,9 +1100,8 @@ kbd {
   outline-offset: 2px;
 }
 .ds-motiontoggle svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
+  width: 14px;
+  height: 14px;
 }
 @media (max-width: 767px) {
   .ds-motiontoggle span {
@@ -1148,5 +1147,19 @@ kbd {
   }
   .ds-body-home .ds-drawertop {
     box-shadow: none;
+  }
+}
+
+/* 顶栏最右的 GitHub：透明底图标按钮，和顶栏其他控件同档（md） */
+.ds-github {
+  flex: none;
+  color: var(--muted);
+}
+.ds-github:hover {
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .ds-github {
+    display: none;
   }
 }

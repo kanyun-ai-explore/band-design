@@ -274,6 +274,7 @@
   color: var(--muted);
 }
 .ds-hm-cards i {
+  display: flex;
   position: absolute;
   left: 18px;
   bottom: 14px;
@@ -327,5 +328,57 @@
 @media (max-width: 600px) {
   .ds-home {
     margin: -24px -16px -72px;
+  }
+}
+
+/* 七条原则：两列编号清单，标题一行、说明一两行 */
+.ds-hm-seven {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+.ds-hm-seven li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: var(--space-3);
+  row-gap: 4px;
+}
+.ds-hm-n {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font: 600 12px/24px var(--font);
+  text-align: center;
+  color: var(--muted);
+  background: var(--fill-2);
+}
+.ds-hm-seven h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 24px;
+}
+.ds-hm-seven p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+}
+.ds-hm-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-5);
+  font-size: var(--fs-ui);
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-hm-seven li {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

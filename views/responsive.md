@@ -12,7 +12,7 @@ Band 要在电脑、平板、手机，以及折叠屏的内屏和外屏上都好
 
 设备种类、横竖屏都不单独判断。折叠屏竖放、横放会自然落进不同宽度；它是手指操作，所以尺寸始终按触屏档。
 
-<LayoutMorph :only="['flow-1440', 'flow-1200', 'phone-viewer', 'phone-threads', 'phone-drawer']" />
+<LayoutMorph :only="['wide', 'below-1280', 'touch', 'phone', 'phone-drawer']" />
 
 ## 常见屏幕落在哪
 
