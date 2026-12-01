@@ -5,8 +5,18 @@
     "reason": "Band Community 的反馈模板与私密漏洞报告入口（band-community 已公开）；导出词表把它当内部仓之前的临时放行"
   },
   {
+    "path": "README.md",
+    "rule": "x-internal-repo-path",
+    "reason": "Band Community 的反馈模板与私密漏洞报告入口（band-community 已公开）；导出词表把它当内部仓之前的临时放行"
+  },
+  {
     "path": "CONTRIBUTING.md",
     "rule": "x-internal-repo-link",
+    "reason": "Band Community 的反馈模板与私密漏洞报告入口（band-community 已公开）；导出词表把它当内部仓之前的临时放行"
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "rule": "x-internal-repo-path",
     "reason": "Band Community 的反馈模板与私密漏洞报告入口（band-community 已公开）；导出词表把它当内部仓之前的临时放行"
   }
 ]
