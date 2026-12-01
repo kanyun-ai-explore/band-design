@@ -76,7 +76,7 @@ jobs:
           unset PAGES_SCAN_BUNDLE
           mkdir "$gate/source"
           git archive "$GITHUB_SHA" | tar -x -C "$gate/source"
-          # 白名单只放行 README、CONTRIBUTING 里 Band Community 的入口链接（文件 + 规则），词表不再把 band-community 当内部仓后撤掉
+          # 白名单只放行 README、CONTRIBUTING 里 Band Community 的入口链接（词表不再把 band-community 当内部仓后撤掉），和扫描自测夹具 scripts/check-design-dist.test.mjs 的两条反例（文件 + 规则）
           node "$gate/scripts/open-source-export.mjs" scan --dir "$gate/source" \
             --allowlist "$GITHUB_WORKSPACE/.github/pages-scan-allowlist.json"
           node "$gate/scripts/open-source-export.mjs" scan --dir "$GITHUB_WORKSPACE/dist"
