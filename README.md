@@ -32,7 +32,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-wall-dark.png">
-  <img alt="Band Design 组件墙：意见卡的几种状态、发送框、按钮、分段、队列、头像、开关、Agent 执行过程与消息，均为站点上的真实渲染" src=".github/assets/shot-wall-light.png" width="100%">
+  <img alt="Band Design 组件墙：意见卡的几种状态、发送框、按钮、队列、带附件的消息与 Agent 执行过程，均为站点上的真实渲染" src=".github/assets/shot-wall-light.png" width="100%">
 </picture>
 
 ## 这是什么
@@ -65,7 +65,7 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
       <a href="https://kanyun-ai-explore.github.io/band-design/pages">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-pages-dark.png">
-          <img alt="页面：一条意见的来回，待确认的意见卡与 Rondo 交回 v4 的执行过程" src=".github/assets/shot-pages-light.png">
+          <img alt="页面：待确认的意见卡（带回执与确认按钮）与回合行" src=".github/assets/shot-pages-light.png">
         </picture>
       </a>
       <p><b><a href="https://kanyun-ai-explore.github.io/band-design/pages">页面</a></b><br>项目页的构成、四种布局与屏幕适配，五种工坊整页与设置页的拼法，以及写面板、查看器、浮层时要守的规矩。</p>
