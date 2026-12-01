@@ -9,7 +9,7 @@
  */
 
 /** 示意图里的一块。`kind` 决定块里画什么。 */
-export type BlockId = "side" | "head" | "left" | "center" | "right" | "sheet" | "scrim";
+export type BlockId = "side" | "head" | "left" | "top" | "center" | "right" | "sheet" | "scrim";
 
 export type BlockKind =
   | "side"
@@ -17,6 +17,7 @@ export type BlockKind =
   | "phead"
   | "flow"
   | "rail"
+  | "strip"
   | "viewer"
   | "chat"
   | "sheet"
@@ -72,6 +73,7 @@ export const LEGEND: { id: BlockId; label: string }[] = [
   { id: "side", label: "侧栏" },
   { id: "head", label: "项目页头" },
   { id: "left", label: "流程栏" },
+  { id: "top", label: "流程条" },
   { id: "center", label: "主区" },
   { id: "right", label: "对话" },
   { id: "sheet", label: "进度和产物" },
@@ -117,7 +119,6 @@ function desktop(o: DeskOpts = {}): Partial<Record<BlockId, Block>> {
       h: bh,
       dim: "372",
       working: o.working,
-      progress: true,
     };
     cx = x0 + 372;
   } else if (flow === "open") {
@@ -128,6 +129,8 @@ function desktop(o: DeskOpts = {}): Partial<Record<BlockId, Block>> {
     cx = x0 + RAIL_W;
   }
   const rightW = chatLeft ? 0 : CHAT_W;
+  // chat 布局：流程收成主区顶上的一条，看得见，所以输入框上方不画进度入口
+  if (chatLeft) b.top = { kind: "strip", x: cx + 14, y: by + 52, w: 360, h: 30 };
   b.center = {
     kind: "viewer",
     x: cx,
@@ -242,7 +245,7 @@ export const SCENES: Scene[] = [
     id: "chat-layout",
     tab: "对话在左",
     caption:
-      "对话组件全站只有一种，工坊只决定它放在哪一栏。自由创作把对话放在左边 372，主区放产物；没有流程栏，所以输入框上方一直有进度入口。",
+      "chat 布局：对话组件全站只有一种，工坊只决定它放在哪一栏。建站、自由创作把对话放在左边 372，流程收成主区顶上的一条；流程看得见，输入框上方就不画进度入口。",
     frame: { w: W, h: H },
     blocks: desktop({ chat: "left", flow: "none" }),
   },

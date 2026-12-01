@@ -1,8 +1,9 @@
-// 项目页示意图：按真实像素摆出外壳侧栏、项目头、三栏、回合栏，在几个场景之间移动，演示布局怎么换、
-// 屏幕变窄时怎么让位。每两小节换一个场景；点场景按钮停在那一个，再点播放接着走。
+// 项目页示意图：按真实像素摆出外壳侧栏、项目页头、流程栏、主区、对话，在几个场景之间移动，演示宽度、指针和状态变了怎么让位。
+// 每两小节换一个场景；点场景按钮停在那一个，再点播放接着走。
 // 访客开了「减少动态效果」时不自动换、块不做过渡。
 // React 版，原件是旧 VitePress 站的 LayoutMorph.vue，渲染出的文字与它逐字一致。
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Glyph, Icon } from "band-design";
 import {
   ArrowUp,
   Check,
@@ -14,7 +15,9 @@ import {
   FileText,
   Folder,
   Menu,
-  MessageSquareText,
+  MessageCircle,
+  Pause,
+  Play,
   PanelLeft,
   Plus,
   Square,
@@ -34,13 +37,14 @@ const k = (names: string) =>
 
 const STAGE_W = 1440;
 const STAGE_H = 900;
-const ORDER: BlockId[] = ["side", "head", "left", "center", "right", "scrim", "sheet"];
+const ORDER: BlockId[] = ["side", "head", "left", "center", "top", "right", "scrim", "sheet"];
 // 抽屉与底部抽屉压在遮罩上面
-const Z: Partial<Record<BlockId, number>> = { scrim: 5, side: 6, sheet: 6 };
+const Z: Partial<Record<BlockId, number>> = { scrim: 5, side: 6, sheet: 6, top: 3 };
 const LABEL: Partial<Record<BlockId, string>> = {
   side: "侧栏",
   head: "项目页头",
   left: "流程栏",
+  top: "流程条",
   center: "主区",
   right: "对话",
   sheet: "进度和产物",
@@ -217,15 +221,7 @@ export function LayoutMorph({
                 aria-label={held || paused ? "接着播放" : "停在这一个"}
                 onClick={() => setHeld((h) => !h)}
               >
-                {held || paused ? (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5 3.5v9l7.5-4.5z" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5 3.5h2v9H5zM9.5 3.5h2v9h-2z" />
-                  </svg>
-                )}
+                <Icon icon={held || paused ? Play : Pause} />
               </button>
             )}
           </div>
@@ -303,8 +299,6 @@ function Swap({ swapKey, children }: { swapKey: string; children: ReactNode }) {
   );
 }
 
-/** 线构图标：示意图里只用 lucide，和产品里同一套。 */
-const ic = { size: 18, strokeWidth: 2.1, "aria-hidden": true } as const;
 
 /** 一颗控件：高跟档走（鼠标 32，触屏 36，靠 CSS 变量），触屏时外面画出 44 的命中区。 */
 function Ctl({ children, cls = "" }: { children: ReactNode; cls?: string }) {
@@ -317,12 +311,12 @@ function Head({ b }: { b: Block }) {
       <div className={k("hz who")}>
         {b.collapsed && (
           <Ctl cls="icon">
-            <PanelLeft {...ic} />
+            <Icon icon={PanelLeft} />
           </Ctl>
         )}
         <i className={k("ws")} />
         <i className={k("ln w12")} />
-        <ChevronRight {...ic} className={k("chev")} />
+        <Icon icon={ChevronRight} className={k("chev")} />
         <i className={k("ln w18 bold")} />
         <div className={k("avs")}>
           <i />
@@ -332,18 +326,18 @@ function Head({ b }: { b: Block }) {
       </div>
       <div className={k("hz cur")}>
         <Ctl cls="ghost comment">
-          <MessageSquareText {...ic} />
+          <Icon icon={MessageCircle} />
           <i className={k("ln t")} />
           <i className={k("badge")}>4</i>
         </Ctl>
       </div>
       <div className={k("hz proj")}>
         <Ctl cls="ghost">
-          <Folder {...ic} />
+          <Icon icon={Folder} />
           <i className={k("ln t")} />
         </Ctl>
         <Ctl cls="icon">
-          <Ellipsis {...ic} />
+          <Icon icon={Ellipsis} />
         </Ctl>
       </div>
     </>
@@ -354,18 +348,14 @@ function PhoneHead() {
   return (
     <>
       <Ctl cls="icon">
-        <Menu {...ic} />
+        <Icon icon={Menu} />
       </Ctl>
-      <i className={k("bars")}>
-        <i />
-        <i />
-        <i />
-      </i>
+      <Glyph kind="working" />
       <i className={k("ln w40 bold")} />
-      <ChevronDown {...ic} className={k("chev")} />
+      <Icon icon={ChevronDown} className={k("chev")} />
       <i className={k("sp")} />
       <Ctl cls="icon">
-        <Ellipsis {...ic} />
+        <Icon icon={Ellipsis} />
       </Ctl>
     </>
   );
@@ -386,14 +376,16 @@ function Flow() {
         // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架，条数固定
         <i key={n} className={k(`stg ${st.s}`)}>
           <i className={k("srow")}>
-            <i className={k("dot")}>{st.s === "done" && <Check size={11} strokeWidth={3} />}</i>
+            <i className={k("dot")}>
+              {st.s === "done" ? <Glyph kind="done" /> : st.s === "cur" ? <Glyph kind="working" /> : null}
+            </i>
             <i className={k("ln w40 bold")} />
             <i className={k("ln w20 r")} />
           </i>
           {Array.from({ length: st.arts }, (_, a) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
             <i key={a} className={k(`art ${st.s === "cur" && a === 2 ? "sel" : ""}`)}>
-              <FileText size={15} strokeWidth={2.1} aria-hidden />
+              <Icon icon={FileText} />
               <i className={k("ln w45")} />
               <i className={k("v")}>v{a + 1}</i>
             </i>
@@ -428,10 +420,10 @@ function Viewer({ b }: { b: Block }) {
         <i className={k("sp")} />
         <i className={k(`vpager ${b.old ? "old" : ""}`)}>
           {b.old && <i className={k("latest")}>最新 v3</i>}
-          <ChevronLeft size={15} strokeWidth={2.1} aria-hidden />
+          <Icon icon={ChevronLeft} />
           <b>{b.old ? "v2" : "v3"}</b>
           <span>/ 3</span>
-          <ChevronRight size={15} strokeWidth={2.1} aria-hidden />
+          <Icon icon={ChevronRight} />
         </i>
       </div>
       <div className={k("sheet-paper")}>
@@ -480,7 +472,7 @@ function Chat({ b }: { b: Block }) {
           </i>
           <i className={k("ln w80")} />
           <i className={k("artc")}>
-            <FileText size={16} strokeWidth={2.1} aria-hidden />
+            <Icon icon={FileText} />
             <i className={k("ln w40")} />
           </i>
         </i>
@@ -494,13 +486,11 @@ function Chat({ b }: { b: Block }) {
                 <i className={k("av rondo")} />
                 <i className={k("ln w45 acc")} />
                 <i className={k("lvl")}>
-                  <i />
-                  <i />
-                  <i />
+                  <Glyph kind="working" />
                 </i>
               </i>
               <i className={k("todo done")}>
-                <Check size={12} strokeWidth={3} aria-hidden />
+                <Icon icon={Check} />
                 <i className={k("ln w30")} />
               </i>
               <i className={k("todo cur")}>
@@ -539,11 +529,7 @@ function Chat({ b }: { b: Block }) {
       <div className={k("foot")}>
         {b.progress && (
           <i className={k("prog")}>
-            <i className={k("bars")}>
-              <i />
-              <i />
-              <i />
-            </i>
+            <Glyph kind="working" />
             <i className={k("ln w25 bold")} />
             <i className={k("segs")}>
               <i className={k("ok")} />
@@ -551,19 +537,19 @@ function Chat({ b }: { b: Block }) {
               <i className={k("acc")} />
               <i />
             </i>
-            <ChevronUp size={15} strokeWidth={2.1} aria-hidden />
+            <Icon icon={ChevronUp} />
           </i>
         )}
         <i className={k("composer2")}>
           <i className={k("ln w55")} />
           <i className={k("crow")}>
-            <Plus {...ic} />
+            <Icon icon={Plus} />
             <i className={k("sp")} />
             <i className={k(`key ${b.working ? "stop" : ""}`)}>
               {b.working ? (
-                <Square size={13} strokeWidth={0} fill="currentColor" aria-hidden />
+                <Icon icon={Square} fill="currentColor" />
               ) : (
-                <ArrowUp size={17} strokeWidth={2.4} aria-hidden />
+                <Icon icon={ArrowUp} />
               )}
             </i>
           </i>
@@ -585,7 +571,7 @@ function SheetBody() {
       <i className={k("shead")}>
         <i className={k("ln w35 bold")} />
         <i className={k("sp")} />
-        <X {...ic} />
+        <Icon icon={X} />
       </i>
       {groups.map((g, n) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
@@ -598,10 +584,10 @@ function SheetBody() {
           {Array.from({ length: g.n }, (_, a) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
             <i key={a} className={k("srow3")}>
-              <FileText size={16} strokeWidth={2.1} aria-hidden />
+              <Icon icon={FileText} />
               <i className={k("ln w40")} />
               <i className={k("ln w15 r")} />
-              <ChevronRight size={15} strokeWidth={2.1} aria-hidden />
+              <Icon icon={ChevronRight} />
             </i>
           ))}
         </i>
@@ -661,6 +647,25 @@ function BlockBody({ b }: { b: Block }) {
       return <Flow />;
     case "rail":
       return <Rail />;
+    case "strip":
+      return (
+        <>
+          <i className={k("step on")}>
+            <i className={k("dot")} />
+            <i className={k("ln w50")} />
+          </i>
+          <i className={k("join")} />
+          <i className={k("step")}>
+            <i className={k("dot")} />
+            <i className={k("ln w50")} />
+          </i>
+          <i className={k("join")} />
+          <i className={k("step")}>
+            <i className={k("dot")} />
+            <i className={k("ln w50")} />
+          </i>
+        </>
+      );
     case "viewer":
       return <Viewer b={b} />;
     case "chat":

@@ -110,11 +110,25 @@ function Checklist(): ReactNode {
   );
 }
 
+/** 栏缝：灰底侧栏与白纸之间的空白缝，指针那一行浮起一颗胶囊。 */
+function Gutter(): ReactNode {
+  return (
+    <div className="ds-rt-gutter">
+      <i className="a" />
+      <i className="seam">
+        <b />
+      </i>
+      <i className="b" />
+    </div>
+  );
+}
+
 /** 路由 → 缩略样张。 */
 export const RULE_THUMBS: Record<string, () => ReactNode> = {
   "/pages/project": () => <Morph scene="wide" />,
   "/pages/layouts": () => <Morph scene="chat-layout" />,
   "/pages/responsive": () => <Morph scene="phone" />,
+  "/pages/gutter": Gutter,
   "/pages/panels": Panel,
   "/pages/viewers": Viewer,
   "/pages/layers": Layers,

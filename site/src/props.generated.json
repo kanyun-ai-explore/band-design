@@ -64,6 +64,13 @@
       "optional": true,
       "default": "随 stop 是否存在",
       "description": "页面上这条状态带着「停止」：在外层标 `data-band-turn-status`（值是回合 id），回合栏据此不再重复写一份。 缺省随 `stop` 里有没有真东西（不是 undefined、null、false、空串）；宿主因没有权限没放 `stop`、但仍要占住回合栏的位置时，显式传 true。"
+    },
+    {
+      "name": "trace",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "卡片最下面一行的入口（轨迹稿 v7：「执行过程」，点开这一回合的完整轨迹）。宿主放自己的按钮；不给就没有这一行。 放在读屏播报区外面，同 `stop`。"
     }
   ],
   "AgentTrace": [
@@ -290,9 +297,16 @@
     {
       "name": "title",
       "type": "ReactNode",
-      "optional": false,
+      "optional": true,
       "default": null,
-      "description": ""
+      "description": "页头标题；`bare` 时不画页头，可以不给。"
+    },
+    {
+      "name": "bare",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "放在自带头部的容器里（项目资料库弹窗）：不画页头（面包屑、标题、说明、动作都由容器画）， 只画工具栏与内容；顶部留白收成和左右边距一样。"
     },
     {
       "name": "crumbTitle",
@@ -523,6 +537,13 @@
       "description": "发送。成功后输入框清空草稿。抛错：错误写在框上方，草稿留着。返回 `false`：宿主没发出去、自己已经说明了原因（首页把焦点移到没填的仓库那一格）， 草稿和附件原样留着，不写错误。返回值只认 `false`（或兑现成 false 的 Promise），别的都当发出去了；类型写成 unknown，返回 void、Promise<void> 或带 false 的回调都能直接传。"
     },
     {
+      "name": "clearOnSend",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "按下发送就清空框，不等 `onSubmit` 兑现；没发成（抛错或兑现成 false）再把发出的那份放回来（{@link beforeSend}）， 发送途中新敲的字接在后面。给发完留在原地、要连着说的框（对话框、常驻评论框）；发完就跳走或收起的框不用。"
+    },
+    {
       "name": "variant",
       "type": "\"comment\" | \"prompt\" | \"reply\"",
       "optional": false,
@@ -579,11 +600,32 @@
       "description": "去向（第 7 区左，「+」之后）。"
     },
     {
+      "name": "note",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "工具栏里「＋」与去向之后的一句例外（第 7 区，回合条与发送框规范「发送框规则」）：只在例外时给（「带附件，发出后排队」 「只 @ 了成员，不交给 Rondo」），照常的去向不写。灰字、单行，放不下截断。框外的后果行（`consequence`）是另一回事。"
+    },
+    {
+      "name": "stop",
+      "type": "{ onStop(): void; label?: string | undefined; title?: string | undefined; }",
+      "optional": true,
+      "default": null,
+      "description": "回合在跑时的「停止」（轨迹稿 v7「停止在输入框里」，kris 2026-11-30 批）：给了它、框又是空的（没字、没附件）， 发送键换成方块停止键，点了调 `onStop`；一打字就变回发送键。确认由宿主在框上方原地问（停下前先问一句），这里只报一声。 不给就没有停止键（没有提交修改权限、没有在跑的回合）。不和 `required` 同用：空框时停止键占了发送键的位，按不出「必填」提示。给了它时框的根节点带 `data-band-stop-host`（不论此刻是停止键还是发送键）， 页面上别处的「停止」看它让位：人在框里打字、发送中那几拍停止键暂时变回发送键，别处不该趁机冒出一个「停止」。"
+    },
+    {
       "name": "model",
       "type": "ComposerModel",
       "optional": true,
       "default": null,
-      "description": "模型与 key（第 7 区右，发送键左边）。没有一把 key 时不画。"
+      "description": "模型与 key（第 7 区右，发送键左边）。没有一个 key 时不画。"
+    },
+    {
+      "name": "modelControl",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "换掉模型按钮本身（工坊有生成步骤时的「模型配置」按钮与面板，`band-design` 的 `ModelConfigButton`）： `model` 照给，用量圆环与「额度用完不让发」仍按它算，只是不画模型按钮与它的菜单。"
     },
     {
       "name": "size",
@@ -597,7 +639,7 @@
       "type": "boolean",
       "optional": true,
       "default": null,
-      "description": "页面在手机档（主区 < 600）：去向只留图标、模型写短名。宿主用 `isNarrow` 判，框自己不另写断点。"
+      "description": "页面在手机档（主区 < 600）：模型写短名、先让宽度（去向照写图与名）。宿主用 `isNarrow` 判，框自己不另写断点。"
     },
     {
       "name": "disabledReason",
@@ -930,6 +972,84 @@
       "description": ""
     }
   ],
+  "ExternalDocumentDetails": [
+    {
+      "name": "rows",
+      "type": "readonly { label: string; value: ReactNode; }[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ExternalDocumentDialog": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "closeLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ExternalDocumentLogo": [
+    {
+      "name": "src",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "16 | 20 | 24",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ExternalDocumentProgress": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "ExternalImportPanel": [
     {
       "name": "source",
@@ -956,6 +1076,106 @@
       "name": "onBusy",
       "type": "(busy: boolean) => void",
       "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "embedded",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "外层已有抽屉（如资料库选择项目），在抽屉内渲染面板。"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "宿主的窄屏判定。"
+    },
+    {
+      "name": "initialRef",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ExternalLocationPicker": [
+    {
+      "name": "spaces",
+      "type": "readonly { id: string; name: string; }[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "spaceId",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "directory",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "entries",
+      "type": "readonly ExternalDirectoryEntry[] | undefined",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "filePath",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onSpace",
+      "type": "(id: string) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onDirectory",
+      "type": "(path: string) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onFile",
+      "type": "((path: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "optional": true,
       "default": null,
       "description": ""
     }
@@ -1076,6 +1296,13 @@
       "optional": true,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "点开是就地展开（不是去别处）时给：按钮带 `aria-expanded`。只对按钮形态（不给 `href`）有效。"
     }
   ],
   "FilterMenu": [
@@ -1145,6 +1372,13 @@
       "description": "最前一张纸上的正文缩影。"
     },
     {
+      "name": "frontArt",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "最前一张纸上的画面（文件夹里挑出来的那份的缩略图：位图或摘要）：盖在纸顶标题与字行上面、贴纸顶。 调用方的内容画不出东西时（还没生成、这类不出图）可以把底色退成透明，露出下面的标题与字行。"
+    },
+    {
       "name": "href",
       "type": "string",
       "optional": true,
@@ -1164,6 +1398,13 @@
       "optional": true,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "点开是就地展开（不是去别处）时给：按钮带 `aria-expanded`。只对按钮形态（不给 `href`）有效。"
     }
   ],
   "Glyph": [
@@ -1179,6 +1420,120 @@
       "type": "boolean",
       "optional": true,
       "default": "false",
+      "description": ""
+    }
+  ],
+  "Gutter": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏名，写这条缝调的是哪一栏（「对话栏宽度」）。"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "def",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "fold",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "拖到比它窄就算收起；不写这一栏没有收起。"
+    },
+    {
+      "name": "side",
+      "type": "\"end\" | \"start\"",
+      "optional": false,
+      "default": null,
+      "description": "栏在缝的哪一边：`start`（缝左边的栏，往右拖变宽）或 `end`（缝右边的栏，往左拖变宽）。"
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "栏现在收着（只剩竖栏）：往外拖过 `fold` 展开，键盘 ← → / Enter 展开。"
+    },
+    {
+      "name": "onChange",
+      "type": "(width: number, commit: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": "拖动途中 `commit: false`，松手、按键、双击 `commit: true`。"
+    },
+    {
+      "name": "onCancel",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "撤回途中的预览（折叠结束、卸载、pointercancel）：不提交；不写时退回 `onChange(起始宽, false)`。"
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "双击：回默认。不写时 `onChange(def, true)`。"
+    },
+    {
+      "name": "onFold",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onExpand",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onFolding",
+      "type": "((folding: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "拖过头 / 退回来：使用处给栏内容淡到 .38。"
+    },
+    {
+      "name": "maxOf",
+      "type": "((container: HTMLElement) => number)",
+      "optional": true,
+      "default": null,
+      "description": "此刻放得下的最大宽度（按容器收）；返回值会截在 `max` 内。缝的父元素是容器。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
       "description": ""
     }
   ],
@@ -1224,6 +1579,20 @@
       "optional": true,
       "default": "\"bottom\"",
       "description": "缺省 bottom，放不下翻面。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "链接的可及名（链接上只有头像这类图形时给）。"
+    },
+    {
+      "name": "onClick",
+      "type": "((event: MouseEvent<HTMLAnchorElement, MouseEvent>) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点链接时先调它（站内跳转可以在这里 `preventDefault` 后自己导航）。"
     }
   ],
   "Icon": [
@@ -1466,6 +1835,13 @@
       "optional": true,
       "default": null,
       "description": "右键区域：右键、触屏长按、Shift+F10 在这块上也弹同一份菜单，菜单贴着指针。给一个元素（通常是列表行里打开它的 那个按钮），菜单把它画在触发器前面；它和触发器是兄弟，别把触发器放进它里面。"
+    },
+    {
+      "name": "finalFocus",
+      "type": "(() => HTMLElement | null | undefined)",
+      "optional": true,
+      "default": null,
+      "description": "关上后焦点去哪：缺省回触发器。触发器不在 Tab 序里时（如 treegrid 行里的「⋯」，行自己管键盘）给出那一行， 返回 null 时仍回触发器。"
     }
   ],
   "Message": [
@@ -1547,6 +1923,13 @@
       "description": "操作条贴哪：`bubble` 消息只占气泡宽、贴气泡右上角；`row` 占整行（回执）。"
     },
     {
+      "name": "own",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "自己的消息：悬停条只有「更多」，「复制」收进菜单第一项，不给「回应」入口（给自己点表情没有意义）； 胶囊照常显示，触屏长按的操作单不变（对话流 v3 稿，kld 2026-11-27 批）。"
+    },
+    {
       "name": "className",
       "type": "string",
       "optional": true,
@@ -1582,6 +1965,499 @@
       "optional": true,
       "default": null,
       "description": ""
+    }
+  ],
+  "ModelConfig": [
+    {
+      "name": "scope",
+      "type": "ModelConfigScope",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly ModelConfigStep[]",
+      "optional": false,
+      "default": null,
+      "description": "第一层列哪些步骤；`once` 只给一个"
+    },
+    {
+      "name": "onPick",
+      "type": "(stepIds: readonly string[], value: string) => void",
+      "optional": false,
+      "default": null,
+      "description": "选了一个模型：`stepIds` 是这一步加上勾了「同时用于」的其他步骤（同用途、未锁定、有同一个可用选项）。 方向键在选项间移动也会调（单选的标准语义）；要写服务端的宿主（项目默认）自己合并连续的调用再写。"
+    },
+    {
+      "name": "chat",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "对话一行：模型与费用承担（key）、用量，第二层就是 `ComposerModel` 的 key 与模型。`once` 不画。"
+    },
+    {
+      "name": "preset",
+      "type": "{ value: ModelConfigPreset; onChange(next: \"cost\" | \"quality\" | \"recommended\"):…",
+      "optional": true,
+      "default": null,
+      "description": "快速配置：值由宿主按当前选择反推（都不匹配就是 `custom`），选一段由宿主算出每步的选择"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "只读（成员看项目默认）：行不能点，不画快速配置。项目设置里它放在 `SettingsSection` 里当一项设置的内容： 两层的行与模型列表是这一项自己的控件（与输入框共用一套），分区与标题仍用 Settings*。"
+    },
+    {
+      "name": "page",
+      "type": "string | null",
+      "optional": false,
+      "default": null,
+      "description": "第二层显示哪个（步骤 id 或 {@link MODEL_CONFIG_CHAT}）；受控，外壳据此画返回与标题"
+    },
+    {
+      "name": "onPage",
+      "type": "(page: string | null) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "foot",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底部一句说明（作用范围）"
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "有「已编辑」的步骤时，底部给「恢复为项目默认」"
+    },
+    {
+      "name": "catalogUnavailable",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "模型目录读不到：底部一句「模型目录暂时无法读取，单价未显示」"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "`once` 的确认动作（「重试」「重新生成」），画在最下面"
+    }
+  ],
+  "ModelConfigButton": [
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏补充：「对话 Claude Opus 4.8」"
+    },
+    {
+      "name": "edited",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "有与项目默认不同的步骤"
+    },
+    {
+      "name": "warn",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "某一步当前不可用：小点变琥珀色"
+    },
+    {
+      "name": "expanded",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClick",
+      "type": "(e: MouseEvent<HTMLButtonElement, MouseEvent>) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ModelConfigPanel": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "anchor",
+      "type": "Element | null",
+      "optional": false,
+      "default": null,
+      "description": "桌面：贴着谁弹"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "手机档：底部抽屉；否则浮层"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层的标题；缺省「模型配置」（`once` 写「更换模型并重试」「用其他模型重新生成」）"
+    },
+    {
+      "name": "scope",
+      "type": "ModelConfigScope",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly ModelConfigStep[]",
+      "optional": false,
+      "default": null,
+      "description": "第一层列哪些步骤；`once` 只给一个"
+    },
+    {
+      "name": "onPick",
+      "type": "(stepIds: readonly string[], value: string) => void",
+      "optional": false,
+      "default": null,
+      "description": "选了一个模型：`stepIds` 是这一步加上勾了「同时用于」的其他步骤（同用途、未锁定、有同一个可用选项）。 方向键在选项间移动也会调（单选的标准语义）；要写服务端的宿主（项目默认）自己合并连续的调用再写。"
+    },
+    {
+      "name": "chat",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "对话一行：模型与费用承担（key）、用量，第二层就是 `ComposerModel` 的 key 与模型。`once` 不画。"
+    },
+    {
+      "name": "preset",
+      "type": "{ value: ModelConfigPreset; onChange(next: \"cost\" | \"quality\" | \"recommended\"):…",
+      "optional": true,
+      "default": null,
+      "description": "快速配置：值由宿主按当前选择反推（都不匹配就是 `custom`），选一段由宿主算出每步的选择"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "只读（成员看项目默认）：行不能点，不画快速配置。项目设置里它放在 `SettingsSection` 里当一项设置的内容： 两层的行与模型列表是这一项自己的控件（与输入框共用一套），分区与标题仍用 Settings*。"
+    },
+    {
+      "name": "page",
+      "type": "string | null",
+      "optional": false,
+      "default": null,
+      "description": "第二层显示哪个（步骤 id 或 {@link MODEL_CONFIG_CHAT}）；受控，外壳据此画返回与标题"
+    },
+    {
+      "name": "onPage",
+      "type": "(page: string | null) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "foot",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底部一句说明（作用范围）"
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "有「已编辑」的步骤时，底部给「恢复为项目默认」"
+    },
+    {
+      "name": "catalogUnavailable",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "模型目录读不到：底部一句「模型目录暂时无法读取，单价未显示」"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "`once` 的确认动作（「重试」「重新生成」），画在最下面"
+    }
+  ],
+  "ModelConfigPopover": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "anchor",
+      "type": "Element | null",
+      "optional": false,
+      "default": null,
+      "description": "桌面：贴着谁弹"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "手机档：底部抽屉；否则浮层"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层的标题；缺省「模型配置」（`once` 写「更换模型并重试」「用其他模型重新生成」）"
+    },
+    {
+      "name": "scope",
+      "type": "ModelConfigScope",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly ModelConfigStep[]",
+      "optional": false,
+      "default": null,
+      "description": "第一层列哪些步骤；`once` 只给一个"
+    },
+    {
+      "name": "onPick",
+      "type": "(stepIds: readonly string[], value: string) => void",
+      "optional": false,
+      "default": null,
+      "description": "选了一个模型：`stepIds` 是这一步加上勾了「同时用于」的其他步骤（同用途、未锁定、有同一个可用选项）。 方向键在选项间移动也会调（单选的标准语义）；要写服务端的宿主（项目默认）自己合并连续的调用再写。"
+    },
+    {
+      "name": "chat",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "对话一行：模型与费用承担（key）、用量，第二层就是 `ComposerModel` 的 key 与模型。`once` 不画。"
+    },
+    {
+      "name": "preset",
+      "type": "{ value: ModelConfigPreset; onChange(next: \"cost\" | \"quality\" | \"recommended\"):…",
+      "optional": true,
+      "default": null,
+      "description": "快速配置：值由宿主按当前选择反推（都不匹配就是 `custom`），选一段由宿主算出每步的选择"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "只读（成员看项目默认）：行不能点，不画快速配置。项目设置里它放在 `SettingsSection` 里当一项设置的内容： 两层的行与模型列表是这一项自己的控件（与输入框共用一套），分区与标题仍用 Settings*。"
+    },
+    {
+      "name": "page",
+      "type": "string | null",
+      "optional": false,
+      "default": null,
+      "description": "第二层显示哪个（步骤 id 或 {@link MODEL_CONFIG_CHAT}）；受控，外壳据此画返回与标题"
+    },
+    {
+      "name": "onPage",
+      "type": "(page: string | null) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "foot",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底部一句说明（作用范围）"
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "有「已编辑」的步骤时，底部给「恢复为项目默认」"
+    },
+    {
+      "name": "catalogUnavailable",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "模型目录读不到：底部一句「模型目录暂时无法读取，单价未显示」"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "`once` 的确认动作（「重试」「重新生成」），画在最下面"
+    }
+  ],
+  "ModelConfigSheet": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "anchor",
+      "type": "Element | null",
+      "optional": false,
+      "default": null,
+      "description": "桌面：贴着谁弹"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "手机档：底部抽屉；否则浮层"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层的标题；缺省「模型配置」（`once` 写「更换模型并重试」「用其他模型重新生成」）"
+    },
+    {
+      "name": "scope",
+      "type": "ModelConfigScope",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "steps",
+      "type": "readonly ModelConfigStep[]",
+      "optional": false,
+      "default": null,
+      "description": "第一层列哪些步骤；`once` 只给一个"
+    },
+    {
+      "name": "onPick",
+      "type": "(stepIds: readonly string[], value: string) => void",
+      "optional": false,
+      "default": null,
+      "description": "选了一个模型：`stepIds` 是这一步加上勾了「同时用于」的其他步骤（同用途、未锁定、有同一个可用选项）。 方向键在选项间移动也会调（单选的标准语义）；要写服务端的宿主（项目默认）自己合并连续的调用再写。"
+    },
+    {
+      "name": "chat",
+      "type": "ComposerModel",
+      "optional": true,
+      "default": null,
+      "description": "对话一行：模型与费用承担（key）、用量，第二层就是 `ComposerModel` 的 key 与模型。`once` 不画。"
+    },
+    {
+      "name": "preset",
+      "type": "{ value: ModelConfigPreset; onChange(next: \"cost\" | \"quality\" | \"recommended\"):…",
+      "optional": true,
+      "default": null,
+      "description": "快速配置：值由宿主按当前选择反推（都不匹配就是 `custom`），选一段由宿主算出每步的选择"
+    },
+    {
+      "name": "readOnly",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "只读（成员看项目默认）：行不能点，不画快速配置。项目设置里它放在 `SettingsSection` 里当一项设置的内容： 两层的行与模型列表是这一项自己的控件（与输入框共用一套），分区与标题仍用 Settings*。"
+    },
+    {
+      "name": "page",
+      "type": "string | null",
+      "optional": false,
+      "default": null,
+      "description": "第二层显示哪个（步骤 id 或 {@link MODEL_CONFIG_CHAT}）；受控，外壳据此画返回与标题"
+    },
+    {
+      "name": "onPage",
+      "type": "(page: string | null) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "foot",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "底部一句说明（作用范围）"
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "有「已编辑」的步骤时，底部给「恢复为项目默认」"
+    },
+    {
+      "name": "catalogUnavailable",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "模型目录读不到：底部一句「模型目录暂时无法读取，单价未显示」"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "`once` 的确认动作（「重试」「重新生成」），画在最下面"
     }
   ],
   "NewDot": [
@@ -1642,6 +2518,71 @@
       "optional": true,
       "default": null,
       "description": ""
+    }
+  ],
+  "PaneGutter": [
+    {
+      "name": "pane",
+      "type": "PaneId",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏名，写这条缝调的是哪一栏（「对话栏宽度」）。"
+    },
+    {
+      "name": "side",
+      "type": "\"end\" | \"start\"",
+      "optional": false,
+      "default": null,
+      "description": "栏在缝的哪一边：`start`（缝左边的栏，往右拖变宽）或 `end`（缝右边的栏，往左拖变宽）。"
+    },
+    {
+      "name": "collapsed",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "栏现在收着（只剩竖栏）：往外拖过 `fold` 展开，键盘 ← → / Enter 展开。"
+    },
+    {
+      "name": "onFold",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onExpand",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onFolding",
+      "type": "((folding: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "拖过头 / 退回来：使用处给栏内容淡到 .38。"
+    },
+    {
+      "name": "maxOf",
+      "type": "((container: HTMLElement) => number)",
+      "optional": true,
+      "default": null,
+      "description": "此刻放得下的最大宽度（按容器收）；返回值会截在 `max` 内。缝的父元素是容器。"
     }
   ],
   "PaneHeader": [
@@ -2037,6 +2978,50 @@
       "description": "一开始浏览到哪（从根往下的部门，样张用）。"
     }
   ],
+  "PlanList": [
+    {
+      "name": "stages",
+      "type": "readonly PlanStage[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "current",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "当前阶段的下标。"
+    },
+    {
+      "name": "steps",
+      "type": "{ list: readonly string[]; at: number; }",
+      "optional": true,
+      "default": null,
+      "description": "当前阶段这一回合的步骤。"
+    },
+    {
+      "name": "onPick",
+      "type": "(stageId: string, target: HTMLElement) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "trailing",
+      "type": "((stage: PlanStage) => ReactNode)",
+      "optional": true,
+      "default": null,
+      "description": "阶段名右边的补充，如产物入口（可选）。"
+    }
+  ],
   "Popover": [
     {
       "name": "open",
@@ -2093,6 +3078,13 @@
       "optional": true,
       "default": "\"md\"",
       "description": "宽度档：md 360，lg 440"
+    },
+    {
+      "name": "side",
+      "type": "\"bottom\" | \"left\" | \"right\" | \"top\"",
+      "optional": true,
+      "default": "\"bottom\"",
+      "description": "弹在锚点哪一边；放不下时照旧翻面。贴在侧栏里的入口用 left / right，弹到主区那边去，不压住侧栏本身。"
     }
   ],
   "PromptInput": [
@@ -2174,6 +3166,13 @@
       "description": ""
     },
     {
+      "name": "clearOnSend",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "按下发送就清空框，不等 `onSubmit` 兑现；没发成（抛错或兑现成 false）再把发出的那份放回来（{@link beforeSend}）， 发送途中新敲的字接在后面。给发完留在原地、要连着说的框（对话框、常驻评论框）；发完就跳走或收起的框不用。"
+    },
+    {
       "name": "variant",
       "type": "\"comment\" | \"prompt\" | \"reply\"",
       "optional": false,
@@ -2209,18 +3208,39 @@
       "description": "去向（第 7 区左，「+」之后）。"
     },
     {
+      "name": "note",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "工具栏里「＋」与去向之后的一句例外（第 7 区，回合条与发送框规范「发送框规则」）：只在例外时给（「带附件，发出后排队」 「只 @ 了成员，不交给 Rondo」），照常的去向不写。灰字、单行，放不下截断。框外的后果行（`consequence`）是另一回事。"
+    },
+    {
+      "name": "stop",
+      "type": "{ onStop(): void; label?: string | undefined; title?: string | undefined; }",
+      "optional": true,
+      "default": null,
+      "description": "回合在跑时的「停止」（轨迹稿 v7「停止在输入框里」，kris 2026-11-30 批）：给了它、框又是空的（没字、没附件）， 发送键换成方块停止键，点了调 `onStop`；一打字就变回发送键。确认由宿主在框上方原地问（停下前先问一句），这里只报一声。 不给就没有停止键（没有提交修改权限、没有在跑的回合）。不和 `required` 同用：空框时停止键占了发送键的位，按不出「必填」提示。给了它时框的根节点带 `data-band-stop-host`（不论此刻是停止键还是发送键）， 页面上别处的「停止」看它让位：人在框里打字、发送中那几拍停止键暂时变回发送键，别处不该趁机冒出一个「停止」。"
+    },
+    {
       "name": "model",
       "type": "ComposerModel",
       "optional": true,
       "default": null,
-      "description": "模型与 key（第 7 区右，发送键左边）。没有一把 key 时不画。"
+      "description": "模型与 key（第 7 区右，发送键左边）。没有一个 key 时不画。"
+    },
+    {
+      "name": "modelControl",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "换掉模型按钮本身（工坊有生成步骤时的「模型配置」按钮与面板，`band-design` 的 `ModelConfigButton`）： `model` 照给，用量圆环与「额度用完不让发」仍按它算，只是不画模型按钮与它的菜单。"
     },
     {
       "name": "narrow",
       "type": "boolean",
       "optional": true,
       "default": null,
-      "description": "页面在手机档（主区 < 600）：去向只留图标、模型写短名。宿主用 `isNarrow` 判，框自己不另写断点。"
+      "description": "页面在手机档（主区 < 600）：模型写短名、先让宽度（去向照写图与名）。宿主用 `isNarrow` 判，框自己不另写断点。"
     },
     {
       "name": "disabledReason",
@@ -2656,6 +3676,13 @@
       "optional": false,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "窄屏时从底部打开，宽屏沿用设置的确认弹窗。"
     }
   ],
   "SettingsEmpty": [
@@ -3339,6 +4366,192 @@
       "description": ""
     }
   ],
+  "TurnStrip": [
+    {
+      "name": "glyph",
+      "type": "\"done\" | \"failed\" | \"idle\" | \"queued\" | \"working\"",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "一句话（粗体）。"
+    },
+    {
+      "name": "sub",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "灰字补充：「2/3」、失败原因。"
+    },
+    {
+      "name": "progress",
+      "type": "{ total: number; at: number; }",
+      "optional": true,
+      "default": null,
+      "description": "步骤进度：每步一小段（完成 / 当前 / 未到）。手机上由 `narrow` 控制是否写 sub，进度小段照画。"
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "用时格；`warn` 时琥珀色。"
+    },
+    {
+      "name": "warn",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "badge",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "排队徽标，如「排队 1」。"
+    },
+    {
+      "name": "narrow",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "窄屏：收起行不写 sub（手机上进度小段已经说了）。"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "不给就不能展开（没有展开区、也不画箭头）。"
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "收起行最右的常驻动作（停止 / 重试）与「⋯」菜单。"
+    },
+    {
+      "name": "menu",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "confirm",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "有它时整行被换成确认行（原地问一句，不弹窗）。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "展开区。"
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "给读屏与测试：这一条是什么状态。"
+    },
+    {
+      "name": "attrs",
+      "type": "Record<string, string>",
+      "optional": true,
+      "default": null,
+      "description": "根元素上的别的属性（新用户指引按它找位置）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "VersionPager": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "一共几版。不到两版整组不画。"
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "正在看第几版：1 起，旧 → 新。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "正在看的那一版写什么，如「v9」（写在「/ 13」前面）。"
+    },
+    {
+      "name": "showCount",
+      "type": "boolean",
+      "optional": true,
+      "default": "true",
+      "description": "版本号后面写不写「/ 一共几版」。版本号不按先后连着排时（导入的「新版本」、中间缺号）写了会对不上， 调用方传 false，只写版本号，一共几版放悬停。"
+    },
+    {
+      "name": "onChange",
+      "type": "(index: number) => void",
+      "optional": false,
+      "default": null,
+      "description": "要看第几版（1 起）。"
+    },
+    {
+      "name": "describe",
+      "type": "((index: number) => string)",
+      "optional": true,
+      "default": null,
+      "description": "箭头悬停时那一版的说明，如「v12 · Rondo · 11-19」；不给只写「上一版」「下一版」。"
+    },
+    {
+      "name": "latest",
+      "type": "{ label: string; onSelect: () => void; }",
+      "optional": true,
+      "default": null,
+      "description": "正在看的不是最新：版本号画墨色，左边出「最新版本 …」，点了回到最新。"
+    },
+    {
+      "name": "onHistory",
+      "type": "((anchor: HTMLElement) => void)",
+      "optional": true,
+      "default": null,
+      "description": "版本历史图标被点了，交回这颗按钮当锚点；不给就不画这颗图标。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "Violin": [
     {
       "name": "size",
@@ -3380,6 +4593,22 @@
     {
       "name": "nonScalingStroke",
       "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "When": [
+    {
+      "name": "iso",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
       "optional": true,
       "default": null,
       "description": ""

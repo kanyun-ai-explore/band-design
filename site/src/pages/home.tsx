@@ -4,6 +4,8 @@
  * 状态符号、布局、断点还没有可数的源头，先手写，改了要同步。
  */
 import tokens from "virtual:token-values";
+import { Icon } from "band-design";
+import { ArrowRight } from "lucide-react";
 import { useRef } from "react";
 import { LayoutMorph } from "../embeds/layout-morph";
 import { useInView } from "../embeds/motion";
@@ -23,7 +25,7 @@ const SCALE = [
   { n: colorTokens, unit: "个颜色令牌", note: "浅色、深色各一套值" },
   { n: sizes.length, unit: "档字号", note: `${sizes.at(-1)} 到 ${sizes[0]}，密处半像素一档` },
   { n: radii.length, unit: "档圆角", note: radii.join(" / ") },
-  { n: count(/^--(sixteenth|eighth|beat|bar)$/), unit: "个节拍时长", note: "125 到 2000ms，♩ = 120" },
+  { n: count(/^--(sixteenth|eighth|beat|bar)$/), unit: "个节拍时长", note: "125 到 2000ms，每分钟 120 拍" },
   { n: controls.length, unit: "档控件高", note: `${controls.join(" / ")}，触屏 30 / 36 / 44` },
   { n: 4, unit: "档主区宽度", note: "宽 · 中 · 窄 · 手机，按主区不按屏幕" },
   { n: 3, unit: "种页面骨架", note: "集合页 · 阅读页 · 工作台" },
@@ -36,7 +38,7 @@ const PRINCIPLES = [
   { t: "提意见永远在同一个地方", d: "意见写在作品上；「提意见」固定在项目页头，任何宽度都不收、不挪。" },
   { t: "一种颜色，一种含义", d: "蓝是 Agent 与焦点，琥珀是「需要你」，紫、绿、红是待确认、完成、失败。" },
   { t: "最多一圈，远近分层", d: "桌、纸、浮、罩四层各一种阴影，从背景往里最多穿过一圈边框。" },
-  { t: "踩同一个节拍", d: "♩ = 120：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节 2s。" },
+  { t: "踩同一个节拍", d: "每分钟 120 拍：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节 2s。" },
   { t: "一切皆插件，只用已有的件", d: "平台的面板也只用公开接口和 Band Design，缺的先补进 Band Design。" },
   { t: "人人都能上台", d: "对比度过 WCAG AA；键盘、触屏、读屏同等；能撤的不确认，不可撤的先确认。" },
 ];
@@ -104,7 +106,8 @@ export function HomePage() {
           ))}
         </ol>
         <a className="ds-hm-more" href={href("/pages/principles")}>
-          每条怎么看、怎么用、怎么自查 →
+          每条怎么看、怎么用、怎么自查
+          <Icon icon={ArrowRight} />
         </a>
       </section>
 
@@ -129,7 +132,9 @@ export function HomePage() {
             <a key={p.to} href={href(p.to)}>
               <b>{p.t}</b>
               <span>{p.d}</span>
-              <i aria-hidden="true">→</i>
+              <i aria-hidden="true">
+                <Icon icon={ArrowRight} />
+              </i>
             </a>
           ))}
         </div>

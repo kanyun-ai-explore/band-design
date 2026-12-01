@@ -53,6 +53,7 @@ describe("流程字样、内部域名、人名、gitlab 判红", () => {
     [j("x@", "kan", "yun", ".com"), "内部域名/人名"],
     ["mirror to GitLab", "gitlab"],
     ["@kanyun-ai-infra/agent-sdk", "@kanyun-ai-infra/"],
+    ["https://github.com/kanyun-ai-explore/band-design-internal", "内部域名/人名"],
   ].entries())
     // 用例名不带夹具原文，免得测试输出里出现拼好的内部词
     it(`#${i} → ${term}`, () => assert.deepEqual(hits(text), [term]));
@@ -63,6 +64,7 @@ describe("不误报", () => {
     "/design/components/button",
     "https://example.com/design/tests/a",
     "https://kanyun-ai-explore.github.io/band/",
+    "<a href=\"https://github.com/kanyun-ai-explore/band-design\">",
     "[看测试](./tests/a.md)",
     "见 scripts/serve.mjs",
     "./vendor/README.md",

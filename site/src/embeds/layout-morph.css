@@ -855,9 +855,7 @@
   background: var(--fill-2);
 }
 .ds-lm .ds-lm-play svg {
-  width: 14px;
-  height: 14px;
-  fill: var(--ink);
+  color: var(--ink);
 }
 .ds-lm .ds-lm-tabs-row button:focus-visible,
 .ds-lm .ds-lm-play:focus-visible {
@@ -899,7 +897,20 @@
 }
 .ds-lm svg {
   flex: none;
+}
+/* 线构图标默认是次要字色；状态符号（Glyph）自带颜色 */
+.ds-lm .ds-lm-ctl svg,
+.ds-lm .ds-lm-chev,
+.ds-lm .ds-lm-vpager svg,
+.ds-lm .ds-lm-artc svg,
+.ds-lm .ds-lm-crow > svg,
+.ds-lm .ds-lm-prog > svg,
+.ds-lm .ds-lm-shead svg,
+.ds-lm .ds-lm-srow3 svg {
   color: var(--muted);
+}
+.ds-lm .ds-lm-ctl.ds-lm-comment svg {
+  color: var(--ink);
 }
 /* 控件：高跟档走；触屏时外面一圈虚线就是补到 44 的命中区 */
 .ds-lm .ds-lm-ctl {
@@ -1024,38 +1035,6 @@
   opacity: 0.85;
   height: 15px;
 }
-.ds-lm .ds-lm-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-.ds-lm .ds-lm-bars i {
-  width: 3px;
-  background: var(--ink);
-  border-radius: 1px;
-  animation: ds-lm-eq var(--bar) ease-in-out infinite;
-}
-.ds-lm .ds-lm-bars i:nth-child(1) {
-  height: 70%;
-}
-.ds-lm .ds-lm-bars i:nth-child(2) {
-  height: 100%;
-  animation-delay: calc(var(--beat) * -1);
-}
-.ds-lm .ds-lm-bars i:nth-child(3) {
-  height: 45%;
-  animation-delay: calc(var(--beat) * -2);
-}
-@keyframes ds-lm-eq {
-  50% {
-    transform: scaleY(0.5);
-  }
-}
-.ds-lm .ds-lm-bars i {
-  transform-origin: bottom;
-}
-
 /* 流程栏 */
 .ds-lm .ds-lm-k-flow .ds-lm-in {
   gap: 14px;
@@ -1084,15 +1063,9 @@
   border-radius: 50%;
   border: 1.5px dashed var(--rule-strong);
 }
-.ds-lm .ds-lm-stg.ds-lm-done .ds-lm-dot {
-  border: 0;
-  background: var(--ink);
-}
-.ds-lm .ds-lm-stg.ds-lm-done .ds-lm-dot svg {
-  color: var(--panel);
-}
+.ds-lm .ds-lm-stg.ds-lm-done .ds-lm-dot,
 .ds-lm .ds-lm-stg.ds-lm-cur .ds-lm-dot {
-  border: 2px solid var(--accent);
+  border: 0;
 }
 .ds-lm .ds-lm-art {
   display: flex;
@@ -1369,23 +1342,8 @@
   height: 11px;
 }
 .ds-lm .ds-lm-lvl {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 12px;
-}
-.ds-lm .ds-lm-lvl i {
-  width: 3px;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: bottom;
-  animation: ds-lm-eq var(--bar) ease-in-out infinite;
-}
-.ds-lm .ds-lm-lvl i:nth-child(2) {
-  animation-delay: calc(var(--beat) * -1);
-}
-.ds-lm .ds-lm-lvl i:nth-child(3) {
-  animation-delay: calc(var(--beat) * -2);
+  display: inline-flex;
+  color: var(--accent);
 }
 .ds-lm .ds-lm-todo {
   display: flex;
@@ -1395,6 +1353,8 @@
 }
 .ds-lm .ds-lm-todo svg {
   color: var(--ok);
+  width: 13px;
+  height: 13px;
 }
 .ds-lm .ds-lm-todo.ds-lm-done .ds-lm-ln {
   background: var(--fill-2);
@@ -1598,8 +1558,6 @@
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ds-lm .ds-lm-bars i,
-  .ds-lm .ds-lm-lvl i,
   .ds-lm .ds-lm-spin,
   .ds-lm .ds-lm-mark-n {
     animation: none;

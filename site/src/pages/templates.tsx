@@ -232,13 +232,13 @@ export function TemplatesNav({ route }: { route: string }) {
   );
 }
 
-/** 每个工坊模板用到的锁定区块：意见卡跟右栏 threads 走，回合栏每页都有，版本在项目头，参数表单跟阶段走。 */
+/** 每个工坊模板用到的锁定区块：意见卡跟右栏 threads 走，版本在主区标题行，参数表单跟阶段走。回合的进度在对话卡片上，不再单列。 */
 const LOCKED_OF: Record<LayoutTemplate["id"], readonly Block["id"][]> = {
-  review: ["comment", "turn", "version"],
-  chat: ["turn", "version"],
-  staged: ["comment", "turn", "params"],
-  storyboard: ["comment", "turn", "version"],
-  "app-walk": ["comment", "turn", "version"],
+  review: ["comment", "version"],
+  chat: ["version"],
+  staged: ["comment", "params"],
+  storyboard: ["comment", "version"],
+  "app-walk": ["comment", "version"],
 };
 
 function LockedBlocks({ t }: { t: LayoutTemplate }) {

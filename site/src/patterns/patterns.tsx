@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ARTS, type Art, FOLDERS, FileCard, FolderCard, Segmented, WORKSHOPS } from "../demo/demo";
+import { LayoutMorph } from "../embeds/layout-morph";
 import { usePaused } from "../embeds/motion";
 import { href } from "../routes";
 import "../demo/next.css";
@@ -915,164 +916,6 @@ function ReadingPage({ compact, openDrawer }: { compact: boolean; openDrawer: ()
   );
 }
 
-/* ---------- 工作台（项目页）：只定骨架，细节归项目页头 ---------- */
-
-export function WorkbenchPage({
-  compact,
-  openDrawer,
-  onContext,
-}: {
-  compact: boolean;
-  openDrawer: () => void;
-  /** Context 入口；不传时按钮只是摆着（页面模式页里只看骨架）。 */
-  onContext?: () => void;
-}) {
-  const [side, setSide] = useState<"none" | "flow" | "right">("none");
-  const [tab, setTab] = useState<"doc" | "flow" | "right">("doc");
-  return (
-    <div className="ds-pm-wb" data-pattern="workbench">
-      <header className="ds-pm-wbhead" data-skel="项目页头 48 · 三区（已定稿）">
-        <div className="ds-pm-z id" data-skel="身份">
-          <MenuBtn show={compact} onClick={openDrawer} />
-          <nav className="crumbs ds-pm-wbcrumb" aria-label="位置">
-            <ol>
-              <li className="ws">
-                <a href="#ws" onClick={(e) => e.preventDefault()}>
-                  <WorkshopIcon icon="genre:jazz" size={20} tile />
-                  <span className="ds-pm-wsname">海报工坊</span>
-                </a>
-              </li>
-              <li>
-                <span aria-current="page" className="ds-pm-pname">
-                  春季读书会海报
-                </span>
-              </li>
-            </ol>
-          </nav>
-          <span className="ds-pm-avs">
-            <Avatar id="u-lin" name="林夏" size="md" />
-            <Avatar id="u-zhou" name="周屿" size="md" />
-            <Avatar id="rondo" name="Rondo" agent size="md" />
-            <span className="more">+2</span>
-          </span>
-        </div>
-        <div className="ds-pm-z art" data-skel="当前产物">
-          <button type="button" className="btn ghost ds-pm-ver" title="变更历史">
-            <History aria-hidden="true" />
-            <span className="t1">海报文案</span>
-            <span className="t1">·</span>
-            <span>第 3 版</span>
-          </button>
-          <button type="button" className="chip s-open ds-pm-approve" onClick={() => setSide(side === "right" ? "none" : "right")}>
-            等你批准
-          </button>
-          <button type="button" className="btn primary ds-pm-primary" title="提意见（C）">
-            <MessageSquarePlus aria-hidden="true" />
-            <span className="ds-pm-primary-t">提意见</span>
-            <span className="badge warn">2</span>
-          </button>
-        </div>
-        <div className="ds-pm-z proj" data-skel="项目">
-          <button type="button" className="btn ghost ds-pm-ctx" title="Context：产物、文件、记忆" onClick={onContext}>
-            <Layers aria-hidden="true" />
-            <span className="t">Context</span>
-          </button>
-          <button
-            type="button"
-            className="iconbtn ds-pm-flowbtn"
-            aria-label="流程"
-            aria-pressed={side === "flow"}
-            onClick={() => setSide(side === "flow" ? "none" : "flow")}
-          >
-            <Workflow aria-hidden="true" />
-          </button>
-          <button type="button" className="iconbtn" aria-label="更多">
-            <Ellipsis aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-      <div className="ds-pm-notice" data-skel="提醒带">
-        <Bell size={14} aria-hidden="true" />
-        <span className="ds-pm-ell">2 条提醒：「文案」等你批准 · 平台更新了 2 个协作功能</span>
-      </div>
-      <div className={`ds-pm-panels show-${side} tab-${tab}`}>
-        <aside className="ds-n-panel ds-pm-p flow" data-skel="工坊决定的栏">
-          <div className="ds-n-panelhead">流程</div>
-          {["素材", "文案", "设计", "定稿"].map((s, i) => (
-            <div key={s} className={i === 1 ? "ds-n-stage is-current" : "ds-n-stage"}>
-              <i className={i === 0 ? "ok" : i === 1 ? "warn" : undefined}>{i === 0 ? "✓" : i + 1}</i>
-              {s}
-              <small>{i === 0 ? "3" : i === 1 ? "待评审" : "未开始"}</small>
-            </div>
-          ))}
-        </aside>
-        <section className="ds-n-panel ds-pm-p doc" aria-label="作品" data-skel="作品（主角）">
-          <div className="ds-pm-doc">
-            <div className="ds-n-mark">
-              <i>2</i>文案 · <b>待评审</b>
-            </div>
-            <h2>海报文案</h2>
-            <p className="ds-pm-docinfo">Rondo · 今天 21:40 · 第 3 版</p>
-            <h3>想要的感觉</h3>
-            <p>
-              安静、不催促。像周末午后路过阅览室
-              <span className="ds-pm-pinat">
-                <span className="ds-n-pin open">1</span>
-              </span>
-              ，看见有人在窗边读书，于是也想坐下来。画面留白多，字少。
-            </p>
-            <h3>三段文案</h3>
-            <ul>
-              <li>
-                <strong>主标题</strong>：一起把春天读完
-              </li>
-              <li>
-                <strong>副标题</strong>：四月 · 每周六 14:00 · 三楼阅览室
-              </li>
-              <li>
-                <strong>行动</strong>：扫码报名，每期 40 个名额
-              </li>
-            </ul>
-          </div>
-        </section>
-        <aside className="ds-n-panel ds-pm-p right" data-skel="工坊决定的栏">
-          <div className="ds-n-panelhead">批准</div>
-          <div className="ds-n-approve">
-            <div className="ds-n-approve-head">
-              文案 · 批准<span className="ds-n-state warn">等你批</span>
-            </div>
-            <p>三段文案定下来以后进设计阶段。</p>
-            <div className="ds-n-approve-acts">
-              <button type="button" className="btn sm">
-                批准
-              </button>
-              <button type="button" className="btn sm">
-                打回
-              </button>
-            </div>
-          </div>
-        </aside>
-        {side !== "none" ? (
-          <button type="button" className="ds-pm-scrim in-panels" aria-label="收起" onClick={() => setSide("none")} />
-        ) : null}
-      </div>
-      <nav className="ds-pm-tabbar" aria-label="面板" data-skel="手机：底部切换">
-        {(
-          [
-            ["flow", "流程"],
-            ["doc", "作品"],
-            ["right", "批准"],
-          ] as const
-        ).map(([v, t]) => (
-          <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)}>
-            {t}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
 /* ---------- 规则表 ---------- */
 
 const TIERS: [string, string, string, string][] = [
@@ -1124,10 +967,8 @@ export function SkeletonsPage() {
   const page =
     pattern === "collection" ? (
       <CollectionPage compact={compact} openDrawer={() => setDrawer(true)} />
-    ) : pattern === "reading" ? (
-      <ReadingPage compact={compact} openDrawer={() => setDrawer(true)} />
     ) : (
-      <WorkbenchPage compact={compact} openDrawer={() => setDrawer(true)} />
+      <ReadingPage compact={compact} openDrawer={() => setDrawer(true)} />
     );
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm${skel ? " is-skel" : ""}${paused ? " is-still" : ""}`}>
@@ -1156,39 +997,53 @@ export function SkeletonsPage() {
           ]}
           onChange={setPattern}
         />
-        <Segmented
-          label="窗口宽度"
-          value={`${width}` as `${Width}`}
-          options={WIDTHS}
-          onChange={(v) => setWidth(Number(v) as Width)}
-        />
-        <label className="choice">
-          <input type="checkbox" className="checkbox" checked={skel} onChange={(e) => setSkel(e.target.checked)} />
-          标出骨架
-        </label>
-        <span className="ds-demo-grow" />
-        <span className="ds-pm-readout">
-          主区 {t.main}px · <b>{t.tier}</b>档 · 边距 {t.pad}
-        </span>
+        {pattern !== "workbench" && (
+          <>
+            <Segmented
+              label="窗口宽度"
+              value={`${width}` as `${Width}`}
+              options={WIDTHS}
+              onChange={(v) => setWidth(Number(v) as Width)}
+            />
+            <label className="choice">
+              <input type="checkbox" className="checkbox" checked={skel} onChange={(e) => setSkel(e.target.checked)} />
+              标出骨架
+            </label>
+            <span className="ds-demo-grow" />
+            <span className="ds-pm-readout">
+              主区 {t.main}px · <b>{t.tier}</b>档 · 边距 {t.pad}
+            </span>
+          </>
+        )}
       </div>
-      <Stage width={width}>
-        <Shell
-          width={width}
-          pattern={pattern}
-          setPattern={setPattern}
-          drawer={drawer}
-          setDrawer={setDrawer}
-        >
-          {page}
-        </Shell>
-      </Stage>
-      <p className="ds-pm-hint">
-        {pattern === "collection"
-          ? "悬停卡片看选择框与「⋯」；勾一张看批量条；切到 1024 / 720 / 390 看搜索、筛选、视图怎么收。"
-          : pattern === "reading"
-            ? "拨开关或选一项：改了就生效，底部一句「已保存」。切到 720 看分区导航变成下拉。"
-            : "工作台的栏归工坊布局，这里次栏是「批准」、主栏是「流程」。切到 1024 看次栏收成「等你批准」，720 看两侧都收起，390 看底部切换。"}
-      </p>
+      {pattern === "workbench" ? (
+        <>
+          <LayoutMorph only={["wide", "rail", "touch", "phone"]} legend={false} />
+          <p className="ds-pm-hint">
+            工作台就是项目页：栏归工坊布局，Band 只定页头、主区那张纸，以及栏放不下时收成什么。各块的尺寸与谁能换见
+            <a href={href("/pages/project")}>项目页的构成</a>，宽度与指针怎么分档见<a href={href("/pages/responsive")}>屏幕适配</a>。
+          </p>
+        </>
+      ) : (
+        <>
+          <Stage width={width}>
+            <Shell
+              width={width}
+              pattern={pattern}
+              setPattern={setPattern}
+              drawer={drawer}
+              setDrawer={setDrawer}
+            >
+              {page}
+            </Shell>
+          </Stage>
+          <p className="ds-pm-hint">
+            {pattern === "collection"
+              ? "悬停卡片看选择框与「⋯」；勾一张看批量条；切到 1024 / 720 / 390 看搜索、筛选、视图怎么收。"
+              : "拨开关或选一项：改了就生效，底部一句「已保存」。切到 720 看分区导航变成下拉。"}
+          </p>
+        </>
+      )}
 
       <div>
         <section>

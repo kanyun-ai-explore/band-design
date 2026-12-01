@@ -227,16 +227,21 @@ export function TemplateSketch({
         <div className="ds-tsk-paper">
           <div className="ds-tsk-head">
             <div className="ds-tsk-headl">
-              <Bar w={90} tone="faint" />
-              <Bar w={210} tone="ink" />
-            </div>
-            <div className="ds-tsk-headr">
+              <Bar w={70} tone="faint" />
+              <Bar w={150} tone="ink" />
               <i className="ds-tsk-av av1" />
               <i className="ds-tsk-av av2" />
               <i className="ds-tsk-av av3" />
-              <span className="ds-tsk-btn" />
             </div>
-            <Tag name="项目头" />
+            <div className="ds-tsk-headr">
+              <span className="ds-tsk-comment">
+                <Bar w={44} tone="ink" />
+                <i className="ds-tsk-count" />
+              </span>
+              <Bar w={56} tone="faint" />
+              <i className="ds-tsk-more" />
+            </div>
+            <Tag name="项目页头" dim="48" />
           </div>
           <div
             className="ds-tsk-body"
@@ -294,11 +299,6 @@ export function TemplateSketch({
                 <Tag name="右栏" dim="352" ids={right.join(" · ")} />
               </div>
             ) : null}
-          </div>
-          <div className="ds-tsk-turn">
-            <span className="ds-tsk-chip ok wide" />
-            <Bar w={240} tone="faint" />
-            <Tag name="回合栏" />
           </div>
         </div>
       </div>

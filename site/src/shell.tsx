@@ -1,4 +1,5 @@
-import { BandMark } from "band-design";
+import { BandMark, Icon } from "band-design";
+import { Menu, Pause, Play, Search } from "lucide-react";
 /**
  * 站点外框：顶栏（与 /design 其余部分同一组入口、⌘K、外观切换）、左侧组件目录（可筛）、正文。
  * 类名一律 `ds-` 前缀：Band Design 的 components.css 已经用了 `.shell` `.side` `.main` `.pop`，外框不能撞上。
@@ -64,17 +65,7 @@ function Site({ route }: { route: Route }) {
           aria-expanded={navOpen}
           onClick={() => setNavOpen((v) => !v)}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
-          </svg>
+          <Icon icon={Menu} size={16} />
         </button>
         <a className="ds-brand" href={href("/")}>
           <BandMark size={22} />
@@ -93,23 +84,15 @@ function Site({ route }: { route: Route }) {
           <a href={BAND_HOME}>Band 官网</a>
         </nav>
         <button type="button" className="ds-searchbtn" onClick={() => setOpen(true)}>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="7" cy="7" r="4.5" />
-            <path d="M10.5 10.5 14 14" />
-          </svg>
+          <Icon icon={Search} size={16} />
           <span>搜索组件</span>
           <kbd>⌘K</kbd>
         </button>
         <MotionToggle />
         <ThemeToggle />
+        <a className="iconbtn md ds-github" href={GITHUB} aria-label="GitHub" title="GitHub">
+          <GithubMark />
+        </a>
       </header>
       <div className={bare ? "ds-body ds-body-home" : "ds-body"}>
         <aside className={navOpen ? "ds-aside ds-aside-open" : "ds-aside"} aria-label="目录">
@@ -222,15 +205,27 @@ function MotionToggle() {
       title={paused ? "继续动效" : "暂停动效"}
       onClick={() => setPaused(!paused)}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        {paused ? <path d="M5 3.5v9l7.5-4.5z" /> : <path d="M5 3.5h2v9H5zM9.5 3.5h2v9h-2z" />}
-      </svg>
+      <Icon icon={paused ? Play : Pause} size={16} />
       <span>{paused ? "继续动效" : "暂停动效"}</span>
     </button>
   );
 }
 
 const BAND_HOME = "https://kanyun-ai-explore.github.io/band/";
+/** 本站源码（公开仓）。 */
+const GITHUB = "https://github.com/kanyun-ai-explore/band-design";
+
+/**
+ * GitHub 的标志：lucide 不收品牌标志，这里照 GitHub 官方 mark 画（品牌资产，和 Band 标志一样不进 Icon 的线构规则），
+ * 尺寸与 16 档图标对齐、颜色跟文字走。
+ */
+function GithubMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+    </svg>
+  );
+}
 
 /**
  * 窄屏（≤600）抽屉顶上：顶栏的分区入口与浅深切换收进来（窄屏顶栏只留汉堡、搜索、暂停）。
@@ -250,6 +245,7 @@ function DrawerTop({ route }: { route: Route }) {
           </a>
         ))}
         <a href={BAND_HOME}>Band 官网</a>
+        <a href={GITHUB}>GitHub</a>
       </nav>
       <ThemeToggle />
     </div>
