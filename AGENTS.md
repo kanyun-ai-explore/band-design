@@ -69,7 +69,7 @@ pnpm start        # 本地预览 dist（PORT 缺省 8080）
 
 发布扫描使用导出门禁提供的词表与扫描器快照，由维护者在仓库的 Actions secret `PAGES_SCAN_BUNDLE` 中配置。它仅包含扫描工具和词表。更换快照后复跑 Pages 检查。源树扫描带白名单 `.github/pages-scan-allowlist.json`，只对 README.md、CONTRIBUTING.md 放行 `x-internal-repo-link`（指向已公开的 Band Community 的反馈入口）；导出词表不再把 band-community 当内部仓后删掉这份白名单。
 
-快照的打法（在 band 仓根目录、最新 main 上执行；band 改了导出门禁或词表后照此重打）：secret 上限 48KB，只打 `scan` 用得到的文件，排除测试、README 模板、图片、公开仓 CI 文件、文本、类型声明、出口基线和 `official-check.mjs`，打出来约 46KB。值经管道直接写进 secret，不落盘、不进日志。
+快照的打法（在 band 仓根目录、最新 main 上执行；band 改了导出门禁或词表后照此重打）：secret 上限 48KB，只打 `scan` 用得到的文件，排除测试、README 模板、图片、公开仓 CI 文件、文本、类型声明、出口基线和 `official-check.mjs`，压缩用 brotli quality 11（低了会超上限），打出来约 46KB。值经管道直接写进 secret，不落盘、不进日志。
 
 ```bash
 pnpm --filter @kanyun-ai-infra/band-leak-scan build
@@ -79,7 +79,7 @@ tar -c \
   --exclude='exported-baseline.json' --exclude='official-check.mjs' \
   scripts/open-source-export.mjs scripts/git-paths.mjs scripts/open-source-export \
   packages/leak-scan/dist packages/leak-scan/package.json |
-  node -e 'process.stdin.pipe(require("node:zlib").createBrotliCompress()).pipe(process.stdout)' |
+  node -e 'const z=require("node:zlib");process.stdin.pipe(z.createBrotliCompress({params:{[z.constants.BROTLI_PARAM_QUALITY]:11}})).pipe(process.stdout)' |
   base64 | tr -d '\n' |
   gh secret set PAGES_SCAN_BUNDLE -R kanyun-ai-explore/band-design
 ```
