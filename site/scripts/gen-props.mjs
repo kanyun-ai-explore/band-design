@@ -83,6 +83,19 @@ function destructuredDefaults(param) {
 
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 
+/**
+ * 说明里的审批署名（「，<署名> 2026-11-27 批」这类）是源码里的内部记录，不进公开站点：生成时去掉。
+ * band 仓已在源头删，这里兜住 npm 上还带着署名的旧版本；去掉后还剩「日期 + 批」或稿链接就直接报错，
+ * 让新的署名在生成时被拦下，而不是等 Pages 的公开内容检查。
+ */
+const APPROVAL_NOTE = /[，,]\s*[A-Za-z][\w-]*\s+\d{4}-\d{2}-\d{2}(?:\s+[\dx:]+)?\s*批?(?=[）)])/g;
+const LEFTOVER = /\d{4}-\d{2}-\d{2}(?:\s+[\dx:]+)?\s*批|claude\.ai\/artifact\//;
+function describe(s, where) {
+  const text = clean(s).replace(APPROVAL_NOTE, "");
+  if (LEFTOVER.test(text)) throw new Error(`${where} 的说明里有审批署名或稿链接，先在 band 仓源头删：${text}`);
+  return text;
+}
+
 const result = {};
 /** 根入口导出的全部名字（含小写的函数与 hook），registry 核对用 */
 const exported = new Set();
@@ -127,7 +140,7 @@ for (const { source, moduleSymbol } of sources)
           ),
           optional,
           default: tagText || defaults.get(p.getName()) || null,
-          description: clean(ts.displayPartsToString(p.getDocumentationComment(checker))),
+          description: describe(ts.displayPartsToString(p.getDocumentationComment(checker)), `${name}.${p.getName()}`),
         });
       }
     }
