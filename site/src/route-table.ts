@@ -26,10 +26,8 @@ export const ROUTES = [
   ...TEMPLATE_ROUTES,
   "/theme/tokens",
   ...CONTENT_ROUTES,
-  "/demo",
-  "/patterns",
-  "/patterns/project-header",
-  "/context",
+  "/pages/principles",
+  "/pages/skeletons",
   "/preview",
 ] as const;
 

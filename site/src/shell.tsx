@@ -12,10 +12,7 @@ import { DEMOS, type DemoName } from "./demos/demos";
 import { LISTED, docOf, matches } from "./docs";
 import { setPaused, usePaused, useReduced } from "./embeds/motion";
 import { Live } from "./live";
-import { DemoPage } from "./demo/demo";
-import { ContextDemoPage } from "./context/context";
-import { PatternsPage } from "./patterns/patterns";
-import { ProjectHeaderPage } from "./patterns/project-header";
+import { PrinciplesPage, SkeletonsPage } from "./patterns/patterns";
 import { ComponentPage } from "./pages/component";
 import { ContentNav, ContentPageView, isContentRoute } from "./pages/content";
 import { GuidePage } from "./pages/guide";
@@ -38,8 +35,6 @@ const TOP = [
   { path: "/theme", zh: "基础" },
   { path: "/components", zh: "组件" },
   { path: "/pages", zh: "页面" },
-  { path: "/patterns", zh: "页面模式" },
-  { path: "/demo", zh: "演示" },
 ] as const;
 
 /** 顶栏哪一项亮着：基础 = /theme/**（含身份几页），页面 = /pages/**。 */
@@ -58,8 +53,7 @@ function Site({ route }: { route: Route }) {
   const [navOpen, setNavOpen] = useState(false);
   const home = route === "/";
   // 整体演示要整列宽度，和首页一样不画左侧目录
-  const bare =
-    home || route === "/demo" || route === "/patterns" || route === "/patterns/project-header" || route === "/context";
+  const bare = home;
   return (
     <div className="ds-app">
       <header className="ds-top">
@@ -157,14 +151,10 @@ function page(route: Route): ReactNode {
       return <TemplatesOverview />;
     case "/theme/tokens":
       return <ThemePage />;
-    case "/demo":
-      return <DemoPage />;
-    case "/patterns":
-      return <PatternsPage />;
-    case "/patterns/project-header":
-      return <ProjectHeaderPage />;
-    case "/context":
-      return <ContextDemoPage />;
+    case "/pages/principles":
+      return <PrinciplesPage />;
+    case "/pages/skeletons":
+      return <SkeletonsPage />;
     default:
       return (
         <article className="ds-article">

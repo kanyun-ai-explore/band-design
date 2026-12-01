@@ -329,3 +329,66 @@
     margin: -24px -16px -72px;
   }
 }
+
+/* 七条原则：两列编号清单，标题一行、说明一两行 */
+.ds-hm-seven {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+.ds-hm-seven li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: var(--space-3);
+  row-gap: 4px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--beat) var(--ease), transform var(--beat) var(--ease);
+}
+.ds-hm-seen .ds-hm-seven li {
+  opacity: 1;
+  transform: none;
+}
+.ds-hm-seen .ds-hm-seven li:nth-child(2) { transition-delay: var(--sixteenth); }
+.ds-hm-seen .ds-hm-seven li:nth-child(3) { transition-delay: var(--eighth); }
+.ds-hm-seen .ds-hm-seven li:nth-child(4) { transition-delay: calc(var(--eighth) + var(--sixteenth)); }
+.ds-hm-seen .ds-hm-seven li:nth-child(5) { transition-delay: calc(var(--eighth) * 2); }
+.ds-hm-seen .ds-hm-seven li:nth-child(6) { transition-delay: calc(var(--eighth) * 2 + var(--sixteenth)); }
+.ds-hm-seen .ds-hm-seven li:nth-child(7) { transition-delay: calc(var(--eighth) * 3); }
+.ds-hm-n {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font: 600 12px/24px var(--font);
+  text-align: center;
+  color: var(--muted);
+  background: var(--fill-2);
+}
+.ds-hm-seven h3 {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 24px;
+}
+.ds-hm-seven p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  line-height: 1.6;
+}
+.ds-hm-more {
+  display: inline-block;
+  margin-top: var(--space-5);
+  font-size: var(--fs-ui);
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-hm-seven li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,35 +1,25 @@
 /**
  * 项目页示意图的场景：每个场景给出画框大小和每一块的位置（真实像素，取自 band-shell / band-layouts /
- * band-project 的样式），示意图按这些数缩放后画出来，块与块之间的移动就是界面在不同宽度、不同布局下
- * 真实的重排。数值改了要回头核对那几个插件的 CSS。
- * 项目页示意图的场景表，原件是旧 VitePress 站的 `scenes.ts`（已随站删除，这里是唯一一份）。
+ * band-project 的样式），示意图按这些数缩放后画出来，块与块之间的移动就是界面在不同宽度、不同指针、
+ * 不同状态下真实的重排。数值改了要回头核对那几个插件的 CSS。
+ *
+ * 骨架照「页面模式 · 工作台」：外壳侧栏 248；主区一张白纸（上下 10、右 12，圆角 14）；纸里项目页头一行 48，
+ * 分身份、当前产物、项目三区，「提意见」固定在当前产物区；下面是工坊布局的栏：流程栏、主区、对话。
+ * 这一回合的进度在对话里 Rondo 的卡片上，停止在发送键上；看不到流程栏时输入框上方多一行项目进度入口。
  */
 
 /** 示意图里的一块。`kind` 决定块里画什么。 */
-export type BlockId =
-  | "side"
-  | "mhead"
-  | "head"
-  | "seg"
-  | "left"
-  | "top"
-  | "center"
-  | "right"
-  | "turn"
-  | "scrim";
+export type BlockId = "side" | "head" | "left" | "center" | "right" | "sheet" | "scrim";
 
 export type BlockKind =
   | "side"
-  | "mhead"
   | "head"
-  | "seg"
+  | "phead"
   | "flow"
-  | "chat"
-  | "strip"
+  | "rail"
   | "viewer"
-  | "board"
-  | "threads"
-  | "turn"
+  | "chat"
+  | "sheet"
   | "scrim";
 
 export interface Rect {
@@ -43,8 +33,23 @@ export interface Block extends Rect {
   kind: BlockKind;
   /** 标在块角上的尺寸，例如「260」「≥ 400」。 */
   dim?: string;
-  /** 分段切换里选中的是第几个。 */
-  pick?: number;
+  /** 页头：侧栏收起，左端多一个展开键。 */
+  collapsed?: boolean;
+  /** 对话：Rondo 在做（卡片上是这一回合的清单，发送键变停止，下面有排队的）。 */
+  working?: boolean;
+  /** 对话：输入框上方的项目进度入口（看不到流程栏时才有）。 */
+  progress?: boolean;
+  /** 主区：在看旧版本（版本切换停在旧版，底部浮一条「发起新版」）。 */
+  old?: boolean;
+}
+
+/** 场景里的一处标注：画在画框坐标里，说这一屏要看哪里。 */
+export interface Mark {
+  x: number;
+  y: number;
+  text: string;
+  /** 箭头朝向：标注在目标的哪一边。 */
+  side?: "left" | "right" | "up" | "down";
 }
 
 export interface Scene {
@@ -55,161 +60,217 @@ export interface Scene {
   caption: string;
   /** 画框：设备的宽高（真实像素）。 */
   frame: { w: number; h: number; phone?: boolean };
+  /** 粗指针（触屏）：控件按触屏档画，命中区补到 44。 */
+  touch?: boolean;
   /** 这个场景里看得见的块；没列出的块收起。 */
   blocks: Partial<Record<BlockId, Block>>;
+  marks?: Mark[];
 }
 
 /** 图例：示意图上方那一排，顺序固定。 */
 export const LEGEND: { id: BlockId; label: string }[] = [
   { id: "side", label: "侧栏" },
-  { id: "head", label: "项目头" },
-  { id: "left", label: "左栏" },
-  { id: "top", label: "流程条" },
+  { id: "head", label: "项目页头" },
+  { id: "left", label: "流程栏" },
   { id: "center", label: "主区" },
-  { id: "right", label: "右栏" },
-  { id: "turn", label: "回合栏" },
-  { id: "seg", label: "分段切换" },
+  { id: "right", label: "对话" },
+  { id: "sheet", label: "进度和产物" },
 ];
 
-// 桌面：外壳侧栏 248，主区是一张纸（上下 10、右 12 的边距，圆角 14），纸里项目头约 60 高，
-// 下面三栏：左 260（含 8 间距）、中栏凹底卡片至少 400、右 352（含 8 间距），底部回合栏。
 const W = 1440;
 const H = 900;
-const PAPER = { x: 248, y: 10, w: W - 248 - 12, h: H - 20 };
+const NARROW = 1200;
+const HEAD_H = 48;
 const IN = 16;
-const BODY_Y = 76;
-const TURN_H = 34;
-const BODY_H = PAPER.y + PAPER.h - BODY_Y - TURN_H - 12;
-const TURN_Y = BODY_Y + BODY_H + 6;
+const CHAT_W = 352;
+const FLOW_W = 260;
+const RAIL_W = 44;
 
-function desktop(collapsed: boolean, mode: "flow" | "chat" | "board" | "artifact") {
-  const px = collapsed ? 12 : PAPER.x;
-  const pw = W - px - 12;
+interface DeskOpts {
+  w?: number;
+  collapsed?: boolean;
+  flow?: "open" | "rail" | "none";
+  chat?: "right" | "left";
+  working?: boolean;
+  old?: boolean;
+}
+
+function desktop(o: DeskOpts = {}): Partial<Record<BlockId, Block>> {
+  const fw = o.w ?? W;
+  const px = o.collapsed ? 12 : 248;
   const x0 = px + IN;
-  const x1 = px + pw - IN;
-  const top = collapsed ? 54 : 0; // 侧栏收起后，纸顶上多一行「◧ 项目」
+  const x1 = fw - 12 - IN;
+  const by = 10 + HEAD_H + 4;
+  const bh = H - 10 - by - 12;
   const b: Partial<Record<BlockId, Block>> = {};
-  if (!collapsed) b.side = { kind: "side", x: 0, y: 0, w: 248, h: H, dim: "248" };
-  else b.mhead = { kind: "mhead", x: px + 8, y: PAPER.y + 6, w: 220, h: 40 };
-  b.head = { kind: "head", x: x0, y: PAPER.y + 10 + top, w: x1 - x0, h: 50 };
-  const by = BODY_Y + top;
-  const bh = BODY_H - top;
-  const leftW = mode === "chat" ? 372 : mode === "flow" ? 260 : 0;
-  const rightW = mode === "chat" ? 0 : 352;
-  const cx = x0 + leftW;
-  const cw = x1 - rightW - cx;
-  if (leftW) {
+  if (!o.collapsed) b.side = { kind: "side", x: 0, y: 0, w: 248, h: H, dim: "248" };
+  b.head = { kind: "head", x: x0, y: 10, w: x1 - x0, h: HEAD_H, dim: "48", collapsed: o.collapsed };
+  const flow = o.flow ?? "open";
+  const chatLeft = o.chat === "left";
+  let cx = x0;
+  if (chatLeft) {
     b.left = {
-      kind: mode === "chat" ? "chat" : "flow",
+      kind: "chat",
       x: x0,
       y: by,
-      w: leftW - 8,
+      w: 372 - 12,
       h: bh,
-      dim: String(leftW),
+      dim: "372",
+      working: o.working,
+      progress: true,
     };
+    cx = x0 + 372;
+  } else if (flow === "open") {
+    b.left = { kind: "flow", x: x0, y: by, w: FLOW_W - 12, h: bh, dim: String(FLOW_W) };
+    cx = x0 + FLOW_W;
+  } else if (flow === "rail") {
+    b.left = { kind: "rail", x: x0, y: by, w: RAIL_W - 8, h: bh };
+    cx = x0 + RAIL_W;
   }
-  const strip = mode === "chat" || mode === "board";
-  if (strip) b.top = { kind: "strip", x: cx + 14, y: by + 10, w: Math.min(360, cw - 28), h: 30 };
+  const rightW = chatLeft ? 0 : CHAT_W;
   b.center = {
-    kind: mode === "board" ? "board" : "viewer",
+    kind: "viewer",
     x: cx,
     y: by,
-    w: cw,
+    w: x1 - rightW - cx,
     h: bh,
-    dim: mode === "artifact" ? "1fr" : "≥ 400",
+    dim: "≥ 400",
+    old: o.old,
   };
-  if (rightW)
-    b.right = { kind: "threads", x: x1 - rightW + 8, y: by, w: rightW - 8, h: bh, dim: "352" };
-  if (mode !== "artifact") b.turn = { kind: "turn", x: x0, y: TURN_Y, w: x1 - x0, h: TURN_H - 6 };
+  if (!chatLeft)
+    b.right = {
+      kind: "chat",
+      x: x1 - CHAT_W + 12,
+      y: by,
+      w: CHAT_W - 12,
+      h: bh,
+      dim: String(CHAT_W),
+      working: o.working,
+      progress: flow !== "open",
+    };
   return b;
 }
 
-// 手机（≤ 860）：侧栏变抽屉，纸铺满、不留边；项目头折行，下面一条分段切换「流程 / 产物 / 意见」，一次只显示一栏。
+// 手机（≤ 860 侧栏变抽屉；< 600 进手机档）：纸铺满；页头一行「☰ 状态 项目名 ⌄ ⋯」，对话先出来，
+// 输入框上方常驻项目进度入口，点开是「进度和产物」抽屉。
 const PW = 390;
 const PH = 844;
-function phone(pick: 0 | 1 | 2, drawer = false): Partial<Record<BlockId, Block>> {
+function phone(o: { sheet?: boolean; drawer?: boolean; working?: boolean } = {}) {
   const b: Partial<Record<BlockId, Block>> = {
-    mhead: { kind: "mhead", x: 10, y: 50, w: 160, h: 40 },
-    head: { kind: "head", x: 14, y: 96, w: PW - 28, h: 92 },
-    seg: { kind: "seg", x: 16, y: 196, w: PW - 32, h: 34, pick },
+    head: { kind: "phead", x: 0, y: 46, w: PW, h: 52, dim: "52" },
+    right: {
+      kind: "chat",
+      x: 0,
+      y: 100,
+      w: PW,
+      h: PH - 100 - 22,
+      dim: "100%",
+      progress: true,
+      working: o.working,
+    },
   };
-  const pane = { x: 0, y: 240, w: PW, h: PH - 240 - 30, dim: "100%" };
-  if (pick === 0) b.left = { kind: "flow", ...pane };
-  if (pick === 1) b.center = { kind: "viewer", ...pane };
-  if (pick === 2) b.right = { kind: "threads", ...pane };
-  if (drawer) {
-    b.scrim = { kind: "scrim", x: 0, y: 0, w: PW, h: PH };
-    b.side = { kind: "side", x: 0, y: 0, w: 300, h: PH, dim: "300" };
-  }
+  if (o.sheet || o.drawer) b.scrim = { kind: "scrim", x: 0, y: 0, w: PW, h: PH };
+  if (o.sheet) b.sheet = { kind: "sheet", x: 0, y: 330, w: PW, h: PH - 330 };
+  if (o.drawer) b.side = { kind: "side", x: 0, y: 0, w: 320, h: PH, dim: "320" };
   return b;
 }
+
+const CHAT_X = W - 12 - IN - CHAT_W + 12;
 
 export const SCENES: Scene[] = [
   {
-    id: "flow-1440",
-    tab: "flow · 1440",
+    id: "wide",
+    tab: "宽屏 · 1440",
     caption:
-      "flow 布局：侧栏、左栏（流程与产物）、主区（查看器）、右栏（意见与动态）并排，底部一条回合栏。",
+      "宽档：侧栏、项目页头、流程栏、主区、对话并排，主区一张白纸。页头只有一行 48，分身份、当前产物、项目三区，「提意见」固定在当前产物区。",
     frame: { w: W, h: H },
-    blocks: desktop(false, "flow"),
+    blocks: desktop(),
+    marks: [{ x: 1202, y: 62, text: "提意见 · 任何宽度都在这里", side: "up" }],
   },
   {
-    id: "flow-1200",
-    tab: "1280 以下",
-    caption: "屏宽不到 1280 时，进项目页自动收起侧栏，三栏拿回 248px；左上角一个按钮随时展开。",
-    frame: { w: 1200, h: H },
-    blocks: (() => {
-      const b = desktop(true, "flow");
-      // 1200 宽：整体左移，右栏贴右边
-      const shift = W - 1200;
-      for (const k of ["right"] as const) if (b[k]) b[k] = { ...b[k], x: b[k].x - shift };
-      if (b.center) b.center = { ...b.center, w: b.center.w - shift };
-      for (const k of ["head", "turn"] as const) if (b[k]) b[k] = { ...b[k], w: b[k].w - shift };
-      return b;
-    })(),
-  },
-  {
-    id: "phone-viewer",
-    tab: "860 以下",
+    id: "working",
+    tab: "Rondo 在做",
     caption:
-      "手机上一次只看一栏：项目头折成两行，下面换成「流程 / 产物 / 意见」分段切换，默认停在产物。",
-    frame: { w: PW, h: PH, phone: true },
-    blocks: phone(1),
+      "这一回合做到哪了，写在对话里 Rondo 的卡片上：一张简单清单，加「执行过程」。框空着时发送键变成停止，全页只有这一个停止；后来排队的整组排在卡片下面。",
+    frame: { w: W, h: H },
+    blocks: desktop({ working: true }),
+    marks: [
+      { x: CHAT_X - 14, y: 548, text: "这一回合的进度", side: "right" },
+      { x: 1379, y: 815, text: "停止在发送键上", side: "down" },
+    ],
   },
   {
-    id: "phone-threads",
-    tab: "切到意见",
-    caption: "切到「意见」，右栏铺满全宽。没显示的两栏只是藏起来，草稿、滚动位置、勾选都还在。",
+    id: "old",
+    tab: "看旧版",
+    caption:
+      "版本在主区标题行右端一步一版地翻。看旧版时正文不变成只读提示，内容区底部浮一条「发起新版」；意见照样能提，钉在正在看的这一版上。",
+    frame: { w: W, h: H },
+    blocks: desktop({ old: true }),
+    marks: [
+      { x: 958, y: 116, text: "‹ v2 / 3 ›", side: "up" },
+      { x: 784, y: 800, text: "底部悬浮条", side: "down" },
+    ],
+  },
+  {
+    id: "below-1280",
+    tab: "1280 以下",
+    caption:
+      "窗口不到 1280，进项目页自动收起侧栏，页头左端多一个展开键；各栏拿回 248，位置不变。",
+    frame: { w: NARROW, h: H },
+    blocks: desktop({ w: NARROW, collapsed: true }),
+  },
+  {
+    id: "rail",
+    tab: "收起流程栏",
+    caption:
+      "流程栏收成一条窄轨。看不到流程栏时，输入框上方多一行项目进度入口：走到哪个阶段、产物在哪，点开就是流程。看得见流程栏时这一行不画。",
+    frame: { w: NARROW, h: H },
+    blocks: desktop({ w: NARROW, collapsed: true, flow: "rail" }),
+    marks: [{ x: 862, y: 720, text: "项目进度入口", side: "right" }],
+  },
+  {
+    id: "touch",
+    tab: "触屏",
+    caption:
+      "宽度定版式，指针定尺寸：同样 1200 宽，换成手指操作时版式不动，控件按触屏档放大（sm 30 · md 36 · lg 44），点击区靠透明命中区补到 44；悬停才出的动作一直显示。",
+    frame: { w: NARROW, h: H },
+    touch: true,
+    blocks: desktop({ w: NARROW, collapsed: true, flow: "rail" }),
+    marks: [{ x: 1040, y: 100, text: "控件 36 · 命中区 44", side: "up" }],
+  },
+  {
+    id: "chat-layout",
+    tab: "对话在左",
+    caption:
+      "对话组件全站只有一种，工坊只决定它放在哪一栏。自由创作把对话放在左边 372，主区放产物；没有流程栏，所以输入框上方一直有进度入口。",
+    frame: { w: W, h: H },
+    blocks: desktop({ chat: "left", flow: "none" }),
+  },
+  {
+    id: "phone",
+    tab: "手机 · 390",
+    caption:
+      "手机先给对话：页头一行「☰ 状态 项目名 ⌄ ⋯」，下面是对话与意见两个页签；输入框上方常驻项目进度入口。",
     frame: { w: PW, h: PH, phone: true },
-    blocks: phone(2),
+    touch: true,
+    blocks: phone(),
+  },
+  {
+    id: "phone-sheet",
+    tab: "进度和产物",
+    caption:
+      "点进度入口，从底部拉起「进度和产物」：按阶段列出每份产物，点一份就打开它。拉满时不带边框，铺满整屏。",
+    frame: { w: PW, h: PH, phone: true },
+    touch: true,
+    blocks: phone({ sheet: true }),
   },
   {
     id: "phone-drawer",
     tab: "侧栏抽屉",
-    caption: "侧栏变成从左边滑出的抽屉，宽 300（不超过屏宽的 86%），背后压一层遮罩，点遮罩收回。",
-    frame: { w: PW, h: PH, phone: true },
-    blocks: phone(1, true),
-  },
-  {
-    id: "chat-1440",
-    tab: "chat",
     caption:
-      "chat 布局（建站、自由创作）：左栏换成 372 宽的对话流和发送框，流程收成主区顶上的一条。",
-    frame: { w: W, h: H },
-    blocks: desktop(false, "chat"),
-  },
-  {
-    id: "board-1440",
-    tab: "board",
-    caption: "board 布局：主区换成按扇出键或实体排的看板，流程条在上，右栏照旧是意见与动态。",
-    frame: { w: W, h: H },
-    blocks: desktop(false, "board"),
-  },
-  {
-    id: "artifact-1440",
-    tab: "产物页",
-    caption: "产物页：只有一份产物，查看器占满左边，右边是这份产物上的意见。分享链接打开的也是它。",
-    frame: { w: W, h: H },
-    blocks: desktop(false, "artifact"),
+      "侧栏变成从左边滑出的抽屉，宽 min(320, 86%)，背后压一层遮罩，点遮罩收回。",
+    frame: { w: PW, h: PH, phone: true },
+    touch: true,
+    blocks: phone({ drawer: true }),
   },
 ];

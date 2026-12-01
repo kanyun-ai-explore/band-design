@@ -165,3 +165,52 @@
   align-items: center;
   gap: 8px;
 }
+
+/* 「原则与骨架」两张卡的缩略样张 */
+.ds-thumb-seven {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+}
+.ds-thumb-seven span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-ui);
+  color: var(--ink);
+}
+.ds-thumb-seven b {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font: 600 11px/20px var(--font);
+  text-align: center;
+  color: var(--muted);
+  background: var(--fill-2);
+}
+.ds-thumb-skel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 22px;
+}
+.ds-thumb-skel i {
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-thumb-skel i.c {
+  background: repeating-linear-gradient(90deg, var(--fill-2) 0 26%, transparent 26% 37%) 10px 30px / calc(100% - 20px) 30% no-repeat, var(--panel);
+}
+.ds-thumb-skel i.r {
+  background: linear-gradient(var(--fill-2), var(--fill-2)) 10px 12px / 22% calc(100% - 24px) no-repeat,
+    repeating-linear-gradient(var(--fill-3) 0 6px, transparent 6px 14px) 38% 14px / 52% 70% no-repeat, var(--panel);
+}
+.ds-thumb-skel i.w {
+  background: linear-gradient(var(--fill-3), var(--fill-3)) 8px 8px / calc(100% - 16px) 8px no-repeat,
+    linear-gradient(var(--fill), var(--fill)) 8px 24px / 26% calc(100% - 32px) no-repeat,
+    linear-gradient(var(--fill-2), var(--fill-2)) 38% 24px / 30% calc(100% - 32px) no-repeat,
+    linear-gradient(var(--fill), var(--fill)) calc(100% - 8px) 24px / 24% calc(100% - 32px) no-repeat, var(--panel);
+}

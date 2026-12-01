@@ -26,10 +26,6 @@ const TEMPLATES = [
     d: t.blurb,
     ready: true,
   })),
-  { path: "", zh: "列表页", d: "一屏一张列表，带筛选、排序、批量操作", ready: false },
-  { path: "", zh: "详情页", d: "对象概况、可改的几节、危险操作", ready: false },
-  { path: "", zh: "表单页", d: "新建或编辑一个对象的独立表单", ready: false },
-  { path: "", zh: "人员管理", d: "加人、改角色、移出，带人员选择", ready: false },
 ];
 
 type TemplateCard = (typeof TEMPLATES)[number];
@@ -137,9 +133,47 @@ export function TemplatesOverview() {
       <header className="ds-overhead">
         <h1>页面</h1>
         <p className="ds-lede">
-          项目页怎么构成、拿哪个整页当起点、写插件时守哪些规矩，都在这一节。工坊整页列出这一页用到的锁定区块和它们的状态。
+          先读原则，再选三种骨架之一；项目页怎么构成、拿哪个整页当起点、写插件时守哪些规矩，都在这一节。
         </p>
       </header>
+      <section className="ds-group" aria-label="原则与骨架">
+        <h2>原则与骨架</h2>
+        <div className="ds-cards">
+          <div className="ds-card ds-card-stretch">
+            <div className="ds-thumb ds-thumb-seven" inert>
+              {["作品是主角", "提意见永远在同一个地方", "一种颜色，一种含义", "最多一圈，远近分层"].map((t, i) => (
+                <span key={t}>
+                  <b>{i + 1}</b>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="ds-cardtext">
+              <span className="ds-cardname">
+                <a className="ds-card-link" href={href("/pages/principles")}>
+                  原则
+                </a>
+              </span>
+              <span className="ds-cardsum">七条，每条分看起来、用起来与自查办法</span>
+            </div>
+          </div>
+          <div className="ds-card ds-card-stretch">
+            <div className="ds-thumb ds-thumb-skel" inert>
+              <i className="c" />
+              <i className="r" />
+              <i className="w" />
+            </div>
+            <div className="ds-cardtext">
+              <span className="ds-cardname">
+                <a className="ds-card-link" href={href("/pages/skeletons")}>
+                  三种骨架
+                </a>
+              </span>
+              <span className="ds-cardsum">集合页、阅读页、工作台，四档宽度下怎么排、动作放哪</span>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="ds-group" aria-label="项目页">
         <h2>项目页</h2>
         <RuleCards group="项目页" />
@@ -173,6 +207,11 @@ export function TemplatesNav({ route }: { route: string }) {
   return (
     <>
       <div className="ds-navgroup">{link("/pages", "总览")}</div>
+      <div className="ds-navgroup">
+        <span>原则与骨架</span>
+        {link("/pages/principles", "原则")}
+        {link("/pages/skeletons", "三种骨架")}
+      </div>
       <div className="ds-navgroup">
         <span>项目页</span>
         {guide("项目页").map((p) => link(p.route, p.zh))}

@@ -54,7 +54,7 @@ export function tierOf(w: number) {
   if (main >= 960) return { main, tier: "宽", pad: 40 };
   if (main >= 720) return { main, tier: "中", pad: 32 };
   if (main >= 600) return { main, tier: "窄", pad: 24 };
-  return { main, tier: "手机", pad: 16 };
+  return { main, tier: "手机", pad: 20 };
 }
 
 /* ---------- 原则 ---------- */
@@ -77,7 +77,7 @@ const RULES: Rule[] = [
   {
     t: "意见写在作品上，提意见永远在同一个地方",
     img: "排练号写在谱面上，谁都知道去哪找",
-    look: "一页只有一个墨色主动作。项目页是「提意见」：全局交互，固定在项目页头的当前产物区，任何宽度都不收、不挪。",
+    look: "一页最多一颗墨色，只给最关键的动作。项目页头没有墨色动作；「提意见」是全局交互，带字的透明底按钮（墨色字、琥珀数字），固定在项目页头的当前产物区，任何宽度都不收、不挪，手机只留图标与数字。",
     feel: "在原地做完：意见落在正文上，弹层贴着触发它的按钮，看旧版本就在正文里看，小事不跳页。",
     check: "一屏墨色实心按钮至多一个；换到哪个项目，「提意见」都在同一个位置。",
   },
@@ -112,7 +112,7 @@ const RULES: Rule[] = [
   {
     t: "人人都能上台",
     img: "每个乐手都看得到谱、跟得上拍",
-    look: "对比度过 WCAG AA；控件高 32，触屏上的点击区不小于 32。",
+    look: "对比度过 WCAG AA；控件三档 28 / 32 / 40，手指操作时 30 / 36 / 44，点击区靠透明命中区补到 44。",
     feel: "键盘、触屏、读屏同等：每个动作键盘可达，快捷键写在提示和菜单里；能撤的不确认、给「撤销」，不可撤的先确认、写清后果。",
     check: "只用 Tab、回车和 Esc 能走完这一页。",
   },
@@ -1093,7 +1093,22 @@ const PLACES: [string, string, string][] = [
 
 /* ---------- 页面 ---------- */
 
-export function PatternsPage() {
+export function PrinciplesPage() {
+  return (
+    <article className="ds-article ds-wide ds-demo ds-pm">
+      <p className="ds-crumb">
+        <a href={href("/pages")}>页面</a> / 原则
+      </p>
+      <h1 className="ds-pagehead">原则</h1>
+      <p className="ds-lede">
+        Band 是一支乐队围着同一份乐谱排练：乐谱是产物，排练号是意见，全队踩同一个节拍。下面每一条都从这个画面来，分「看起来」和「用起来」两句，最后一句是评审时的自查办法。乐队只进视觉（图标、形状、动效），界面上的字照旧直白。
+      </p>
+      <Rules />
+    </article>
+  );
+}
+
+export function SkeletonsPage() {
   const [pattern, setPattern] = useState<Pattern>("collection");
   const [width, setWidth] = useState<Width>(() =>
     typeof window !== "undefined" && window.innerWidth < 700 ? 390 : 1440,
@@ -1117,23 +1132,16 @@ export function PatternsPage() {
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm${skel ? " is-skel" : ""}${paused ? " is-still" : ""}`}>
       <p className="ds-crumb">
-        <a href={href("/")}>Band Design</a> / 页面模式
+        <a href={href("/pages")}>页面</a> / 三种骨架
       </p>
       <h1 className="ds-pagehead">
-        页面模式<span className="ds-demo-draft">草案</span>
+        三种骨架
       </h1>
       <p className="ds-lede">
-        token、类、组件之上的一层：一个页面怎么搭。先读原则，再选三种骨架之一，按四档宽度排好、把动作放到该放的地方。
-        <a href={href("/patterns/project-header")}>项目页头</a>、Context 页都只用这一层来拼。
+        token、类、组件之上的一层：一个页面怎么搭。新页面先说清是哪一种骨架：集合页（页头 → 工具栏 → 网格或列表）、阅读页（分区导航 + 阅读列）、工作台（项目页头 → 栏）。三种都是主区一张白纸。原则见<a href={href("/pages/principles")}>原则</a>，宽度怎么分档见<a href={href("/pages/responsive")}>屏幕适配</a>。
       </p>
 
-      <h2 className="ds-pm-h2">原则</h2>
-      <p className="ds-pm-lead">
-        Band 是一支乐队围着同一份乐谱排练：乐谱是产物，排练号是意见，全队踩同一个节拍。下面每一条都从这个画面来，分「看起来」和「用起来」两句，最后一句是评审时的自查办法。乐队只进视觉（图标、形状、动效），界面上的字照旧直白。
-      </p>
-      <Rules />
-
-      <h2 className="ds-pm-h2">三种骨架，四档宽度</h2>
+      <h2 className="ds-pm-h2">同一个页面，四档宽度</h2>
       <p className="ds-pm-lead">
         窗口按真实宽度画，放不下就整体缩小，所以每一档都是真排出来的。宽档看的是<b>主区</b>的宽度（容器查询），不是屏幕宽度：同一个页面放进窄一点的停靠区，也按同一套规则重排。
       </p>
@@ -1182,35 +1190,7 @@ export function PatternsPage() {
             : "工作台的栏归工坊布局，这里次栏是「批准」、主栏是「流程」。切到 1024 看次栏收成「等你批准」，720 看两侧都收起，390 看底部切换。"}
       </p>
 
-      <div className="ds-pm-two">
-        <section>
-          <h2 className="ds-pm-h2">四档宽度</h2>
-          <table className="ds-pm-table">
-            <thead>
-              <tr>
-                <th>档</th>
-                <th>主区宽</th>
-                <th>边距</th>
-                <th>怎么排</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TIERS.map((r) => (
-                <tr key={r[0]}>
-                  <td>
-                    <b>{r[0]}</b>
-                  </td>
-                  <td className="num">{r[1]}</td>
-                  <td className="num">{r[2]}</td>
-                  <td>{r[3]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="ds-pm-note">
-            外壳另有一条：窗口 ≤ 860 时侧栏变抽屉，页头最左出现侧栏按钮。600 与 <code>NARROW_QUERY</code> 对齐；页面里不再写别的断点。
-          </p>
-        </section>
+      <div>
         <section>
           <h2 className="ds-pm-h2">动作放在哪</h2>
           <table className="ds-pm-table">
@@ -1241,7 +1221,7 @@ export function PatternsPage() {
         <li>
           页头与工具栏里只有两种外形：唯一的墨色主按钮，其余全是透明底控件（悬停才出浅底）。范围切换用分段，是唯一带底槽的件；不混用灰底的 <code>.btn</code> 与 <code>.select</code>。
         </li>
-        <li>控件统一高 32，图标 16，字号 <code>--fs-ui</code>；头像 24、工坊图标底板 20，和控件中线对齐。字号上只有页面标题单独一档。</li>
+        <li>控件分三档：sm 28、md 32、lg 40（手指操作时 30 / 36 / 44，点击区补到 44）；同一条工具栏、同一个页头里只用一档，页面工具栏默认 md。图标跟档走（16 / 20），头像 24、工坊图标底板 20，和控件中线对齐。详见<a href={href("/components/button")}>按钮</a>。</li>
         <li>区与区之间只靠留白：页头内 24，区内 8；页头到工具栏 20，工具栏到内容 24，分节之间 32。</li>
         <li>
           面包屑只在第二层及以下出现，分隔用「›」，最后一段是当前页（不是链接，就是这一页的 h1 文字）；中间段放不下时截断，手机上只留「‹ 上一层」。
