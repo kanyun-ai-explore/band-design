@@ -292,7 +292,7 @@ export const SCENES: Scene[] = [
     group: "phone",
     tab: "对话",
     caption:
-      "手机先给对话：页头一行「☰ 状态 项目名 ⌄ ⋯」，下面是对话与意见两个页签；输入框上方常驻项目进度入口。",
+      "手机先给对话：页头一行「☰ 项目名 ⌄ 第 N 版 ⋯」，下面是对话，右上角「全部 / 未解决」，意见就在对话里；输入框上方常驻项目进度入口。",
     frame: { w: PW, h: PH, phone: true },
     touch: true,
     blocks: phone(),
