@@ -190,6 +190,13 @@ export function TemplatesNav({ route }: { route: string }) {
         <span>写插件</span>
         {guide("写插件").map((p) => link(p.route, p.zh))}
       </div>
+      <div className="ds-navgroup">
+        <span>草案</span>
+        {link("/patterns", "页面模式")}
+        {link("/patterns/project-header", "项目页头")}
+        {link("/context", "项目 Context")}
+        {link("/demo", "整体演示")}
+      </div>
     </>
   );
 }
