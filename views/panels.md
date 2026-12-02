@@ -11,32 +11,32 @@ outline: [2, 2]
 下面是流程栏的样子：阶段一行一个，产物挂在交出它的阶段下面，批准卡片跟在流程后面。
 
 <div class="spec-fig">
-  <div class="pa-col">
+  <div class="ds-pa-col">
     <div class="panel-anat">
       <div class="pa-cap">流程</div>
-      <div class="pa-stage">
-        <div class="pa-head"><span class="glyph done"></span><b>教学设计</b><span class="pa-st">已通过</span></div>
-        <div class="pa-who"><i class="pa-ag"></i>Rondo 来做</div>
-        <div class="pa-file" tabindex="0"><i class="pa-fic" style="--pa-fc: var(--av2)"></i><span>教学设计</span><em>v2</em></div>
+      <div class="ds-pa-stage">
+        <div class="ds-pa-head"><span class="glyph done"></span><b>教学设计</b><span class="ds-pa-st">已通过</span></div>
+        <div class="ds-pa-who"><i class="ds-pa-ag"></i>Rondo 来做</div>
+        <div class="ds-pa-file"><i class="ds-pa-fic" style="--pa-fc: var(--av2)"></i><span>教学设计</span><em>v2</em></div>
       </div>
-      <div class="pa-stage cur">
-        <div class="pa-head"><span class="glyph waiting"></span><b>制作</b><span class="pa-st">已交付 v4，待确认</span></div>
-        <div class="pa-who"><i class="pa-ag"></i>Rondo 来做</div>
-        <div class="pa-file sel" tabindex="0"><i class="pa-fic" style="--pa-fc: var(--av4)"></i><span>教具</span><em>v4</em></div>
+      <div class="ds-pa-stage cur">
+        <div class="ds-pa-head"><span class="glyph waiting"></span><b>制作</b><span class="ds-pa-st">已交付 v4，待确认</span></div>
+        <div class="ds-pa-who"><i class="ds-pa-ag"></i>Rondo 来做</div>
+        <div class="ds-pa-file sel"><i class="ds-pa-fic" style="--pa-fc: var(--av4)"></i><span>教具</span><em>v4</em></div>
       </div>
-      <div class="pa-stage later">
-        <div class="pa-head"><span class="glyph queued"></span><b>使用说明</b><span class="pa-st">等上游</span></div>
-        <div class="pa-who"><i class="pa-ag"></i>Rondo 来做</div>
-        <div class="pa-file" tabindex="0"><i class="pa-fic"></i><span>使用说明</span><em class="none">还没有版本</em></div>
+      <div class="ds-pa-stage later">
+        <div class="ds-pa-head"><span class="glyph queued"></span><b>使用说明</b><span class="ds-pa-st">等上游</span></div>
+        <div class="ds-pa-who"><i class="ds-pa-ag"></i>Rondo 来做</div>
+        <div class="ds-pa-file"><i class="ds-pa-fic"></i><span>使用说明</span><em class="none">还没有版本</em></div>
       </div>
-      <span class="pa-mats" tabindex="0">素材 3 · 在资料库里看</span>
+      <span class="ds-pa-mats">素材 3 · 在资料库里看</span>
     </div>
-    <div class="pa-gate">
-      <div class="pa-gate-h"><b>制作 · 批准</b><small>一人批准即可</small></div>
-      <div class="pa-gate-r"><i></i>老师</div>
+    <div class="ds-pa-gate">
+      <div class="ds-pa-gate-h"><b>制作 · 批准</b><small>一人批准即可</small></div>
+      <div class="ds-pa-gate-r"><i></i>老师</div>
       <small>本阶段还有 <u>3 条意见没关闭</u>，也可以先批准</small>
       <small>批准后 Rondo 开始做「使用说明」。</small>
-      <button class="btn primary" type="button">批准 v4</button>
+      <span class="btn primary">批准 v4</span>
     </div>
   </div>
   <ol class="pa-notes">
@@ -68,10 +68,20 @@ outline: [2, 2]
 - 意见并进对话的工坊（网页、scrum、走查）没有单独的「意见」标签，标签行右端是一个「未解决 N」筛选，点了只看还没关闭的意见。
 - 在左栏这种上下排的区里，面板第一行放小标题（「流程」），和下面的行对齐左边距。
 
+有单独「意见」标签的工坊：
+
 <div class="spec-fig wide">
-  <div class="pa-tabs">
+  <div class="ds-pa-tabs">
     <span class="on">对话</span><span>意见 <em>3</em></span><span>动态</span>
-    <span class="pa-tabs-f">未解决 3</span>
+  </div>
+</div>
+
+意见并进对话的工坊：
+
+<div class="spec-fig wide">
+  <div class="ds-pa-tabs">
+    <span class="on">对话</span><span>动态</span>
+    <span class="ds-pa-tabs-f">未解决 3</span>
   </div>
 </div>
 

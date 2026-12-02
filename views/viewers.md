@@ -9,8 +9,8 @@ outline: [2, 2]
 ## 主区的两层
 
 <div class="spec-fig wide">
-  <div class="viewer-anat"><div class="va-sheet">
-    <div class="va-tool"><span class="va-seg"><i class="on">预览</i><i>代码</i></span><i class="ic">↻</i><i class="ic">↗</i><i class="ic">⤢</i><span class="va-addr">index.html</span><span class="sp" /><span class="va-meta"><em>@Rondo</em><em class="va-pager">‹ <b>v4</b> / 4 ›</em><em>10:32</em></span><span class="va-btn">直接编辑</span></div>
+  <div class="viewer-anat"><div class="ds-va-sheet">
+    <div class="va-tool"><span class="va-seg"><i class="on">预览</i><i>代码</i></span><i class="ic">↻</i><i class="ic">↗</i><i class="ic">⤢</i><span class="va-addr">index.html</span><span class="sp" /><span class="ds-va-meta"><em>@Rondo</em><em class="va-pager">‹ <b>v4</b> / 4 ›</em><em>10:32</em></span><span class="va-btn">直接编辑</span></div>
     <div class="va-page"><b>分牛问题</b><span>老人留下 17 头牛……</span><span class="va-pin">3</span></div>
   </div></div>
   <ol class="pa-notes">
