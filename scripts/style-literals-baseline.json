@@ -26,7 +26,7 @@
   "site/src/embeds/demo-rehearsal.css": {
     "color": 0,
     "font": 1,
-    "space": 14,
+    "space": 12,
     "radius": 2
   },
   "site/src/embeds/demo-ring.css": {

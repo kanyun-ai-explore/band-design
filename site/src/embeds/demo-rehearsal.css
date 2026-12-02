@@ -1,4 +1,4 @@
-/* 「一条意见的来回」演示（DemoRehearsal）。.pin / .thread / .stream / .ev / .btn / .chip / .av 是 Band Design 组件类，
+/* 「一条意见的来回」演示（DemoRehearsal）。.pin / .thread / .glyph / .checkbox / .btn / .chip / .av 是 Band Design 组件类，
    这里的覆盖一律挂在 .ds-dh 下面，不改页面上别处的同名组件 */
 .ds-dh .ds-dh-win {
   background: var(--panel);
@@ -171,23 +171,19 @@
   transform: scale(0.94);
   opacity: 0.8;
 }
-.ds-dh .ds-dh-stream {
+/* Rondo 在对话里的卡片：头一行是谁、在做什么，下面一张简单清单，最后是「执行过程」入口 */
+.ds-dh .ds-dh-card {
   display: grid;
-  gap: 6px;
-  font: var(--fs-meta) / 1.6 var(--mono);
-  color: var(--muted);
-}
-.ds-dh .ev {
-  animation: ds-dh-pop var(--eighth) var(--ease);
-}
-.ds-dh .ev.run.ds-dh-done > i {
-  animation: none;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
 }
 .ds-dh .ds-dh-rondo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font);
+  gap: var(--space-2);
   font-size: var(--fs-ui);
   color: var(--ink);
 }
@@ -199,11 +195,32 @@
 .ds-dh .ds-dh-sub2 {
   color: var(--muted);
 }
-.ds-dh .ev.ds-dh-line:not(.prompt, .note) > i {
-  width: 6px;
-  height: 6px;
-  margin-top: var(--space-2);
-  background: var(--muted);
+.ds-dh .ds-dh-todo {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.ds-dh .ds-dh-todo li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ds-dh .ds-dh-todo li.ds-dh-ok {
+  color: var(--ink);
+}
+.ds-dh .ds-dh-trace {
+  font-size: var(--fs-meta);
+  color: var(--accent-text);
+}
+.ds-dh .ds-dh-comment {
+  margin-left: auto;
+}
+.ds-dh .ds-dh-comment + .ds-dh-ver {
+  margin-left: 0;
 }
 .ds-dh .ds-dh-steps {
   list-style: none;

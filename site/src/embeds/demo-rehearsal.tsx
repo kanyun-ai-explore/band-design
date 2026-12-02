@@ -1,5 +1,6 @@
-// E 段：一条意见的来回。一段 16 拍一循环的小剧场，演 Band 的核心循环：在产物上提意见 → 交给 Rondo →
-// Rondo 改稿交回一条新版本 → 提意见的人确认解决。画面全用 Band Design 组件类，数据是虚构的。
+// E 段：一条意见的来回。一段 16 拍一循环的小剧场，演 Band 的核心循环：页头「提意见」→ 在产物上落一条，
+// 勾「交给 Rondo」发布 → Rondo 在对话里的卡片上做（简单清单 + 执行过程）→ 交回新版本 → 提意见的人确认解决。
+// 画面全用 Band Design 组件类，数据是虚构的。
 // 下面的五步可以点，点了跳到那一步。
 // React 版，原件是旧 VitePress 站的 Rehearsal.vue。
 import { type ReactNode, useState } from "react";
@@ -16,11 +17,11 @@ const PHASES = [
   { at: 13, label: "等你确认" },
   { at: 18, label: "已解决" },
 ];
-const STREAM = [
-  { at: 8, cls: "prompt", html: "读意见 <b>③</b>：标题再短一点，突出周末" },
-  { at: 9, cls: "note", html: "标题从 13 个字改成 5 个字" },
-  { at: 10, cls: "", html: "<b>Edit</b> <span class=arg>index.html</span>" },
-  { at: 11, cls: "", html: "交回 <b>v4</b>，等提意见的人确认" },
+/** Rondo 卡片上的简单清单：到这一拍勾上。 */
+const TODO = [
+  { done: 9, text: "读意见 ③" },
+  { done: 10, text: "标题改短，突出周末" },
+  { done: 12, text: "交回 v4" },
 ];
 
 type Pin = "open" | "running" | "awaiting" | "resolved";
@@ -34,11 +35,20 @@ function pinOf(b: number): Pin | null {
 }
 
 function Acts({ b }: { b: number }): ReactNode {
-  let main: ReactNode;
-  if (b < 8)
-    main = (
-      <span className={b === 5 ? "btn primary sm ds-dh-press" : "btn primary sm"}>交给 Rondo</span>
+  // 写的时候：底栏是「交给 Rondo」勾选框和「发布」（评论框的第四行）；发布之后换成意见的状态
+  if (b < 6)
+    return (
+      <div className="ds-dh-acts">
+        <label className="choice sm">
+          <input type="checkbox" className="checkbox" checked={b >= 4} readOnly tabIndex={-1} />
+          交给 Rondo
+        </label>
+        <span className={b === 5 ? "btn primary sm ds-dh-press" : "btn primary sm"}>发布</span>
+      </div>
     );
+  let main: ReactNode;
+  // 发布后到 Rondo 开工之前（第 6、7 拍）是「已交给 Rondo」，和意见编号、步骤条、对话里还没出卡片对得上
+  if (b < 8) main = <span className="chip s-queued">已交给 Rondo</span>;
   else if (b < 13) main = <span className="chip s-running">Rondo 在改</span>;
   else if (b < 18)
     main = (
@@ -48,13 +58,7 @@ function Acts({ b }: { b: number }): ReactNode {
       </>
     );
   else main = <span className="chip s-approved">已解决</span>;
-  return (
-    <div className="ds-dh-acts">
-      {b < 5 ? <span className="glyph needs" aria-hidden="true" /> : null}
-      {main}
-      {b === 6 || b === 7 ? <span className="chip">排队 · 第 1 位</span> : null}
-    </div>
-  );
+  return <div className="ds-dh-acts">{main}</div>;
 }
 
 export function DemoRehearsalBody({ visible }: LiveProps): ReactNode {
@@ -83,6 +87,9 @@ export function DemoRehearsalBody({ visible }: LiveProps): ReactNode {
             <i />
           </span>
           <span className="ds-dh-proj">春季活动页</span>
+          <span className={b === 1 ? "btn ghost sm ds-dh-press ds-dh-comment" : "btn ghost sm ds-dh-comment"}>
+            提意见
+          </span>
           <span className={b >= 13 ? "ds-dh-ver ds-dh-fresh" : "ds-dh-ver"}>{version}</span>
         </div>
         <div className="ds-dh-body">
@@ -118,26 +125,26 @@ export function DemoRehearsalBody({ visible }: LiveProps): ReactNode {
             )}
 
             {b >= 8 ? (
-              <div className="stream ds-dh-stream">
-                <div className={b >= 12 ? "ev run ds-dh-done" : "ev run"}>
-                  <i />
-                  <span className="ds-dh-rondo">
-                    <span
-                      className="av bot xs"
-                      // biome-ignore lint/security/noDangerouslySetInnerHtml: 固定的符头 SVG
-                      dangerouslySetInnerHTML={{ __html: NOTEHEAD_SVG }}
-                    />
-                    <b>Rondo</b>
-                    <span className="ds-dh-sub2">{b >= 12 ? "交回 v4" : "正在改"}</span>
-                  </span>
+              <div className="ds-dh-card">
+                <div className="ds-dh-rondo">
+                  <span
+                    className="av bot xs"
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: 固定的符头 SVG
+                    dangerouslySetInnerHTML={{ __html: NOTEHEAD_SVG }}
+                  />
+                  <b>Rondo</b>
+                  <span className="ds-dh-sub2">{b >= 12 ? "交回 v4" : "正在改"}</span>
+                  {b < 12 ? <span className="glyph working" aria-hidden="true" /> : null}
                 </div>
-                {STREAM.filter((s) => b >= s.at).map((s) => (
-                  <div key={s.at} className={`ev ds-dh-line ${s.cls}`.trim()}>
-                    <i />
-                    {/* biome-ignore lint/security/noDangerouslySetInnerHtml: 上面写死的几行流水 */}
-                    <span dangerouslySetInnerHTML={{ __html: s.html }} />
-                  </div>
-                ))}
+                <ul className="ds-dh-todo">
+                  {TODO.map((t) => (
+                    <li key={t.text} className={b >= t.done ? "ds-dh-ok" : undefined}>
+                      <span className={b >= t.done ? "glyph done" : "glyph queued"} aria-hidden="true" />
+                      {t.text}
+                    </li>
+                  ))}
+                </ul>
+                <span className="ds-dh-trace">执行过程</span>
               </div>
             ) : null}
           </div>
