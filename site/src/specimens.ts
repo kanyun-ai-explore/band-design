@@ -19,6 +19,14 @@ export interface Specimen {
 
 const CHEVRON = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>`;
 const NOTE_HEAD = `<svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="8.4" rx="5.6" ry="3.7" transform="rotate(-20 8 8.4)"/></svg>`;
+/** lucide 图标，和 band-design 的 Icon 输出一致（16、描边 2.1）：示例里的按钮用真图标，不拿「↑」「+」「×」这类字符冒充。 */
+const lucide = (paths: string, name: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${name}" focusable="false" aria-hidden="true">${paths}</svg>`;
+const ARROW_UP = lucide(`<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>`, "arrow-up");
+const PLUS = lucide(`<path d="M5 12h14"/><path d="M12 5v14"/>`, "plus");
+/** 发送框有字、能发、不在窄屏时，发送键是「回车」图标（回车就能发）；空着、禁用、窄屏用 ↑。照 band-design 的 Composer。 */
+const ENTER = lucide(`<path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>`, "corner-down-left");
+const X = lucide(`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`, "x");
 const MORE = `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>`;
 
 /** 整行是按钮的事项行：Band Design 的 .ib 只管排版，按钮外观和右边的动作词由插件补 */
@@ -198,7 +206,7 @@ export const SPECIMENS = {
     rows: [
       {
         name: ".pop",
-        html: `<div class="pop" role="dialog" aria-label="新意见"><div class="pop-h"><span><b>新意见</b> · 标题</span><button type="button" class="x" aria-label="关闭">×</button></div><textarea aria-label="意见" placeholder="哪里不对、希望怎么改"></textarea><div class="qrow"><label class="choice sm"><input type="checkbox" class="checkbox" checked> 交给 Agent</label><button type="button" class="btn primary sm">发布</button></div></div>`,
+        html: `<div class="pop" role="dialog" aria-label="新意见"><div class="pop-h"><span><b>新意见</b> · 标题</span><button type="button" class="x" aria-label="关闭">${X}</button></div><textarea aria-label="意见" placeholder="哪里不对、希望怎么改"></textarea><div class="qrow"><label class="choice sm"><input type="checkbox" class="checkbox" checked> 交给 Agent</label><button type="button" class="btn primary sm">发布</button></div></div>`,
       },
     ],
   },
@@ -247,11 +255,11 @@ export const SPECIMENS = {
     rows: [
       {
         name: "空：发送键禁用",
-        html: `<div class="composer"><textarea rows="2" aria-label="需求" placeholder="说说要做什么，@ 成员，# 引用产物"></textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">+</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" disabled>↑</button></div></div>`,
+        html: `<div class="composer"><textarea rows="2" aria-label="需求" placeholder="说说要做什么，@ 成员，# 引用产物"></textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" disabled>${ARROW_UP}</button></div></div>`,
       },
       {
         name: "有字",
-        html: `<div class="composer"><textarea rows="2" aria-label="需求">做一个春季招生的活动页，参考去年那版</textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">+</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送">↑</button></div></div>`,
+        html: `<div class="composer"><textarea rows="2" aria-label="需求">做一个春季招生的活动页，参考去年那版</textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" title="发送（回车，Shift+回车换行）">${ENTER}</button></div></div>`,
       },
     ],
   },

@@ -1388,15 +1388,30 @@
   align-items: center;
   gap: var(--space-3);
 }
-.ds-lm .ds-lm-seg3 i {
+/* 分段照 Band Design 的 .seg 画：槽跟字走宽，内边距 2，每段铺满槽高、字上下居中，选中的那段白底浮起 */
+.ds-lm .ds-lm-seg3 {
+  display: inline-flex;
+  align-items: stretch;
   width: auto;
+  flex: none;
+  padding: var(--control-inset);
+  gap: var(--control-inset);
+}
+.ds-lm .ds-lm-seg3 i {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: auto;
   padding: 0 var(--space-3);
-  font: 500 var(--fs-ui) / var(--h) var(--font);
+  border-radius: calc(var(--r) - var(--control-inset));
+  font: 500 var(--fs-ui) / 1 var(--font);
   color: var(--muted);
   background: none;
 }
 .ds-lm .ds-lm-seg3 i.ds-lm-on {
   color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
 }
 .ds-lm .ds-lm-fname {
   width: auto;
@@ -1442,6 +1457,12 @@
 }
 .ds-lm .ds-lm-seg3.ds-lm-sm {
   height: calc(var(--h) - var(--space-1));
+  border-radius: var(--r-sm);
+}
+.ds-lm .ds-lm-seg3.ds-lm-sm i {
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--r-sm) - var(--control-inset));
+  font-size: var(--fs-meta);
 }
 .ds-lm .ds-lm-used {
   width: auto;
