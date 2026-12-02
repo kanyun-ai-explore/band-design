@@ -90,11 +90,6 @@ export function legacyRoutes(templateIds: readonly string[]): Readonly<Record<st
     ["/blocks", `/pages/review#${ANCHORS.lockedBlocks}`],
     ["/templates", `/pages#${ANCHORS.workshop}`],
     ["/templates/settings", "/pages/settings"],
-    // 「页面模式」「演示」并进「页面」：原则与三种骨架各成一页，项目页头并进「项目页的构成」
-    ["/patterns", "/pages/skeletons"],
-    ["/patterns/project-header", "/pages/project"],
-    ["/demo", "/pages/skeletons"],
-    ["/context", "/pages/skeletons"],
     ...templateIds.map((id) => [`/templates/${id}`, `/pages/${id}`]),
     ...CONTENT_PAGES.filter((p) => p.route.startsWith("/pages/")).map((p) => [
       p.src === "views/index" ? "/guide" : `/guide/${p.src.slice("views/".length)}`,

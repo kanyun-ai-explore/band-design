@@ -31,7 +31,7 @@
 .ds-tsk-paper {
   height: 100%;
   display: grid;
-  grid-template-rows: 48px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr) 48px;
   border-radius: 14px;
   background: var(--panel);
   box-shadow: var(--shadow-card);
@@ -97,6 +97,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
+  box-shadow: inset 0 -1px 0 var(--rule);
 }
 .ds-tsk-head .ds-tsk-tag {
   top: 50%;
@@ -105,38 +106,8 @@
   transform: translate(-50%, -50%);
 }
 .ds-tsk-headl {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 8px;
-}
-.ds-tsk-headl .ds-tsk-av {
-  width: 22px;
-  height: 22px;
-  margin-left: -6px;
-}
-.ds-tsk-headl .ds-tsk-av.av1 {
-  margin-left: 4px;
-}
-/* 「提意见」：带字的透明底按钮，墨色字、琥珀数字；和项目区之间只隔留白 */
-.ds-tsk-comment {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: 14px;
-}
-.ds-tsk-count {
-  display: block;
-  width: 16px;
-  height: 16px;
-  border-radius: 8px;
-  background: var(--warn);
-}
-.ds-tsk-more {
-  display: block;
-  width: 16px;
-  height: 4px;
-  border-radius: 2px;
-  background: radial-gradient(circle, var(--muted) 1.5px, transparent 2px) 0 0 / 6px 4px repeat-x;
 }
 .ds-tsk-headr {
   display: flex;
@@ -156,6 +127,13 @@
 }
 .ds-tsk-av.av3 {
   background: var(--accent);
+}
+.ds-tsk-btn {
+  width: 78px;
+  height: 30px;
+  margin-left: 12px;
+  border-radius: var(--r);
+  background: var(--primary);
 }
 
 /* 三栏 */
@@ -475,3 +453,17 @@
 }
 
 /* 回合栏 */
+.ds-tsk-turn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  box-shadow: inset 0 1px 0 var(--rule);
+}
+.ds-tsk-turn .ds-tsk-tag {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

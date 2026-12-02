@@ -21,14 +21,7 @@ export function routeOf(pathname: string): Route {
   return (ROUTES as readonly string[]).includes(moved) ? (moved as Route) : "404";
 }
 
-/** 单文件预览（给评审看的稿）：路由放在 #/ 后面，整站在一个文件里也能点来点去。 */
-export const HASH_ROUTES = import.meta.env.VITE_HASH_ROUTES === "1";
-
-/** 单文件预览里的地址：`/pages/app-walk` 写成 `#pages--app-walk`（宿主只认字母、数字、连字符的 #名字）。 */
-export const hashOf = (path: string) => `#${path.replace(/^\//, "").split("/").join("--")}`;
-export const pathOfHash = (hash: string) => `/${hash.replace(/^#/, "").split("--").join("/")}`;
-
-export const href = (path: string) => (HASH_ROUTES ? hashOf(path) : `${BASE}${path}`);
+export const href = (path: string) => `${BASE}${path}`;
 
 /** 旧地址的目标带的锚点（`/blocks` → `#locked-blocks`）；没有就是空串。 */
 export function legacyHash(pathname: string): string {

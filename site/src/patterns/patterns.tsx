@@ -31,7 +31,6 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ARTS, type Art, FOLDERS, FileCard, FolderCard, Segmented, WORKSHOPS } from "../demo/demo";
-import { LayoutMorph } from "../embeds/layout-morph";
 import { usePaused } from "../embeds/motion";
 import { href } from "../routes";
 import "../demo/next.css";
@@ -55,7 +54,7 @@ export function tierOf(w: number) {
   if (main >= 960) return { main, tier: "宽", pad: 40 };
   if (main >= 720) return { main, tier: "中", pad: 32 };
   if (main >= 600) return { main, tier: "窄", pad: 24 };
-  return { main, tier: "手机", pad: 20 };
+  return { main, tier: "手机", pad: 16 };
 }
 
 /* ---------- 原则 ---------- */
@@ -78,7 +77,7 @@ const RULES: Rule[] = [
   {
     t: "意见写在作品上，提意见永远在同一个地方",
     img: "排练号写在谱面上，谁都知道去哪找",
-    look: "一页最多一颗墨色，只给最关键的动作。项目页头没有墨色动作；「提意见」是全局交互，带字的透明底按钮（墨色字、琥珀数字），固定在项目页头的当前产物区，任何宽度都不收、不挪，手机只留图标与数字。",
+    look: "一页只有一个墨色主动作。项目页是「提意见」：全局交互，固定在项目页头的当前产物区，任何宽度都不收、不挪。",
     feel: "在原地做完：意见落在正文上，弹层贴着触发它的按钮，看旧版本就在正文里看，小事不跳页。",
     check: "一屏墨色实心按钮至多一个；换到哪个项目，「提意见」都在同一个位置。",
   },
@@ -113,7 +112,7 @@ const RULES: Rule[] = [
   {
     t: "人人都能上台",
     img: "每个乐手都看得到谱、跟得上拍",
-    look: "对比度过 WCAG AA；控件三档 28 / 32 / 40，手指操作时 30 / 36 / 44，点击区靠透明命中区补到 44。",
+    look: "对比度过 WCAG AA；控件高 32，触屏上的点击区不小于 32。",
     feel: "键盘、触屏、读屏同等：每个动作键盘可达，快捷键写在提示和菜单里；能撤的不确认、给「撤销」，不可撤的先确认、写清后果。",
     check: "只用 Tab、回车和 Esc 能走完这一页。",
   },
@@ -916,6 +915,164 @@ function ReadingPage({ compact, openDrawer }: { compact: boolean; openDrawer: ()
   );
 }
 
+/* ---------- 工作台（项目页）：只定骨架，细节归项目页头 ---------- */
+
+export function WorkbenchPage({
+  compact,
+  openDrawer,
+  onContext,
+}: {
+  compact: boolean;
+  openDrawer: () => void;
+  /** Context 入口；不传时按钮只是摆着（页面模式页里只看骨架）。 */
+  onContext?: () => void;
+}) {
+  const [side, setSide] = useState<"none" | "flow" | "right">("none");
+  const [tab, setTab] = useState<"doc" | "flow" | "right">("doc");
+  return (
+    <div className="ds-pm-wb" data-pattern="workbench">
+      <header className="ds-pm-wbhead" data-skel="项目页头 48 · 三区（已定稿）">
+        <div className="ds-pm-z id" data-skel="身份">
+          <MenuBtn show={compact} onClick={openDrawer} />
+          <nav className="crumbs ds-pm-wbcrumb" aria-label="位置">
+            <ol>
+              <li className="ws">
+                <a href="#ws" onClick={(e) => e.preventDefault()}>
+                  <WorkshopIcon icon="genre:jazz" size={20} tile />
+                  <span className="ds-pm-wsname">海报工坊</span>
+                </a>
+              </li>
+              <li>
+                <span aria-current="page" className="ds-pm-pname">
+                  春季读书会海报
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <span className="ds-pm-avs">
+            <Avatar id="u-lin" name="林夏" size="md" />
+            <Avatar id="u-zhou" name="周屿" size="md" />
+            <Avatar id="rondo" name="Rondo" agent size="md" />
+            <span className="more">+2</span>
+          </span>
+        </div>
+        <div className="ds-pm-z art" data-skel="当前产物">
+          <button type="button" className="btn ghost ds-pm-ver" title="变更历史">
+            <History aria-hidden="true" />
+            <span className="t1">海报文案</span>
+            <span className="t1">·</span>
+            <span>第 3 版</span>
+          </button>
+          <button type="button" className="chip s-open ds-pm-approve" onClick={() => setSide(side === "right" ? "none" : "right")}>
+            等你批准
+          </button>
+          <button type="button" className="btn primary ds-pm-primary" title="提意见（C）">
+            <MessageSquarePlus aria-hidden="true" />
+            <span className="ds-pm-primary-t">提意见</span>
+            <span className="badge warn">2</span>
+          </button>
+        </div>
+        <div className="ds-pm-z proj" data-skel="项目">
+          <button type="button" className="btn ghost ds-pm-ctx" title="Context：产物、文件、记忆" onClick={onContext}>
+            <Layers aria-hidden="true" />
+            <span className="t">Context</span>
+          </button>
+          <button
+            type="button"
+            className="iconbtn ds-pm-flowbtn"
+            aria-label="流程"
+            aria-pressed={side === "flow"}
+            onClick={() => setSide(side === "flow" ? "none" : "flow")}
+          >
+            <Workflow aria-hidden="true" />
+          </button>
+          <button type="button" className="iconbtn" aria-label="更多">
+            <Ellipsis aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div className="ds-pm-notice" data-skel="提醒带">
+        <Bell size={14} aria-hidden="true" />
+        <span className="ds-pm-ell">2 条提醒：「文案」等你批准 · 平台更新了 2 个协作功能</span>
+      </div>
+      <div className={`ds-pm-panels show-${side} tab-${tab}`}>
+        <aside className="ds-n-panel ds-pm-p flow" data-skel="工坊决定的栏">
+          <div className="ds-n-panelhead">流程</div>
+          {["素材", "文案", "设计", "定稿"].map((s, i) => (
+            <div key={s} className={i === 1 ? "ds-n-stage is-current" : "ds-n-stage"}>
+              <i className={i === 0 ? "ok" : i === 1 ? "warn" : undefined}>{i === 0 ? "✓" : i + 1}</i>
+              {s}
+              <small>{i === 0 ? "3" : i === 1 ? "待评审" : "未开始"}</small>
+            </div>
+          ))}
+        </aside>
+        <section className="ds-n-panel ds-pm-p doc" aria-label="作品" data-skel="作品（主角）">
+          <div className="ds-pm-doc">
+            <div className="ds-n-mark">
+              <i>2</i>文案 · <b>待评审</b>
+            </div>
+            <h2>海报文案</h2>
+            <p className="ds-pm-docinfo">Rondo · 今天 21:40 · 第 3 版</p>
+            <h3>想要的感觉</h3>
+            <p>
+              安静、不催促。像周末午后路过阅览室
+              <span className="ds-pm-pinat">
+                <span className="ds-n-pin open">1</span>
+              </span>
+              ，看见有人在窗边读书，于是也想坐下来。画面留白多，字少。
+            </p>
+            <h3>三段文案</h3>
+            <ul>
+              <li>
+                <strong>主标题</strong>：一起把春天读完
+              </li>
+              <li>
+                <strong>副标题</strong>：四月 · 每周六 14:00 · 三楼阅览室
+              </li>
+              <li>
+                <strong>行动</strong>：扫码报名，每期 40 个名额
+              </li>
+            </ul>
+          </div>
+        </section>
+        <aside className="ds-n-panel ds-pm-p right" data-skel="工坊决定的栏">
+          <div className="ds-n-panelhead">批准</div>
+          <div className="ds-n-approve">
+            <div className="ds-n-approve-head">
+              文案 · 批准<span className="ds-n-state warn">等你批</span>
+            </div>
+            <p>三段文案定下来以后进设计阶段。</p>
+            <div className="ds-n-approve-acts">
+              <button type="button" className="btn sm">
+                批准
+              </button>
+              <button type="button" className="btn sm">
+                打回
+              </button>
+            </div>
+          </div>
+        </aside>
+        {side !== "none" ? (
+          <button type="button" className="ds-pm-scrim in-panels" aria-label="收起" onClick={() => setSide("none")} />
+        ) : null}
+      </div>
+      <nav className="ds-pm-tabbar" aria-label="面板" data-skel="手机：底部切换">
+        {(
+          [
+            ["flow", "流程"],
+            ["doc", "作品"],
+            ["right", "批准"],
+          ] as const
+        ).map(([v, t]) => (
+          <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)}>
+            {t}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 /* ---------- 规则表 ---------- */
 
 const TIERS: [string, string, string, string][] = [
@@ -936,22 +1093,7 @@ const PLACES: [string, string, string][] = [
 
 /* ---------- 页面 ---------- */
 
-export function PrinciplesPage() {
-  return (
-    <article className="ds-article ds-wide ds-demo ds-pm">
-      <p className="ds-crumb">
-        <a href={href("/pages")}>页面</a> / 原则
-      </p>
-      <h1 className="ds-pagehead">原则</h1>
-      <p className="ds-lede">
-        Band 是一支乐队围着同一份乐谱排练：乐谱是产物，排练号是意见，全队踩同一个节拍。下面每一条都从这个画面来，分「看起来」和「用起来」两句，最后一句是评审时的自查办法。乐队只进视觉（图标、形状、动效），界面上的字照旧直白。
-      </p>
-      <Rules />
-    </article>
-  );
-}
-
-export function SkeletonsPage() {
+export function PatternsPage() {
   const [pattern, setPattern] = useState<Pattern>("collection");
   const [width, setWidth] = useState<Width>(() =>
     typeof window !== "undefined" && window.innerWidth < 700 ? 390 : 1440,
@@ -967,22 +1109,31 @@ export function SkeletonsPage() {
   const page =
     pattern === "collection" ? (
       <CollectionPage compact={compact} openDrawer={() => setDrawer(true)} />
-    ) : (
+    ) : pattern === "reading" ? (
       <ReadingPage compact={compact} openDrawer={() => setDrawer(true)} />
+    ) : (
+      <WorkbenchPage compact={compact} openDrawer={() => setDrawer(true)} />
     );
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm${skel ? " is-skel" : ""}${paused ? " is-still" : ""}`}>
       <p className="ds-crumb">
-        <a href={href("/pages")}>页面</a> / 三种骨架
+        <a href={href("/")}>Band Design</a> / 页面模式
       </p>
       <h1 className="ds-pagehead">
-        三种骨架
+        页面模式<span className="ds-demo-draft">草案</span>
       </h1>
       <p className="ds-lede">
-        token、类、组件之上的一层：一个页面怎么搭。新页面先说清是哪一种骨架：集合页（页头 → 工具栏 → 网格或列表）、阅读页（分区导航 + 阅读列）、工作台（项目页头 → 栏）。三种都是主区一张白纸。原则见<a href={href("/pages/principles")}>原则</a>，宽度怎么分档见<a href={href("/pages/responsive")}>屏幕适配</a>。
+        token、类、组件之上的一层：一个页面怎么搭。先读原则，再选三种骨架之一，按四档宽度排好、把动作放到该放的地方。
+        <a href={href("/patterns/project-header")}>项目页头</a>、Context 页都只用这一层来拼。
       </p>
 
-      <h2 className="ds-pm-h2">同一个页面，四档宽度</h2>
+      <h2 className="ds-pm-h2">原则</h2>
+      <p className="ds-pm-lead">
+        Band 是一支乐队围着同一份乐谱排练：乐谱是产物，排练号是意见，全队踩同一个节拍。下面每一条都从这个画面来，分「看起来」和「用起来」两句，最后一句是评审时的自查办法。乐队只进视觉（图标、形状、动效），界面上的字照旧直白。
+      </p>
+      <Rules />
+
+      <h2 className="ds-pm-h2">三种骨架，四档宽度</h2>
       <p className="ds-pm-lead">
         窗口按真实宽度画，放不下就整体缩小，所以每一档都是真排出来的。宽档看的是<b>主区</b>的宽度（容器查询），不是屏幕宽度：同一个页面放进窄一点的停靠区，也按同一套规则重排。
       </p>
@@ -997,55 +1148,69 @@ export function SkeletonsPage() {
           ]}
           onChange={setPattern}
         />
-        {pattern !== "workbench" && (
-          <>
-            <Segmented
-              label="窗口宽度"
-              value={`${width}` as `${Width}`}
-              options={WIDTHS}
-              onChange={(v) => setWidth(Number(v) as Width)}
-            />
-            <label className="choice">
-              <input type="checkbox" className="checkbox" checked={skel} onChange={(e) => setSkel(e.target.checked)} />
-              标出骨架
-            </label>
-            <span className="ds-demo-grow" />
-            <span className="ds-pm-readout">
-              主区 {t.main}px · <b>{t.tier}</b>档 · 边距 {t.pad}
-            </span>
-          </>
-        )}
+        <Segmented
+          label="窗口宽度"
+          value={`${width}` as `${Width}`}
+          options={WIDTHS}
+          onChange={(v) => setWidth(Number(v) as Width)}
+        />
+        <label className="choice">
+          <input type="checkbox" className="checkbox" checked={skel} onChange={(e) => setSkel(e.target.checked)} />
+          标出骨架
+        </label>
+        <span className="ds-demo-grow" />
+        <span className="ds-pm-readout">
+          主区 {t.main}px · <b>{t.tier}</b>档 · 边距 {t.pad}
+        </span>
       </div>
-      {pattern === "workbench" ? (
-        <>
-          <LayoutMorph only={["wide", "rail", "touch", "phone"]} legend={false} />
-          <p className="ds-pm-hint">
-            工作台就是项目页：栏归工坊布局，Band 只定页头、主区那张纸，以及栏放不下时收成什么。各块的尺寸与谁能换见
-            <a href={href("/pages/project")}>项目页的构成</a>，宽度与指针怎么分档见<a href={href("/pages/responsive")}>屏幕适配</a>。
-          </p>
-        </>
-      ) : (
-        <>
-          <Stage width={width}>
-            <Shell
-              width={width}
-              pattern={pattern}
-              setPattern={setPattern}
-              drawer={drawer}
-              setDrawer={setDrawer}
-            >
-              {page}
-            </Shell>
-          </Stage>
-          <p className="ds-pm-hint">
-            {pattern === "collection"
-              ? "悬停卡片看选择框与「⋯」；勾一张看批量条；切到 1024 / 720 / 390 看搜索、筛选、视图怎么收。"
-              : "拨开关或选一项：改了就生效，底部一句「已保存」。切到 720 看分区导航变成下拉。"}
-          </p>
-        </>
-      )}
+      <Stage width={width}>
+        <Shell
+          width={width}
+          pattern={pattern}
+          setPattern={setPattern}
+          drawer={drawer}
+          setDrawer={setDrawer}
+        >
+          {page}
+        </Shell>
+      </Stage>
+      <p className="ds-pm-hint">
+        {pattern === "collection"
+          ? "悬停卡片看选择框与「⋯」；勾一张看批量条；切到 1024 / 720 / 390 看搜索、筛选、视图怎么收。"
+          : pattern === "reading"
+            ? "拨开关或选一项：改了就生效，底部一句「已保存」。切到 720 看分区导航变成下拉。"
+            : "工作台的栏归工坊布局，这里次栏是「批准」、主栏是「流程」。切到 1024 看次栏收成「等你批准」，720 看两侧都收起，390 看底部切换。"}
+      </p>
 
-      <div>
+      <div className="ds-pm-two">
+        <section>
+          <h2 className="ds-pm-h2">四档宽度</h2>
+          <table className="ds-pm-table">
+            <thead>
+              <tr>
+                <th>档</th>
+                <th>主区宽</th>
+                <th>边距</th>
+                <th>怎么排</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TIERS.map((r) => (
+                <tr key={r[0]}>
+                  <td>
+                    <b>{r[0]}</b>
+                  </td>
+                  <td className="num">{r[1]}</td>
+                  <td className="num">{r[2]}</td>
+                  <td>{r[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="ds-pm-note">
+            外壳另有一条：窗口 ≤ 860 时侧栏变抽屉，页头最左出现侧栏按钮。600 与 <code>NARROW_QUERY</code> 对齐；页面里不再写别的断点。
+          </p>
+        </section>
         <section>
           <h2 className="ds-pm-h2">动作放在哪</h2>
           <table className="ds-pm-table">
@@ -1076,7 +1241,7 @@ export function SkeletonsPage() {
         <li>
           页头与工具栏里只有两种外形：唯一的墨色主按钮，其余全是透明底控件（悬停才出浅底）。范围切换用分段，是唯一带底槽的件；不混用灰底的 <code>.btn</code> 与 <code>.select</code>。
         </li>
-        <li>控件分三档：sm 28、md 32、lg 40（手指操作时 30 / 36 / 44，点击区补到 44）；同一条工具栏、同一个页头里只用一档，页面工具栏默认 md。图标跟档走（16 / 20），头像 24、工坊图标底板 20，和控件中线对齐。详见<a href={href("/components/button")}>按钮</a>。</li>
+        <li>控件统一高 32，图标 16，字号 <code>--fs-ui</code>；头像 24、工坊图标底板 20，和控件中线对齐。字号上只有页面标题单独一档。</li>
         <li>区与区之间只靠留白：页头内 24，区内 8；页头到工具栏 20，工具栏到内容 24，分节之间 32。</li>
         <li>
           面包屑只在第二层及以下出现，分隔用「›」，最后一段是当前页（不是链接，就是这一页的 h1 文字）；中间段放不下时截断，手机上只留「‹ 上一层」。

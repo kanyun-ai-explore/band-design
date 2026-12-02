@@ -28,15 +28,7 @@ const FROZEN = {
   "/guide/selection": "/pages/selection",
   "/guide/annotation": "/pages/annotation",
   "/guide/checklist": "/pages/checklist",
-  // 2026-12 站点改版撤掉的手写页
-  "/patterns": "/pages/skeletons",
-  "/patterns/project-header": "/pages/project",
-  "/demo": "/pages/skeletons",
-  "/context": "/pages/skeletons",
 };
-
-/** 「页面」下手写 TSX 的页（没有 md，不在 CONTENT_PAGES 里）。 */
-const HAND_PAGES = ["/pages/principles", "/pages/skeletons"];
 
 /** 模板 id 取 templates/ 下的数据文件名（同 verify-dist 的 templateIdsOf），不经打包也能跑。 */
 const TEMPLATE_IDS = readdirSync(new URL("./templates/", import.meta.url))
@@ -52,7 +44,6 @@ describe("legacyRoutes", () => {
   const routes = new Set([
     ...CONTENT_PAGES.map((p) => p.route),
     "/pages",
-    ...HAND_PAGES,
     ...TEMPLATE_IDS.map((id) => `/pages/${id}`),
   ]);
 
