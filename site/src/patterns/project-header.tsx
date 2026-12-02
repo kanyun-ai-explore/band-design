@@ -4,6 +4,7 @@
  * 每样动作放外面还是「⋯」、提意见按下去以后怎样、版本按钮通到哪、从 Context 怎么回到项目。
  * 外壳、窗口缩放、页头面包屑、四档容器查询都直接用 patterns.tsx / patterns.css，不另画。
  */
+import { Crumbs } from "../crumbs";
 import { Avatar, WorkshopIcon } from "band-design";
 import {
   Bell,
@@ -842,9 +843,13 @@ export function ProjectHeaderPage() {
   }, [compact]);
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm ds-ph${skel ? " is-skel" : ""}${paused ? " is-still" : ""}`}>
-      <p className="ds-crumb">
-        <a href={href("/")}>Band Design</a> / <a href={href("/patterns")}>页面模式</a> / 项目页头
-      </p>
+      <Crumbs
+        items={[
+          { label: "Band Design", to: "/" },
+          { label: "页面模式", to: "/patterns" },
+        ]}
+        current="项目页头"
+      />
       <h1 className="ds-pagehead">
         项目页头<span className="ds-demo-draft">草案</span>
       </h1>

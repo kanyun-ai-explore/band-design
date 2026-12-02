@@ -3,6 +3,7 @@
  * 正文由构建期解析 `components/` 等目录下的 md 得到（`virtual:content-pages`），这里只按块画：
  * 文字原样，组件标签换成 `src/embeds` 里的 React 组件，React 示例就地画活的。
  */
+import { Crumbs } from "../crumbs";
 import pages from "virtual:content-pages";
 import type { ContentChunk } from "../../doc-plugin";
 import { CONTENT_PAGES } from "../content-pages";
@@ -108,11 +109,7 @@ function Crumb({ route }: { route: Route }) {
   if (!cur || route === "/theme") return null;
   const root = cur.section === "theme" ? { to: "/theme", zh: "基础" } : { to: "/pages", zh: "页面" };
   return (
-    <p className="ds-crumb">
-      <a href={href(root.to)}>{root.zh}</a>
-      <span aria-hidden="true"> / </span>
-      {cur.group}
-    </p>
+    <Crumbs items={[{ label: root.zh, to: root.to }, { label: cur.group }]} current={cur.zh} />
   );
 }
 

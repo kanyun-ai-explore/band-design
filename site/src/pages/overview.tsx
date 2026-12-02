@@ -31,23 +31,8 @@ export function ComponentsOverview() {
           <a href={href("/components.json")}>components.json</a>。
         </p>
       </header>
+      {/* 分组有十几个：按分段页的规则，选项多就用工具栏下拉（.select），不硬塞进分段 */}
       <div className="ds-filterbar">
-        {/* biome-ignore lint/a11y/useSemanticElements: 一组切换按钮，不是表单 */}
-        <div className="seg" role="group" aria-label="按分组看">
-          <button type="button" aria-pressed={group === "all"} onClick={() => setGroup("all")}>
-            全部
-          </button>
-          {GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={group === g.id}
-              onClick={() => setGroup(g.id)}
-            >
-              {g.zh}
-            </button>
-          ))}
-        </div>
         <input
           className="field ds-search"
           type="search"
@@ -56,6 +41,19 @@ export function ComponentsOverview() {
           placeholder="按名字或用途找，比如 输入、Avatar"
           aria-label="搜索组件"
         />
+        <select
+          className="select"
+          value={group}
+          onChange={(e) => setGroup(e.target.value)}
+          aria-label="按分组看"
+        >
+          <option value="all">全部分组</option>
+          {GROUPS.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.zh}
+            </option>
+          ))}
+        </select>
       </div>
       {GROUPS.map((g) => {
         const items = shown.filter((x) => x.entry.group.id === g.id);
@@ -68,7 +66,7 @@ export function ComponentsOverview() {
                 const ex = doc.examples[0];
                 return (
                   // 卡片是容器、链接拉满整卡：缩略图里的活示例可能自带链接（Markdown），链接里不能再套链接
-                  <div key={entry.slug} className="ds-card ds-card-stretch">
+                  <div key={entry.slug} className="surface interactive ds-card ds-card-stretch">
                     <Thumb>
                       {ex ? (
                         <Live
@@ -147,7 +145,7 @@ function GapSection() {
           ))}
         </div>
         <select
-          className="field ds-gapgroup"
+          className="select ds-gapgroup"
           value={group}
           onChange={(e) => setGroup(e.target.value)}
           aria-label="按分组看"
@@ -160,8 +158,8 @@ function GapSection() {
           ))}
         </select>
       </div>
-      <div className="ds-tablewrap ds-gaptable">
-        <table className="ds-table">
+      <div className="tbl-wrap ds-gaptable">
+        <table className="tbl ds-tbl-text">
           <thead>
             <tr>
               <th scope="col">组件</th>

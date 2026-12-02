@@ -4,6 +4,7 @@
  * 可交互稿：窗口按真宽度画（1440 / 1024 / 768 / 390），放不下就整体缩小，所以每一档的重排都是真排出来的。
  * 卡片、文件夹、分段滑块直接用整体演示里那一套（demo.tsx），不另画。
  */
+import { Crumbs } from "../crumbs";
 import { Avatar, WorkshopIcon } from "band-design";
 import {
   Bell,
@@ -1116,9 +1117,7 @@ export function PatternsPage() {
     );
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm${skel ? " is-skel" : ""}${paused ? " is-still" : ""}`}>
-      <p className="ds-crumb">
-        <a href={href("/")}>Band Design</a> / 页面模式
-      </p>
+      <Crumbs items={[{ label: "Band Design", to: "/" }]} current="页面模式" />
       <h1 className="ds-pagehead">
         页面模式<span className="ds-demo-draft">草案</span>
       </h1>

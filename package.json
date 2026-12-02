@@ -14,17 +14,18 @@
     "build": "vite build --config site/vite.config.ts && node site/scripts/verify-dist.mjs",
     "site:dev": "vite --config site/vite.config.ts",
     "site:props": "node site/scripts/gen-props.mjs",
-    "check": "tsc -p site/tsconfig.json && node site/scripts/gen-props.mjs --check && node scripts/check-imports.mjs && node scripts/check-leaks.mjs",
+    "check": "tsc -p site/tsconfig.json && node site/scripts/gen-props.mjs --check && node scripts/check-imports.mjs && node scripts/check-leaks.mjs && node scripts/check-style-literals.mjs",
     "check:dist": "node scripts/check-design-dist.mjs dist",
-    "test": "node --test site/src/behavior/docs-sync.test.mjs site/scripts/verify-dist.test.mjs site/scripts/union-order.test.mjs site/llms/llms.test.mjs site/markdown.test.mjs site/src/appearance.test.mjs site/src/section-plan.test.mjs site/src/templates.test.mjs site/src/gaps.test.mjs site/src/stage-theme.test.mjs site/src/default-literal.test.mjs scripts/serve.test.mjs scripts/check-design-dist.test.mjs scripts/check-imports.test.mjs scripts/check-leaks.test.mjs site/src/link-ext.test.mjs site/src/legacy-routes.test.mjs",
+    "test": "node --test site/src/behavior/docs-sync.test.mjs site/scripts/verify-dist.test.mjs site/scripts/union-order.test.mjs site/llms/llms.test.mjs site/markdown.test.mjs site/src/appearance.test.mjs site/src/section-plan.test.mjs site/src/templates.test.mjs site/src/gaps.test.mjs site/src/stage-theme.test.mjs site/src/default-literal.test.mjs scripts/serve.test.mjs scripts/check-design-dist.test.mjs scripts/check-imports.test.mjs scripts/check-leaks.test.mjs scripts/check-style-literals.test.mjs site/src/link-ext.test.mjs site/src/legacy-routes.test.mjs",
     "test:behavior": "vitest run",
     "start": "node scripts/serve.mjs dist",
-    "check:leaks": "node scripts/check-leaks.mjs"
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "check:style": "node scripts/check-style-literals.mjs"
   },
   "dependencies": {
     "@kanyun-ai-infra/band-plugin-sdk": "^2.26.0",
-    "@kanyun-ai-infra/band-tokens": "^0.1.0",
-    "band-design": "^0.0.7",
+    "@kanyun-ai-infra/band-tokens": "^0.1.6",
+    "band-design": "^0.0.11",
     "lucide-react": "1.73.0"
   },
   "devDependencies": {
@@ -39,6 +40,7 @@
     "jsdom": "^25.0.1",
     "markdown-it": "^14.3.3",
     "markdown-it-anchor": "^9.2.1",
+    "postcss": "8.5.33",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shiki": "2.5.0",

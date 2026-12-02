@@ -298,7 +298,7 @@ export function FoundationsWall(): ReactNode {
             {CARDS.filter((c) => groupOf(c.route) === g).map((c) => (
               <a
                 key={c.route}
-                className={c.wide ? "ds-card ds-fo-card ds-fo-wide" : "ds-card ds-fo-card"}
+                className={c.wide ? "surface interactive ds-card ds-fo-card ds-fo-wide" : "surface interactive ds-card ds-fo-card"}
                 href={href(c.route)}
               >
                 <div className="ds-fo-thumb" inert>
