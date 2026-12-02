@@ -1,0 +1,227 @@
+/* 七条原则的配图（principle-figs.tsx）。和首页原则卡的配图同一种画法：64 高、--sunk 底、--r-lg 圆角；
+   间距、圆角只用令牌（check:style 不收新的字面值）。 */
+.ds-pf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 64px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  box-sizing: border-box;
+}
+.ds-pf i,
+.ds-pf span,
+.ds-pf b {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* 1 作品是主角 */
+.ds-pf-stage {
+  gap: var(--space-2);
+}
+.ds-pf-stage .ds-pf-side {
+  width: 14%;
+  height: 100%;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+}
+.ds-pf-stage .ds-pf-sheet {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  flex: 1;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-pf-stage .ds-pf-sheet i {
+  height: 5px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  opacity: 0.75;
+}
+.ds-pf-stage .ds-pf-sheet i:nth-child(2) {
+  width: 80%;
+  background: var(--fill-3);
+  opacity: 1;
+}
+.ds-pf-stage .ds-pf-sheet i:nth-child(3) {
+  width: 60%;
+  background: var(--fill-3);
+  opacity: 1;
+}
+
+/* 2 提意见永远在同一个地方 */
+.ds-pf-spot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.ds-pf-spot .ds-pf-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 18px;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-pf-spot .ds-pf-wide {
+  width: 100%;
+}
+.ds-pf-spot .ds-pf-narrow {
+  width: 62%;
+}
+.ds-pf-spot .ds-pf-ln {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--r-sm);
+  background: var(--fill-3);
+}
+.ds-pf-spot .ds-pf-ln.lead {
+  flex: 0 0 auto;
+  width: 64px;
+}
+.ds-pf-spot b {
+  flex: none;
+  width: 26px;
+  height: 10px;
+  border-radius: var(--r-sm);
+  background: var(--primary);
+}
+
+/* 3 一种颜色，一种含义 */
+.ds-pf-color i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* 4 最多一圈，远近分层 */
+.ds-pf-ring {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  justify-content: stretch;
+}
+.ds-pf-ring > span {
+  height: 100%;
+  border-radius: var(--r);
+}
+.ds-pf-ring .ds-pf-bad {
+  padding: var(--space-1);
+  box-shadow: inset 0 0 0 1px var(--bad);
+  opacity: 0.7;
+}
+.ds-pf-ring .ds-pf-bad span {
+  height: 100%;
+  padding: var(--space-1);
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+.ds-pf-ring .ds-pf-bad span span {
+  padding: 0;
+}
+.ds-pf-ring .ds-pf-good {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-pf-ring .ds-pf-good i {
+  height: 5px;
+  border-radius: var(--r-sm);
+  background: var(--fill-3);
+}
+.ds-pf-ring .ds-pf-good i:nth-child(2) {
+  width: 70%;
+}
+.ds-pf-ring .ds-pf-good i:nth-child(3) {
+  width: 45%;
+}
+
+/* 5 踩同一个节拍 */
+.ds-pf-beat {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+.ds-pf-beat i {
+  width: var(--w);
+  min-width: 6px;
+  height: 6px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  opacity: 0.7;
+}
+.ds-pf-beat i:last-child {
+  background: var(--accent);
+  opacity: 1;
+}
+
+/* 6 一切皆插件，只用已有的件 */
+.ds-pf-plugin {
+  display: grid;
+  justify-content: stretch;
+  align-items: stretch;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--space-1);
+}
+.ds-pf-plugin i {
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+}
+.ds-pf-plugin i.on {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* 7 多端适配：宽、窄、手机，作品（蓝块）在每一档都在 */
+.ds-pf-devices {
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.ds-pf .ds-pf-scr {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-pf-scr i {
+  flex: 1;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+}
+.ds-pf-scr i.on {
+  flex: 2;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ds-pf-scr.wide {
+  width: 44%;
+  height: 100%;
+}
+.ds-pf-scr.mid {
+  width: 26%;
+  height: 84%;
+}
+.ds-pf-scr.phone {
+  width: 12%;
+  height: 100%;
+}

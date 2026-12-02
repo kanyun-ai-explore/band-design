@@ -46,6 +46,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.ds-pm .ds-pm-rules .ds-pf {
+  margin-bottom: var(--space-3);
+}
 .ds-pm .ds-pm-rules b {
   display: block;
   font-size: var(--fs-row);
