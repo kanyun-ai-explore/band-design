@@ -4,22 +4,23 @@ import type { LayoutTemplate } from "./types";
 export const review: LayoutTemplate = {
   id: "review",
   zh: "评审型",
-  blurb: "稿子在中间，意见、动态、轨迹在右边；写文档、出方案的多人评审",
+  blurb: "稿子在中间，对话与意见、动态在右边；写文档、出方案的多人评审",
   layout: "flow",
-  panels: { left: ["stages", "artifacts"], right: ["threads", "activity", "turn-trace"] },
+  panels: { left: ["stages", "artifacts"], right: ["activity"] },
   views: `views:
   layout: flow
   panels:
     left: [stages, artifacts]
-    right: [threads, activity, turn-trace]
+    # 意见并进对话：右栏的「对话」带「全部 / 未解决 N」，不再单开意见栏
+    right: [activity]
   artifactTypes:
     brief: { viewer: text }
-    draft: { viewer: text, anchors: [text-range] }
+    draft: { viewer: text, anchors: [text-range], edit: true }
     final: { viewer: text, anchors: [text-range] }
   plugins:
     - ./views/example`,
   notes: [
-    "左栏是流程与产物列表，中间是查看器，右栏三个面板排成标签页。",
+    "左栏是流程，每个阶段下面挂它交出的产物；中间是查看器；右栏是「对话 · 动态」两个标签，意见在对话里，行尾「未解决 N」只看没关闭的。",
     "文字产物用 text 查看器，意见锚在选中的一段字上（text-range）。",
     "输入产物（brief）只读，不挂锚点；稿子与终稿挂锚点。",
   ],

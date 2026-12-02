@@ -1,6 +1,6 @@
 import type { LayoutTemplate } from "./types";
 
-/** 取自分阶段示例工坊（另有 activity、turn-trace，这里写最小形）。 */
+/** 取自分阶段示例工坊（另有 activity，这里写最小形）。 */
 export const staged: LayoutTemplate = {
   id: "staged",
   zh: "流程分阶段型",
@@ -19,7 +19,7 @@ export const staged: LayoutTemplate = {
   notes: [
     "右栏只留意见（threads）：产物多、阶段多时，先把宽度让给查看器。",
     "每种产物类型各配查看器：文字用 text，外部文档用 external（锚点 external-block）。",
-    "右栏可另加 activity、turn-trace，工具产物用 tool-pack 查看器、dom 与 entity 锚点。",
+    "右栏可另加 activity；工具产物用 tool-pack 查看器、dom 与 entity 锚点。回合的进度在对话里 Rondo 的卡片上，不另占面板。",
   ],
   pick: [
     "流程分好几段，每一段产出不同类型的产物。",

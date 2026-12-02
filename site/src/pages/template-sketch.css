@@ -31,7 +31,7 @@
 .ds-tsk-paper {
   height: 100%;
   display: grid;
-  grid-template-rows: 64px minmax(0, 1fr) 48px;
+  grid-template-rows: 48px minmax(0, 1fr);
   border-radius: 14px;
   background: var(--panel);
   box-shadow: var(--shadow-card);
@@ -66,24 +66,29 @@
 .ds-tsk-tag {
   position: absolute;
   z-index: 3;
-  right: 10px;
-  top: 10px;
+  right: var(--space-2);
+  top: var(--space-2);
   display: block;
   text-align: right;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font: 600 17px / 24px var(--font);
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  white-space: nowrap;
+  padding: 3px var(--space-2);
+  border-radius: var(--r);
+  font: 500 var(--fs-row) / 1.6 var(--font);
+  color: var(--muted);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ds-tsk-tag.low {
+  top: auto;
+  bottom: 10px;
 }
 .ds-tsk-tag b {
-  font: 500 15px var(--mono);
+  font: 500 var(--fs-ui) var(--mono);
+  color: var(--ink);
   display: inline;
 }
 .ds-tsk-tag code {
   display: block;
-  font: 500 13px / 18px var(--mono);
+  font: 500 var(--fs-ui) / 18px var(--mono);
   opacity: 0.85;
 }
 .ds-tsk-notags .ds-tsk-tag code {
@@ -96,8 +101,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  box-shadow: inset 0 -1px 0 var(--rule);
+  padding: 0 var(--space-3) 0 var(--space-4);
 }
 .ds-tsk-head .ds-tsk-tag {
   top: 50%;
@@ -106,20 +110,23 @@
   transform: translate(-50%, -50%);
 }
 .ds-tsk-headl {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 .ds-tsk-headr {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 .ds-tsk-av {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
   border-radius: 50%;
   background: var(--av1);
+  box-shadow: 0 0 0 2px var(--panel);
   flex: none;
 }
 .ds-tsk-av.av2 {
@@ -128,19 +135,65 @@
 .ds-tsk-av.av3 {
   background: var(--accent);
 }
-.ds-tsk-btn {
-  width: 78px;
-  height: 30px;
-  margin-left: 12px;
+/* 页头控件统一 24 高：工坊图标、头像、按钮块；按钮块里一根字条 */
+.ds-tsk-ws {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+}
+.ds-tsk-ver {
+  margin-left: var(--space-2);
+  font-size: var(--fs-ui);
+  color: var(--muted);
+}
+.ds-tsk-hbtn {
+  position: relative;
+  width: 72px;
+  height: 24px;
   border-radius: var(--r);
-  background: var(--primary);
+  background: var(--fill);
+}
+.ds-tsk-hbtn::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  opacity: 0.5;
+}
+.ds-tsk-hsep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--rule-strong);
+}
+.ds-tsk-count {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 var(--space-2);
+  border-radius: 50%;
+  font: 600 var(--fs-badge) / 1 var(--font);
+  color: var(--panel);
+  background: var(--warn);
+}
+.ds-tsk-more {
+  padding: 0 var(--space-2);
+  color: var(--muted);
 }
 
 /* 三栏 */
 .ds-tsk-body {
   display: grid;
-  gap: 8px;
-  padding: 8px;
+  gap: var(--space-2);
+  padding: var(--space-2);
   min-height: 0;
 }
 .ds-tsk-col {
@@ -148,21 +201,21 @@
   display: grid;
   align-content: start;
   gap: 14px;
-  padding: 16px 14px;
+  padding: var(--space-4) 14px;
   min-width: 0;
 }
 .ds-tsk-sec {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-tsk-sec small,
 .ds-tsk-sectitle {
-  font-size: 15px;
+  font-size: var(--fs-lead);
   color: var(--muted);
 }
 .ds-tsk-list {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .ds-tsk-row {
   display: flex;
@@ -191,51 +244,102 @@
 }
 .ds-tsk-dot.todo {
   background: none;
-  box-shadow: inset 0 0 0 2px var(--rule-strong);
+  border: 2px dashed var(--rule-strong);
+}
+/* 阶段与挂在它下面的产物：当前阶段整块垫底，选中的产物卡一圈墨色 */
+.ds-tsk-st {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-1);
+  border-radius: 10px;
+}
+.ds-tsk-st.on {
+  background: var(--fill-2);
+}
+.ds-tsk-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  margin: 0 var(--space-2) 0 var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-tsk-file.sel {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.ds-tsk-fic {
+  width: 11px;
+  height: 14px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--av4) 16%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--av4) 45%, transparent);
+  flex: none;
+}
+.ds-tsk-file .ds-tsk-ver {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  font: var(--fs-meta) var(--font);
 }
 .ds-tsk-ver {
   margin-left: auto;
-  font: 500 13px var(--mono);
+  font: 500 var(--fs-ui) var(--mono);
   color: var(--muted);
 }
 
 /* 主区：凹底上一张查看器 */
+/* 主区：灰底里只有一张白纸，四边 12；标题行在纸里 */
 .ds-tsk-main {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
   background: var(--sunk);
   min-width: 0;
 }
 .ds-tsk-sheet {
-  grid-row: 2;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-4);
   border-radius: 10px;
   background: var(--panel);
   box-shadow: 0 0 0 1px var(--rule);
-  padding: 26px 30px;
+  padding: var(--space-3) var(--space-5) var(--space-5);
   overflow: hidden;
   min-height: 0;
 }
-.ds-tsk-flowbar {
+.ds-tsk-vtitle {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--space-2);
 }
-.ds-tsk-flowbar span {
-  padding: 4px 14px;
-  border-radius: 999px;
-  font-size: 14px;
+.ds-tsk-grow {
+  flex: 1;
+}
+.ds-tsk-vpager {
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--ink);
+}
+.ds-tsk-vchip,
+.ds-tsk-stagechip {
+  padding: 0 var(--space-2);
+  border-radius: var(--r-sm);
+  font: 500 var(--fs-meta) / 1.8 var(--font);
   color: var(--muted);
-  background: var(--panel);
+  background: var(--fill-2);
 }
-.ds-tsk-flowbar span.on {
-  color: var(--wait);
-  box-shadow: inset 0 0 0 1.5px var(--wait);
+.ds-tsk-stagechip b {
+  margin-right: var(--space-1);
+  color: var(--ink);
 }
+
+
+
 .ds-tsk-pin {
-  font-size: 13px;
+  font-size: var(--fs-ui);
 }
 
 /* 文稿 */
@@ -264,14 +368,14 @@
 .ds-tsk-shot {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 8px;
+  border-radius: var(--r);
   background: linear-gradient(160deg, var(--fill-2), var(--fill));
 }
 .ds-tsk-shot span:first-child {
   position: absolute;
   left: 8px;
   bottom: 6px;
-  font: 500 12px var(--mono);
+  font: 500 var(--fs-meta) var(--mono);
   color: var(--muted);
 }
 .ds-tsk-shot.pinned {
@@ -294,7 +398,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 10px var(--space-3);
   background: var(--fill);
 }
 .ds-tsk-chrome > i {
@@ -304,12 +408,12 @@
   background: var(--rule-strong);
 }
 .ds-tsk-chrome .ds-tsk-bar {
-  margin-left: 16px;
+  margin-left: var(--space-4);
 }
 .ds-tsk-app {
   display: grid;
   gap: 14px;
-  padding: 16px;
+  padding: var(--space-4);
 }
 .ds-tsk-hero {
   position: relative;
@@ -328,11 +432,11 @@
 .ds-tsk-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .ds-tsk-tiles i {
   height: 70px;
-  border-radius: 8px;
+  border-radius: var(--r);
   background: var(--fill);
 }
 
@@ -353,25 +457,25 @@
   box-shadow: 0 0 0 2px var(--wait);
 }
 .ds-tsk-stagecard b {
-  font-size: 15px;
+  font-size: var(--fs-lead);
 }
 .ds-tsk-thumb {
   height: 120px;
-  border-radius: 8px;
+  border-radius: var(--r);
   background: var(--fill);
 }
 
 /* 对话 */
 .ds-tsk-chat {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   align-content: start;
 }
 .ds-tsk-msg {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  gap: var(--space-2);
+  padding: var(--space-3) 14px;
+  border-radius: var(--r-lg);
   background: var(--fill);
   max-width: 88%;
 }
@@ -399,13 +503,50 @@
 /* 右栏 */
 .ds-tsk-tabs {
   display: flex;
-  gap: 16px;
-  font-size: 15px;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-lead);
   color: var(--muted);
 }
+.ds-tsk-tabs span {
+  padding: var(--space-1) 10px;
+  border-radius: var(--r);
+}
 .ds-tsk-tabs .on {
-  color: var(--accent-text);
-  font-weight: 600;
+  background: var(--fill-2);
+  color: var(--ink);
+  font-weight: 500;
+}
+.ds-tsk-tabs .ds-tsk-unres {
+  margin-left: auto;
+  font-size: var(--fs-ui);
+}
+/* 右栏对话：意见并进对话 */
+.ds-tsk-railchat {
+  display: grid;
+  gap: 18px;
+}
+.ds-tsk-rmsg {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+.ds-tsk-av.agent {
+  background: var(--accent);
+}
+.ds-tsk-pin-in {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.ds-tsk-receipt {
+  height: 54px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ds-tsk-railchat .ds-tsk-composer {
+  margin-top: 40px;
 }
 .ds-tsk-threads {
   display: grid;
@@ -414,22 +555,22 @@
 .ds-tsk-card {
   display: grid;
   gap: 9px;
-  padding: 12px;
-  border-radius: 12px;
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
   background: var(--fill);
 }
 .ds-tsk-cardhead,
 .ds-tsk-cardline {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-tsk-cardline .ds-tsk-av {
   width: 18px;
   height: 18px;
 }
 .ds-tsk-pinmini {
-  font: 600 12px var(--mono);
+  font: 600 var(--fs-meta) var(--mono);
   color: var(--muted);
 }
 .ds-tsk-chip {
@@ -453,17 +594,15 @@
 }
 
 /* 回合栏 */
-.ds-tsk-turn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 20px;
-  box-shadow: inset 0 1px 0 var(--rule);
-}
-.ds-tsk-turn .ds-tsk-tag {
-  top: 50%;
+
+
+/* 主区的块名放左下，不压纸里的标题行；纸里的内容从上往下排，不被撑开 */
+.ds-tsk-main > .ds-tsk-tag {
+  top: auto;
   right: auto;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  bottom: var(--space-2);
+  left: var(--space-2);
+}
+.ds-tsk-sheet > :last-child {
+  align-content: start;
 }

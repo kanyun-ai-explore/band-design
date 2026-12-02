@@ -4,12 +4,13 @@ import type { LayoutTemplate } from "./types";
 export const chat: LayoutTemplate = {
   id: "chat",
   zh: "对话型",
-  blurb: "左边是对话，顶上收成一条的流程；边聊边改一份东西",
+  blurb: "左边是对话，主区放产物，几个阶段时顶上收成一条流程；边聊边改一份东西",
   layout: "chat",
   panels: null,
   views: `views:
   layout: chat
-  # 用 chat 预设：左栏对话流和发送框，主区顶上是收成一条的流程；批准与版本在项目头，没有右栏。
+  # 用 chat 预设：左栏对话流和发送框，主区顶上是收成一条的流程（只有一个阶段时不画）；没有右栏。
+  # 版本与出处在查看器自己那一行右端。
   # 产物要在主区里实时预览时，给产物类型写查看器与 live（下面是一种写法）。
   artifactTypes:
     site: { viewer: web, live: preview, edit: true }
@@ -17,7 +18,7 @@ export const chat: LayoutTemplate = {
     - ./views/example`,
   notes: [
     "左栏 372 宽，对话流在上、发送框跟在下面（锁定条目，不用写）。",
-    "流程收成主区顶上的一条；点其中一个阶段可在停靠区打开它的界面。",
+    "流程收成主区顶上的一条，只有一个阶段时不画；点其中一个阶段可在停靠区打开它的界面。",
     "最简的写法只写 layout: chat，其余全用默认。",
   ],
   pick: [

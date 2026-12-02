@@ -121,9 +121,9 @@
   },
   "site/src/pages/template-sketch.css": {
     "color": 0,
-    "font": 13,
-    "space": 63,
-    "radius": 18
+    "font": 1,
+    "space": 40,
+    "radius": 15
   },
   "site/src/patterns/patterns.css": {
     "color": 1,
