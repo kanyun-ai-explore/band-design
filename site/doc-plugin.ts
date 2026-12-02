@@ -75,13 +75,18 @@ function attrs(src: string): Record<string, string | true> {
   return out;
 }
 
-/** 站内链接：渲染器（`markdown.ts`）把 `./x.md` 渲染成 `./x.html`，这里按本页地址解析成绝对地址并去掉 `.html`。 */
+/**
+ * 站内链接：渲染器（`markdown.ts`）把 `./x.md` 渲染成 `./x.html`，这里按本页地址解析成绝对地址并去掉 `.html`；
+ * 指向规则页正文（`../foundations/x.md`、`../views/x.md`）的再换成现在的路由，不经旧地址表跳一次。
+ */
 function fixLinks(html: string, base: string): string {
   return html.replace(/href="([^"]+)"/g, (whole, href: string) => {
     if (/^(https?:|mailto:|#)/.test(href)) return whole;
     const url = new URL(href, `https://x${base}components/`);
     const path = url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
-    return `href="${path}${url.hash}"`;
+    const rel = path.startsWith(base) ? `/${path.slice(base.length)}` : path;
+    const routed = newPathOf(rel);
+    return `href="${routed === rel ? path : `${base.replace(/\/$/, "")}${routed}`}${url.hash}"`;
   });
 }
 

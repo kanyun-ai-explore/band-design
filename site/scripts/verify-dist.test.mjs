@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { llmsLinks, missingFromContract, oldAddresses, verifyDist } from "./verify-dist.mjs";
+import { legacyHrefs, llmsLinks, missingFromContract, oldAddresses, verifyDist } from "./verify-dist.mjs";
 
 const write = (root, rel, text = "") => {
   const p = join(root, rel);
@@ -128,5 +128,15 @@ describe("verifyDist", () => {
     mkdirSync(dist);
     mkdirSync(join(tmp, "c"));
     assert.throws(() => verifyDist({ dist, componentsSrc: join(tmp, "c") }), /slug/);
+  });
+});
+
+describe("legacyHrefs", () => {
+  it("报出指向规则页旧路径的链接（产物 js 里引号带反斜杠的也算）", () => {
+    assert.deepEqual(legacyHrefs('<a href="/band-design/foundations/color">'), ['href="/band-design/foundations/color']);
+    assert.deepEqual(legacyHrefs('x=\'<a href=\\"/band-design/views/layers#a\\">\''), ['href=\\"/band-design/views/layers#a']);
+  });
+  it("现在的路由不算", () => {
+    assert.deepEqual(legacyHrefs('<a href="/band-design/theme/color"><a href="/band-design/pages/layers">'), []);
   });
 });

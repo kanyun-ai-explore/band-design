@@ -85,6 +85,15 @@ export function missingFromContract(
   return [...new Set(missing)];
 }
 
+/**
+ * 产物里指向旧地址的站内链接（`/band-design/foundations/…`、`/views/…` 这类规则页旧路径）。旧地址能跳转，
+ * 但页面里的链接应该直接写现在的路由；渲染器漏换时这里报出来。参数是产物文件的文本。
+ */
+export function legacyHrefs(text, base = "/band-design/") {
+  const re = new RegExp(`href=\\\\?"${base}(foundations|views)/[^"\\\\]*`, "g");
+  return [...new Set(text.match(re) ?? [])];
+}
+
 export function verifyDist({
   dist = join(designRoot, "dist"),
   componentsSrc = join(designRoot, "components"),
@@ -97,6 +106,10 @@ export function verifyDist({
   if (templateIds.length === 0) throw new Error(`${templatesSrc} 里没有模板数据，id 清单为空`);
   const missing = missingFromContract(dist, { slugs, templateIds });
   if (missing.length > 0) throw new Error(`dist 缺契约文件：\n  ${missing.join("\n  ")}`);
+  const stale = readdirSync(join(dist, "assets"))
+    .filter((f) => f.endsWith(".js"))
+    .flatMap((f) => legacyHrefs(readFileSync(join(dist, "assets", f), "utf8")));
+  if (stale.length > 0) throw new Error(`页面里还有指向旧地址的链接：\n  ${[...new Set(stale)].join("\n  ")}`);
   return { slugs, templateIds };
 }
 
