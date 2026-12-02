@@ -112,9 +112,9 @@ function Checklist(): ReactNode {
 
 /** 路由 → 缩略样张。 */
 export const RULE_THUMBS: Record<string, () => ReactNode> = {
-  "/pages/project": () => <Morph scene="flow-1440" />,
-  "/pages/layouts": () => <Morph scene="chat-1440" />,
-  "/pages/responsive": () => <Morph scene="phone-viewer" />,
+  "/pages/project": () => <Morph scene="wide" />,
+  "/pages/layouts": () => <Morph scene="chat-layout" />,
+  "/pages/responsive": () => <Morph scene="phone" />,
   "/pages/panels": Panel,
   "/pages/viewers": Viewer,
   "/pages/layers": Layers,

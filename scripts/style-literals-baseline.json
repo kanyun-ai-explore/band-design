@@ -61,9 +61,9 @@
   },
   "site/src/embeds/layout-morph.css": {
     "color": 2,
-    "font": 7,
-    "space": 88,
-    "radius": 42
+    "font": 5,
+    "space": 86,
+    "radius": 25
   },
   "site/src/embeds/live-demo.css": {
     "color": 0,
@@ -109,9 +109,9 @@
   },
   "site/src/pages/home.css": {
     "color": 0,
-    "font": 14,
-    "space": 50,
-    "radius": 6
+    "font": 11,
+    "space": 37,
+    "radius": 0
   },
   "site/src/pages/rule-thumbs.css": {
     "color": 0,
