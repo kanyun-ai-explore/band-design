@@ -532,7 +532,7 @@ function Rail() {
   );
 }
 
-/** 主区：灰底里只有一张白纸（四边 12）；标题行（阶段胶囊或产物名、版本、出处、时间）在纸里，多份产物时纸的上沿是文件夹页签。 */
+/** 主区：灰底里只有一张白纸（四边 12）；标题行（产物名、版本、出处、时间）在纸里，chat 布局的流程条在纸上方的灰底上，多份产物时纸的上沿是文件夹页签。 */
 function Viewer({ b }: { b: Block }) {
   return (
     <>
@@ -546,16 +546,24 @@ function Viewer({ b }: { b: Block }) {
           </i>
         </div>
       )}
+      {/* 流程条是项目级进度：在灰底上、白纸上方，离灰底和纸都是 12；只有一个阶段时不画 */}
+      {b.stageChip && (
+        <div className={k("strip")}>
+          <div className={k("stagechip")}>
+            <Glyph kind="done" />
+            <b>需求</b>
+          </div>
+          <i className={k("arrow")} />
+          <div className={k("stagechip on")}>
+            <Glyph kind="done" />
+            <b>工作</b>
+            <span>已完成</span>
+          </div>
+        </div>
+      )}
       <div className={k(`vpaper ${b.multi ? "joined" : ""}`)}>
         <div className={k(`vtitle ${b.multi ? "multi" : ""}`)}>
-          {b.stageChip && (
-            <div className={k("stagechip")}>
-              <Glyph kind="done" />
-              <b>工作</b>
-              <span>已完成</span>
-            </div>
-          )}
-          {b.multi || b.stageChip ? null : <i className={k("ln w20 bold")} />}
+          {b.multi ? null : <i className={k("ln w20 bold")} />}
           <i className={k("sp")} />
           <i className={k(`vpager ${b.old ? "old" : ""}`)}>
             {b.old && <i className={k("latest")}>最新 v28</i>}

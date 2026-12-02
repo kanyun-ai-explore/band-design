@@ -148,7 +148,7 @@ function desktop(o: DeskOpts = {}): Partial<Record<BlockId, Block>> {
     cx = x0 + RAIL_W;
   }
   const rightW = chatLeft ? 0 : CHAT_W;
-  // chat 布局：主区灰底顶上一行阶段标签，流程看得见，所以输入框上方不画进度入口
+  // chat 布局：主区灰底上、白纸上方一行流程条，流程看得见，所以输入框上方不画进度入口
   b.center = {
     kind: "viewer",
     x: cx,
@@ -253,7 +253,7 @@ export const SCENES: Scene[] = [
     group: "wide",
     tab: "对话在左",
     caption:
-      "chat 布局：对话组件全站只有一种，工坊只决定它放在哪一栏。建站、自由创作把对话放在左边 372，页头写「对话」，右边是「全部 / 未解决」，意见就在对话里；主区灰底顶上一行阶段标签。",
+      "chat 布局：对话组件全站只有一种，工坊只决定它放在哪一栏。建站、自由创作把对话放在左边 372，页头写「对话」，右边是「全部 / 未解决」，意见就在对话里；流程条在主区灰底上、白纸上方。",
     frame: { w: W, h: H },
     blocks: desktop({ chat: "left", flow: "none" }),
   },
