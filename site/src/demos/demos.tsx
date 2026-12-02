@@ -1295,7 +1295,7 @@ function AgentTraces() {
         />
       </div>
       <div>
-        <div className="rd-label">失败：红点写原因，指去回合栏重试</div>
+        <div className="rd-label">失败：红点写原因，指去输入框上方那一行重试</div>
         <AgentTrace
           turn={{
             current: null,

@@ -63,8 +63,8 @@ Agent 在处理一件事时，留在线程末尾的一条只读状态：谁在�
 | 停止插槽：不给 | 不给 `stop` 就没有这一块 |
 | 停止插槽：给 `false` | `stop={can && <Stop/>}` 这类写法得到 `false`，等于没给：不画空块，也不标回合 |
 | 停止插槽：正在停下 | 不画，那句话已经说明白了 |
-| 回合标记 | 给了 `stop`（不是 `undefined`、`null`、`false`、空串）就在外层标 `data-band-turn-status`（值是回合 id），回合栏据此不再重复写一份；不给不标 |
-| 回合标记：单独指定 | `stopOnPage` 可以单独写：宿主因没有权限没放 `stop`、但仍要占住回合栏的位置时传 `true`；传 `false` 则不标 |
+| 回合标记 | 给了 `stop`（不是 `undefined`、`null`、`false`、空串）就在外层标 `data-band-turn-status`（值是回合 id），输入框上方那一行据此不再重复写一份；不给不标 |
+| 回合标记：单独指定 | `stopOnPage` 可以单独写：宿主因没有权限没放 `stop`、但仍要占住那一行的位置时传 `true`；传 `false` 则不标 |
 | 数据形状 | 宿主的回合状态（`TurnState.current`）不用转换就能直接传 |
 
 ## 响应式

@@ -10,7 +10,7 @@ const GLYPHS = [
     kind: "working",
     name: "工作中",
     mean: "Agent 回合正在执行。电平条一小节起伏一次",
-    where: "侧栏行、回合栏、页面标题旁",
+    where: "侧栏行、对话里 Rondo 的回合卡片、页面标题旁",
     color: "--ink",
   },
   {
