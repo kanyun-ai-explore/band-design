@@ -79,8 +79,8 @@
   },
   "site/src/embeds/spec-fig.css": {
     "color": 1,
-    "font": 17,
-    "space": 61,
+    "font": 0,
+    "space": 58,
     "radius": 9
   },
   "site/src/embeds/status-glyphs.css": {

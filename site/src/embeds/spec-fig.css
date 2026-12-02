@@ -3,10 +3,10 @@
 .ds-md .spec-fig {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--space-5);
   align-items: start;
   margin: 20px 0 28px;
-  padding: 24px;
+  padding: var(--space-5);
   border-radius: var(--r-xl);
   background: var(--sunk);
 }
@@ -16,7 +16,7 @@
 .ds-md .spec-fig.wide .pa-notes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .ds-md .spec-fig.wide .pa-notes li + li {
   margin-top: 0;
@@ -28,7 +28,7 @@
 .ds-md .pa-notes {
   margin: 0;
   padding-left: 20px;
-  font-size: 13px;
+  font-size: var(--fs-ui);
   line-height: 1.7;
   color: var(--muted);
 }
@@ -38,89 +38,255 @@
 .ds-md .pa-notes b {
   color: var(--ink);
   font-weight: 600;
-  margin-right: 4px;
+  margin-right: var(--space-1);
 }
-/* 面板构成 */
+/* 面板构成：流程栏（阶段、挂在阶段下的产物卡）与批准卡片，尺寸照产品里的流程面板 */
+.pa-col {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
 .panel-anat {
   display: grid;
-  gap: 2px;
-  padding: 10px;
+  gap: 10px;
+  padding: 10px var(--space-2) var(--space-2);
   border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: var(--shadow-card);
-  font-size: 14px;
+  font-size: var(--fs-ui);
   line-height: 1.5;
   color: var(--ink);
-  counter-reset: none;
 }
 .pa-cap {
-  padding: 8px 10px 4px;
-  font-size: 12px;
+  padding: 2px var(--space-2) 0;
+  font-size: var(--fs-meta);
+  font-weight: 600;
   color: var(--muted);
 }
-.pa-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
+.pa-stage {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2);
+  border-radius: 9px;
+  transition: background var(--sixteenth) var(--ease);
 }
-.pa-row span {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--muted);
+.pa-stage:hover {
+  background: var(--fill);
 }
-.pa-row span.m {
-  font-family: var(--mono);
-}
-.pa-row .d {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
-  flex: none;
-}
-.pa-row.done .d {
-  background: var(--ink);
-  box-shadow: none;
-}
-.pa-row.cur,
-.pa-row.sel {
+.pa-stage.cur {
   background: var(--fill-2);
 }
-.pa-row.cur .d {
-  box-shadow: inset 0 0 0 1.5px var(--wait), inset 0 0 0 3.5px var(--panel), inset 0 0 0 7px
-    var(--wait);
+/* 阶段之间的竖线：从本行符号下沿连到下一行符号上沿 */
+.pa-stage:has(+ .pa-stage)::before {
+  content: "";
+  position: absolute;
+  left: 15.25px;
+  top: 31px;
+  bottom: -17px;
+  width: 1.5px;
+  background: var(--rule-strong);
 }
-.pa-row:not(.cur, .sel):hover {
-  background: var(--fill);
+.pa-stage:is(:hover, .cur):has(+ .pa-stage)::before {
+  top: 100%;
 }
-.pa-card {
+.pa-stage:has(+ .pa-stage:is(:hover, .cur))::before {
+  bottom: -10px;
+}
+.pa-head {
   display: grid;
-  gap: 4px;
-  margin: 6px 0;
-  padding: 12px;
-  border-radius: var(--r-lg);
-  background: var(--fill);
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
 }
-.pa-card b {
-  font-size: 13px;
+.pa-head b {
+  font-weight: 500;
+}
+.pa-stage.later .pa-head b {
+  font-weight: 400;
+  color: var(--muted);
+}
+.pa-st {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.pa-who {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: -4px;
+  padding-left: 26px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.ds-md .pa-who i.pa-ag {
+  display: inline-block;
+  width: 10px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: rotate(-20deg);
+}
+.pa-file {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: 26px;
+  min-height: var(--control-h-md);
+  padding: var(--space-1) 6px var(--space-1) var(--space-2);
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: box-shadow var(--sixteenth) var(--ease);
+}
+.pa-file.sel {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.pa-file:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.pa-file span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pa-file em {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.pa-file em.none {
+  background: none;
+}
+.ds-md .pa-file i.pa-fic {
+  --pa-fc: var(--idle);
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 18px;
+  justify-self: center;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pa-fc) 14%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pa-fc) 40%, transparent);
+}
+.pa-fic::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 4px;
+  top: 8px;
+  height: 1.5px;
+  background: var(--pa-fc);
+  opacity: 0.6;
+  box-shadow: 0 3.5px 0 var(--pa-fc);
+}
+.ds-md .pa-mats {
+  cursor: pointer;
+  justify-self: start;
+  padding: 6px var(--space-2);
+  border-radius: var(--r);
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  text-decoration: none;
+}
+.ds-md .pa-mats:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.pa-gate {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  font-size: var(--fs-ui);
+  color: var(--ink);
+}
+.pa-gate-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pa-gate-h b {
+  font-size: var(--fs-body);
   font-weight: 600;
 }
-.pa-card small {
-  font-size: 12px;
+.pa-gate small {
+  font-size: var(--fs-ui);
   color: var(--muted);
+}
+.pa-gate-h small {
+  font-size: var(--fs-meta);
+}
+.pa-gate u {
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+}
+.pa-gate-r {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ds-md .pa-gate-r i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+}
+.pa-gate .btn {
+  width: 100%;
+  justify-content: center;
+}
+/* 右栏标签行：标签写面板名与计数，行尾「未解决 N」 */
+.pa-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 360px;
+  padding: var(--space-2);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-ui);
+}
+.pa-tabs span {
+  padding: 5px 10px;
+  border-radius: var(--r);
+  color: var(--muted);
+}
+.pa-tabs span.on {
+  background: var(--fill-2);
+  color: var(--ink);
+  font-weight: 500;
+}
+.pa-tabs em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.pa-tabs .pa-tabs-f {
+  margin-left: auto;
+  font-size: var(--fs-meta);
 }
 /* 查看器构成 */
 .viewer-anat {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-radius: var(--r-lg);
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-  font-size: 12px;
+  background: var(--sunk);
+  font-size: var(--fs-meta);
   color: var(--ink);
 }
 .va-bar,
@@ -131,13 +297,13 @@
   flex-wrap: wrap;
 }
 .va-bar b {
-  font-size: 13px;
+  font-size: var(--fs-ui);
 }
 .va-sel,
 .va-btn,
 .va-addr {
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px var(--space-2);
+  border-radius: var(--r-sm);
   background: var(--fill-2);
   white-space: nowrap;
 }
@@ -148,16 +314,33 @@
 .va-seg {
   display: inline-flex;
   padding: 2px;
-  border-radius: 7px;
+  border-radius: var(--r);
   background: var(--fill-2);
 }
 .va-seg i {
-  padding: 1px 8px;
-  border-radius: 5px;
+  padding: 1px var(--space-2);
+  border-radius: var(--r-sm);
 }
 .va-seg i.on {
   background: var(--panel);
   box-shadow: var(--shadow-card);
+}
+.va-meta {
+  display: inline-flex;
+  gap: var(--space-1);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.va-meta em {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.va-meta b {
+  color: var(--ink);
+  font-weight: 600;
 }
 .va-tool .ic {
   color: var(--muted);
@@ -173,14 +356,22 @@
 .va-page {
   position: relative;
   display: grid;
-  gap: 4px;
-  margin-top: 4px;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
   padding: 18px;
   border-radius: var(--r-lg);
   background: var(--sunk);
 }
+.va-sheet {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
 .va-page b {
-  font-size: 15px;
+  font-size: var(--fs-lead);
 }
 .va-page span {
   color: var(--muted);
@@ -194,7 +385,7 @@
   min-width: 20px;
   height: 20px;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: var(--fs-badge);
   font-weight: 700;
   color: var(--panel);
   background: var(--wait);
@@ -214,7 +405,7 @@
   position: absolute;
   top: 10px;
   left: 12px;
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 .lf-page {
@@ -247,7 +438,7 @@
 .lf-note {
   position: absolute;
   bottom: 40px;
-  font-size: 12px;
+  font-size: var(--fs-meta);
   font-style: normal;
   color: var(--muted);
 }
@@ -268,16 +459,16 @@
 .sf-a,
 .sf-t {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: var(--shadow-card);
-  font-size: 13px;
+  font-size: var(--fs-ui);
 }
 .sf-a small,
 .sf-t small {
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 .sf-b {
@@ -291,7 +482,7 @@
 }
 .sf-cards i {
   height: 34px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: var(--fill-2);
 }
 .sf-cards i.on {
@@ -301,12 +492,12 @@
 .sf-mid {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 .ds-md .sf-mid code {
-  font-size: 11px;
+  font-size: var(--fs-badge);
 }
 .sf-mid::before,
 .sf-mid::after {
@@ -337,7 +528,7 @@
 }
 .sf-list {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .sf-list i {
   height: 12px;
@@ -351,7 +542,7 @@
   .ds-md .spec-fig,
   .ds-md .sel-fig {
     grid-template-columns: minmax(0, 1fr);
-    padding: 16px;
+    padding: var(--space-4);
   }
   .ds-md .spec-fig.wide .pa-notes {
     grid-template-columns: minmax(0, 1fr);
@@ -397,12 +588,12 @@
   margin: 20px 0 28px;
 }
 .ds-contentstage-body {
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.5;
 }
 .ds-narrowdemo figcaption,
 .ds-contentdemo figcaption {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   font-size: var(--fs-caption);
   color: var(--muted);
 }
