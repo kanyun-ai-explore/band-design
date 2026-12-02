@@ -1294,9 +1294,9 @@
   border-radius: var(--r-lg);
   background: var(--sunk);
 }
-/* 规范：灰底主区里一张白纸，四边都内缩 12（顶部和其他三边一样）；有标题行时标题行在灰底上，上方 12、到白纸 10 */
+/* 规范：灰底里只放一张白纸，四边都是 12；标题行在纸里。多份产物时文件夹页签排在纸的上沿，灰底上沿到页签上沿 12 */
 .ds-lm .ds-lm-k-viewer .ds-lm-in {
-  gap: 10px;
+  gap: 0;
   padding: var(--space-3);
 }
 .ds-lm .ds-lm-stagechip {
@@ -1337,27 +1337,36 @@
   gap: var(--space-1);
   width: auto;
   height: auto;
-  align-self: flex-end;
-  margin-bottom: -10px;
+  align-self: flex-start;
+  margin-bottom: -1px;
   background: none;
 }
 .ds-lm .ds-lm-folder > i {
   display: flex;
   align-items: center;
-  width: 96px;
+  width: 120px;
   height: var(--h);
   padding: 0 var(--space-3);
   border-radius: 10px 10px 0 0;
   background: var(--fill-2);
 }
-/* 选中的那页是白的，往下伸到纸上，和白纸连成一张（盖住纸顶那一段圈） */
+/* 选中的那页是白的，和纸连成一张（盖住纸顶那一段圈）；没选中的浅灰 */
 .ds-lm .ds-lm-folder > i.ds-lm-on {
   position: relative;
-  height: calc(var(--h) + 10px);
-  margin-bottom: -1px;
+  z-index: 1;
   background: var(--panel);
   box-shadow: 0 0 0 1px var(--rule);
-  clip-path: inset(-1px -1px 1px -1px);
+  clip-path: inset(-1px -1px 0 -1px);
+}
+/* 页签底下盖一条白，遮住纸顶那一段圈，页签和纸连成一张 */
+.ds-lm .ds-lm-folder > i.ds-lm-on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--panel);
 }
 /* 白纸：1px --rule 圈、圆角 10；纸里只有查看器自己的工具栏和内容，不再套第二圈框或第二张卡 */
 .ds-lm .ds-lm-vpaper {
@@ -1526,4 +1535,9 @@
 }
 .ds-lm .ds-lm-k-head .ds-lm-in {
   padding-right: var(--space-3);
+}
+/* 标题行在纸里，和查看器工具栏之间不再隔一层 */
+.ds-lm .ds-lm-vpaper > .ds-lm-vtitle {
+  padding-bottom: var(--space-2);
+  box-shadow: inset 0 -1px 0 var(--rule);
 }

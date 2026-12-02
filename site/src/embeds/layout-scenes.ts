@@ -118,11 +118,13 @@ function desktop(o: DeskOpts = {}): Partial<Record<BlockId, Block>> {
   const px = o.collapsed ? 12 : 248;
   const x0 = px + IN;
   const x1 = fw - 12 - IN;
-  const by = 10 + HEAD_H + 4;
+  // 页头一行 48，离纸的上沿 4：按钮（32 高，在行里居中）到纸上沿看起来是 12
+  const HEAD_Y = 14;
+  const by = HEAD_Y + HEAD_H + 4;
   const bh = H - 10 - by - 12;
   const b: Partial<Record<BlockId, Block>> = {};
   if (!o.collapsed) b.side = { kind: "side", x: 0, y: 0, w: 248, h: H, dim: "248" };
-  b.head = { kind: "head", x: x0, y: 10, w: x1 - x0, h: HEAD_H, dim: "48", collapsed: o.collapsed };
+  b.head = { kind: "head", x: x0, y: HEAD_Y, w: x1 - x0, h: HEAD_H, dim: "48", collapsed: o.collapsed };
   const flow = o.flow ?? "open";
   const chatLeft = o.chat === "left";
   let cx = x0;
@@ -208,7 +210,7 @@ export const SCENES: Scene[] = [
       "宽档：侧栏、项目页头、流程栏、主区、对话并排，主区一张白纸。页头只有一行 48，分身份、当前产物、项目三区，「提意见」固定在当前产物区。",
     frame: { w: W, h: H },
     blocks: desktop(),
-    marks: [{ x: 1068, y: 34, text: "提意见：任何宽度都在这里", side: "right" }],
+    marks: [{ x: 1068, y: 38, text: "提意见：任何宽度都在这里", side: "right" }],
   },
   {
     id: "working",
@@ -244,7 +246,7 @@ export const SCENES: Scene[] = [
       "一个阶段交出几份产物时，主区标题行变成文件夹页签：选中的那一页和下面的纸连成一张，名字就写在页签上；版本、出处、时间仍在这一行右端。",
     frame: { w: W, h: H },
     blocks: desktop({ multi: true }),
-    marks: [{ x: 640, y: 92, text: "文件夹页签：一份产物一页", side: "up" }],
+    marks: [{ x: 792, y: 94, text: "文件夹页签：一份产物一页", side: "left" }],
   },
   {
     id: "chat-layout",

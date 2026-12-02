@@ -532,43 +532,42 @@ function Rail() {
   );
 }
 
-/** 主区：灰底上一行标题（产物名或文件夹页签、版本、出处、时间），下面一张白纸，纸里是查看器自己的工具栏和内容。 */
+/** 主区：灰底里只有一张白纸（四边 12）；标题行（阶段胶囊或产物名、版本、出处、时间）在纸里，多份产物时纸的上沿是文件夹页签。 */
 function Viewer({ b }: { b: Block }) {
   return (
     <>
-      <div className={k(`vtitle ${b.multi ? "multi" : ""}`)}>
-        {b.stageChip && (
-          <div className={k("stagechip")}>
-            <Glyph kind="done" />
-            <b>工作</b>
-            <span>已完成</span>
-          </div>
-        )}
-        {b.multi ? (
-          <div className={k("folder")}>
-            <i className={k("on")}>
-              <i className={k("ln w60 bold")} />
-            </i>
-            <i>
-              <i className={k("ln w60")} />
-            </i>
-          </div>
-        ) : b.stageChip ? null : (
-          <i className={k("ln w20 bold")} />
-        )}
-        <i className={k("sp")} />
-        <i className={k(`vpager ${b.old ? "old" : ""}`)}>
-          {b.old && <i className={k("latest")}>最新 v28</i>}
-          <Icon icon={ChevronLeft} />
-          <b>{b.old ? "v26" : "v28"}</b>
-          <span>/ 28</span>
-          <Icon icon={ChevronRight} />
-        </i>
-        <Icon icon={History} className={k("hist")} />
-        <i className={k("vchip")}>@Rondo</i>
-        {!b.multi && <i className={k("vchip")}>昨天</i>}
-      </div>
+      {b.multi && (
+        <div className={k("folder")}>
+          <i className={k("on")}>
+            <i className={k("ln w60 bold")} />
+          </i>
+          <i>
+            <i className={k("ln w60")} />
+          </i>
+        </div>
+      )}
       <div className={k(`vpaper ${b.multi ? "joined" : ""}`)}>
+        <div className={k(`vtitle ${b.multi ? "multi" : ""}`)}>
+          {b.stageChip && (
+            <div className={k("stagechip")}>
+              <Glyph kind="done" />
+              <b>工作</b>
+              <span>已完成</span>
+            </div>
+          )}
+          {b.multi || b.stageChip ? null : <i className={k("ln w20 bold")} />}
+          <i className={k("sp")} />
+          <i className={k(`vpager ${b.old ? "old" : ""}`)}>
+            {b.old && <i className={k("latest")}>最新 v28</i>}
+            <Icon icon={ChevronLeft} />
+            <b>{b.old ? "v26" : "v28"}</b>
+            <span>/ 28</span>
+            <Icon icon={ChevronRight} />
+          </i>
+          <Icon icon={History} className={k("hist")} />
+          <i className={k("vchip")}>@Rondo</i>
+          {!b.multi && <i className={k("vchip")}>昨天</i>}
+        </div>
         <div className={k("vtool")}>
           <i className={k("seg3")}>
             <i className={k("on")}>预览</i>
