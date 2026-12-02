@@ -299,17 +299,20 @@ export function TemplateSketch({
                 <Tag name="左栏" dim="260" ids={left.join(" · ")} />
               </div>
             ) : null}
-            {/* 主区：灰底里只有一张白纸，四边 12；标题行在纸里 */}
-            <div className="ds-tsk-main">
+            {/* 主区：灰底里只有一张白纸，四边 12；标题行在纸里。chat 布局的流程条在纸上方的灰底上 */}
+            <div className={`ds-tsk-main${chat ? " strip" : ""}`}>
+              {chat ? (
+                <div className="ds-tsk-strip">
+                  <span className="ds-tsk-stagechip">需求</span>
+                  <i className="ds-tsk-arrow" />
+                  <span className="ds-tsk-stagechip on">
+                    <b>生成</b>已完成
+                  </span>
+                </div>
+              ) : null}
               <div className="ds-tsk-sheet">
                 <div className="ds-tsk-vtitle">
-                  {chat ? (
-                    <span className="ds-tsk-stagechip">
-                      <b>生成</b>已完成
-                    </span>
-                  ) : (
-                    <Bar w={120} tone="ink" />
-                  )}
+                  <Bar w={120} tone="ink" />
                   <span className="ds-tsk-grow" />
                   <span className="ds-tsk-vpager">‹ v3 / 3 ›</span>
                   <span className="ds-tsk-vchip">@Rondo</span>

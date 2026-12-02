@@ -1299,14 +1299,28 @@
   gap: 0;
   padding: var(--space-3);
 }
+/* 流程条：灰底上、纸的上方，和纸隔 12；胶囊之间一小段横线 */
+.ds-lm .ds-lm-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.ds-lm .ds-lm-strip > .ds-lm-arrow {
+  width: 14px;
+  height: 1px;
+  background: var(--rule-strong);
+}
 .ds-lm .ds-lm-stagechip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  align-self: flex-start;
   height: var(--h);
   padding: 0 var(--space-3);
-  border-radius: var(--r);
+  border-radius: var(--r-xl);
+  background: var(--fill);
+}
+.ds-lm .ds-lm-stagechip.ds-lm-on {
   background: var(--fill-2);
 }
 .ds-lm .ds-lm-vtitle {

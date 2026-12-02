@@ -9,8 +9,8 @@ export const chat: LayoutTemplate = {
   panels: null,
   views: `views:
   layout: chat
-  # 用 chat 预设：左栏对话流和发送框，主区顶上是收成一条的流程（只有一个阶段时不画）；没有右栏。
-  # 版本与出处在查看器自己那一行右端。
+  # 用 chat 预设：左栏对话流和发送框，主区顶上是收成一条的流程，在灰底上、白纸上方（只有一个阶段时不画）；没有右栏。
+  # 版本与出处在白纸里标题行的右端。
   # 产物要在主区里实时预览时，给产物类型写查看器与 live（下面是一种写法）。
   artifactTypes:
     site: { viewer: web, live: preview, edit: true }
