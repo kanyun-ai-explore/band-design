@@ -68,7 +68,7 @@ export const CONTENT_ROUTES = CONTENT_PAGES.map((p) => p.route);
  * （`<旧地址>/index.html` 与 `<旧地址>.html` 都发，verify-dist 核），书签和外链不 404。
  * - 「视图」并进「页面」：`/guide/**` → `/pages/**`；「模板」「区块」也并进「页面」：`/templates/**`、`/blocks` → `/pages/**`；
  * - 身份拆成基础的四页：`/guide/identity` 与旧 VitePress 的 `/identity` → 基础总览的「身份」组（`#identity`，四页的卡都在这里）；
- * - `/blocks` → 评审型的「这一页里的锁定区块」节（`#locked-blocks`，四块里它用到三块，状态最全）；
+ * - `/blocks` → 评审型的「这一页里的锁定区块」节（`#locked-blocks`，三块里它用到两块）；
  *   `/templates`（原模板总览）→ 页面总览的「工坊整页」组（`#workshop`）。
  * 目标可以带 `#锚点`：路由取 `#` 前面，客户端换地址栏时带上锚点并滚过去。
  * 纯函数、只收模板 id：构建脚本（Node 直接跑，不经打包）和客户端都调它。
