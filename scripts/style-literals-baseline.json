@@ -139,8 +139,8 @@
   },
   "site/src/site.css": {
     "color": 0,
-    "font": 1,
-    "space": 145,
-    "radius": 2
+    "font": 0,
+    "space": 138,
+    "radius": 1
   }
 }

@@ -87,6 +87,8 @@ export function problems(files) {
     lines.forEach((raw, i) => {
       const line = raw
         .replaceAll("https://kanyun-ai-explore.github.io/band/", (m) => "_".repeat(m.length))
+        // 站点顶栏的 GitHub 入口指向本仓（公开）；仓名后面再接字母、数字或 `-` 的变体照样判红
+        .replace(/https:\/\/github\.com\/kanyun-ai-explore\/band-design(?![A-Za-z0-9-])/g, (m) => "_".repeat(m.length))
         .replace(ALLOW, (m) => "_".repeat(m.length));
       for (const { name, re } of TERMS) {
         for (const m of line.matchAll(re)) {

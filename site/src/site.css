@@ -316,32 +316,14 @@ a.ds-tile:hover {
 .ds-navtoggle {
   display: none;
 }
+/* 搜索入口：Band Design 的 .btn（md 档），左边图标、右边快捷键 .kbd；这里只给它一个最小宽度，字靠左 */
 .ds-searchbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   min-width: 200px;
-  padding: 6px 8px 6px 10px;
-  border: 0;
-  border-radius: var(--r);
-  background: var(--fill);
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-ui);
-  cursor: pointer;
-  transition: background var(--sixteenth) var(--ease);
-}
-.ds-searchbtn:hover {
-  background: var(--fill-2);
-  color: var(--ink);
-}
-.ds-searchbtn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
 }
 .ds-searchbtn span {
   flex: 1;
   text-align: left;
+  color: var(--muted);
 }
 kbd {
   font-family: var(--mono);
@@ -975,42 +957,25 @@ kbd {
   display: none;
 }
 
-/* 顶栏的「暂停动效」 */
-.ds-motiontoggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  font: 500 12px var(--font);
-  color: var(--muted);
-  background: var(--fill);
-  cursor: pointer;
-  transition: background var(--sixteenth) var(--ease);
-}
-.ds-motiontoggle:hover {
-  color: var(--ink);
-  background: var(--fill-2);
-}
-.ds-motiontoggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.ds-motiontoggle svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-}
+/* 顶栏的「暂停动效」：.btn.ghost（md 档）；窄屏只留图标，宽度等于控件高 */
 @media (max-width: 767px) {
   .ds-motiontoggle span {
     display: none;
   }
   .ds-motiontoggle {
-    width: 28px;
+    width: var(--control-h-md);
     justify-content: center;
     padding: 0;
+  }
+}
+
+/* 顶栏最右的 GitHub：.iconbtn.md，和顶栏其他控件同一档高 */
+.ds-github {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .ds-github {
+    display: none;
   }
 }
 
