@@ -35,10 +35,12 @@ pnpm start     # 预览 dist，http://localhost:8080/band-design/
 ## 提交前
 
 ```bash
-pnpm check     # 类型检查、props 表不过期、import 只从 band-design 根入口引、仓内泄露门禁
+pnpm check     # 类型检查、props 表不过期、import 只从 band-design 根入口引、仓内泄露门禁、样式字面值不增
 pnpm test      # 单元测试
 pnpm test:behavior  # 类名组件的键盘与读屏行为测试
 ```
+
+样式里写死的颜色、字号、间距、圆角只许减不许增：新样式用令牌；把字面值换成令牌后跑 `node scripts/check-style-literals.mjs --update`，把降下来的基线一起提交。
 
 改界面的 PR 请附三张截图：浅色、深色、390 宽。390 宽下页面不能横向滚动，控制台不能有报错。
 

@@ -19,6 +19,7 @@
 | `views/` | 「页面」一节的规则页正文（路由 `/pages/**`，`index.md` → `/pages/project`）：项目页的构成、四种布局、屏幕适配、设置（并进设置页）、面板、查看器、浮层与层级、选中与焦点、一条意见的来回、插件设计清单 |
 | `scripts/serve.mjs` | 本地预览构建产物：零依赖，`/band-design/x` 与 `/x` 都能发 |
 | `scripts/check-design-dist.mjs` | 产物内部字样扫描（CI 与发布前都跑） |
+| `scripts/check-style-literals.mjs` | 样式字面值棘轮：`site/src` 下 css 里写死的颜色、字号、间距、圆角按文件计数，基线在 `scripts/style-literals-baseline.json`，多了判红，少了也判红并提示 `--update`（`pnpm check` 与 CI 都跑） |
 | `scripts/check-leaks.mjs` | 仓内泄露门禁：扫 git 跟踪的全部文本文件，拦内部域名、内部 GitLab 组、流程编号、内部文档出处（`pnpm check` 与 CI 都跑） |
 
 ## 规则
@@ -35,7 +36,7 @@
 
 ## 合并门
 
-- CI 绿（构建、类型检查、仓内泄露门禁、单测、props 表不过期、产物内部字样扫描）+ 一条轻审，即可合入。本仓的审查力度比 Band 主仓轻，不走主仓的深审流程。
+- CI 绿（构建、类型检查、仓内泄露门禁、样式字面值不增、单测、props 表不过期、产物内部字样扫描）+ 一条轻审，即可合入。本仓的审查力度比 Band 主仓轻，不走主仓的深审流程。
 - Band 仓里本站在用的包（band-design、band-tokens 等）的改动仍走 Band 仓自己的分档；本站只消费它们发布出来的版本。
 - 合入 main 后，Pages 工作流构建并扫描源树与产物；仓库公开后同一次运行接着部署到公开站点。私有预览按下文「发布（维护者）」手动触发。
 
@@ -55,6 +56,7 @@ pnpm build        # vite build 直接输出 dist/（每个路由与旧地址一�
 pnpm site:props   # 升级 band-design 后重新生成 props 表
 pnpm check        # tsc + props 表不过期 + import 只从 band-design 根入口引 + 泄露门禁（check:leaks）
 pnpm check:leaks  # 仓内泄露门禁单跑
+pnpm check:style  # 样式字面值（颜色、字号、间距、圆角）按文件只许减；减了跑 node scripts/check-style-literals.mjs --update 一起提交
 pnpm test
 pnpm test:behavior  # 类名控件的 DOM 行为测试（vitest + jsdom，site/src/behavior/）
 pnpm check:dist   # 产物内部字样扫描（先 build）
