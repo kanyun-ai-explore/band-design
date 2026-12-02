@@ -16,7 +16,7 @@ const PANEL_ZH: Readonly<Record<string, string>> = {
   artifacts: "产物",
   threads: "意见",
   activity: "动态",
-  "turn-trace": "轨迹",
+  chat: "对话",
 };
 const panelId = (p: string | Readonly<Record<string, unknown>>) =>
   typeof p === "string" ? p : (Object.keys(p)[0] ?? "");
@@ -47,9 +47,14 @@ const Bar = ({ w, tone = "" }: { w: number | string; tone?: string }) => (
   <i className={`ds-tsk-bar ${tone}`} style={{ width: typeof w === "number" ? `${w}px` : w }} />
 );
 
-function Tag({ name, dim, ids }: { name: string; dim?: string; ids?: string }) {
+function Tag({
+  name,
+  dim,
+  ids,
+  bottom = false,
+}: { name: string; dim?: string; ids?: string; bottom?: boolean }) {
   return (
-    <span className="ds-tsk-tag">
+    <span className={`ds-tsk-tag${bottom ? " low" : ""}`}>
       {name}
       {dim ? <b> · {dim}</b> : null}
       {ids ? <code>{ids}</code> : null}
@@ -57,21 +62,33 @@ function Tag({ name, dim, ids }: { name: string; dim?: string; ids?: string }) {
   );
 }
 
-function StagesPanel() {
-  const rows: [string, number][] = [
-    ["done", 120],
-    ["done", 96],
-    ["cur", 132],
-    ["todo", 108],
+/** 流程：阶段一行一个，产物挂在交出它的阶段下面（一份一张小卡、版本胶囊），最后一行是素材。 */
+function StagesPanel({ files }: { files: boolean }) {
+  const rows: [string, number, number[]][] = [
+    ["done", 120, [96]],
+    ["done", 96, [84]],
+    ["cur", 132, [104, 88]],
+    ["todo", 108, []],
   ];
   return (
     <div className="ds-tsk-list">
-      {rows.map(([s, w], i) => (
+      {rows.map(([s, w, fs], i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 固定几行
-        <div key={i} className={`ds-tsk-row${s === "cur" ? " on" : ""}`}>
-          <i className={`ds-tsk-dot ${s}`} />
-          <Bar w={w} />
-          <Bar w={40} tone="faint" />
+        <div key={i} className={`ds-tsk-st${s === "cur" ? " on" : ""}`}>
+          <div className="ds-tsk-row">
+            <i className={`ds-tsk-dot ${s}`} />
+            <Bar w={w} />
+            <Bar w={40} tone="faint" />
+          </div>
+          {files
+            ? fs.map((fw, j) => (
+                <div key={fw} className={`ds-tsk-file${s === "cur" && j === 0 ? " sel" : ""}`}>
+                  <i className="ds-tsk-fic" />
+                  <Bar w={fw} />
+                  <span className="ds-tsk-ver">v{[2, 1, 4, 1][i + j] ?? 1}</span>
+                </div>
+              ))
+            : null}
         </div>
       ))}
     </div>
@@ -85,27 +102,6 @@ function ArtifactsPanel() {
         <div key={w} className={`ds-tsk-row${i === 0 ? " on" : ""}`}>
           <Bar w={w} />
           <span className="ds-tsk-ver">v{4 - i}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ThreadCards() {
-  return (
-    <div className="ds-tsk-threads">
-      {(["warn", "accent", "ok"] as const).map((t) => (
-        <div key={t} className="ds-tsk-card">
-          <div className="ds-tsk-cardhead">
-            <span className="ds-tsk-pinmini">#</span>
-            <span className={`ds-tsk-chip ${t}`} />
-          </div>
-          <div className="ds-tsk-cardline">
-            <i className="ds-tsk-av" />
-            <Bar w={90} tone="faint" />
-          </div>
-          <Bar w="92%" />
-          <Bar w="64%" />
         </div>
       ))}
     </div>
@@ -182,6 +178,30 @@ function Viewer({ id }: { id: LayoutTemplate["id"] }) {
   );
 }
 
+/** 右栏的对话：意见并进对话，一条意见带编号，Rondo 的回执是一张卡。 */
+function RailChat() {
+  return (
+    <div className="ds-tsk-railchat">
+      {(["warn", "accent"] as const).map((t) => (
+        <div key={t} className="ds-tsk-rmsg">
+          <div className="ds-tsk-cardline">
+            <i className={`ds-tsk-av ${t === "accent" ? "agent" : ""}`} />
+            <Bar w={60} tone="faint" />
+          </div>
+          {t === "warn" ? <span className="pin open ds-tsk-pin ds-tsk-pin-in">3</span> : null}
+          <Bar w="92%" />
+          <Bar w="64%" />
+          {t === "accent" ? <div className="ds-tsk-receipt" /> : null}
+        </div>
+      ))}
+      <div className="ds-tsk-composer">
+        <Bar w="58%" tone="faint" />
+        <i className="ds-tsk-send" />
+      </div>
+    </div>
+  );
+}
+
 function ChatColumn() {
   return (
     <div className="ds-tsk-chat">
@@ -216,7 +236,10 @@ export function TemplateSketch({
 }) {
   const chat = t.layout === "chat";
   const left = (t.panels?.left ?? (chat ? [] : defaults.left)).map(panelId);
-  const right = (t.panels?.right ?? (chat ? [] : defaults.right)).map(panelId);
+  const rightRaw = (t.panels?.right ?? (chat ? [] : defaults.right)).map(panelId);
+  // 右栏第一个标签总是「对话」（宿主自带）；工坊写了 chat 就是它，不重复
+  const right = chat ? [] : ["chat", ...rightRaw.filter((p) => p !== "chat")];
+  const merged = !right.includes("threads");
   return (
     <Scaled>
       <div
@@ -225,18 +248,26 @@ export function TemplateSketch({
         aria-label={`${t.zh}整页示意`}
       >
         <div className="ds-tsk-paper">
+          {/* 项目页头一行 48：身份（工坊、项目名、头像、第 N 版）｜ 提意见 | 未解决数 ⌄ · 分享 · 资料库 · ⋯ */}
           <div className="ds-tsk-head">
             <div className="ds-tsk-headl">
-              <Bar w={90} tone="faint" />
-              <Bar w={210} tone="ink" />
-            </div>
-            <div className="ds-tsk-headr">
+              <i className="ds-tsk-ws" />
+              <Bar w={70} tone="faint" />
+              <Bar w={150} tone="ink" />
               <i className="ds-tsk-av av1" />
               <i className="ds-tsk-av av2" />
               <i className="ds-tsk-av av3" />
-              <span className="ds-tsk-btn" />
+              <span className="ds-tsk-ver">第 3 版</span>
             </div>
-            <Tag name="项目头" />
+            <div className="ds-tsk-headr">
+              <span className="ds-tsk-hbtn" />
+              <i className="ds-tsk-hsep" />
+              <span className="ds-tsk-count">3</span>
+              <span className="ds-tsk-hbtn" />
+              <span className="ds-tsk-hbtn" />
+              <span className="ds-tsk-more">···</span>
+            </div>
+            <Tag name="项目页头" dim="48" />
           </div>
           <div
             className="ds-tsk-body"
@@ -253,52 +284,55 @@ export function TemplateSketch({
               </div>
             ) : left.length ? (
               <div className="ds-tsk-col">
-                {left.map((p) => (
-                  <div key={p} className="ds-tsk-sec">
-                    <small>{PANEL_ZH[p] ?? p}</small>
-                    {p === "stages" ? <StagesPanel /> : <ArtifactsPanel />}
-                  </div>
-                ))}
+                {left
+                  .filter((p) => !(p === "artifacts" && left.includes("stages")))
+                  .map((p) => (
+                    <div key={p} className="ds-tsk-sec">
+                      <small>{PANEL_ZH[p] ?? p}</small>
+                      {p === "stages" ? (
+                        <StagesPanel files={left.includes("artifacts")} />
+                      ) : (
+                        <ArtifactsPanel />
+                      )}
+                    </div>
+                  ))}
                 <Tag name="左栏" dim="260" ids={left.join(" · ")} />
               </div>
             ) : null}
+            {/* 主区：灰底里只有一张白纸，四边 12；标题行在纸里 */}
             <div className="ds-tsk-main">
-              {chat ? (
-                <div className="ds-tsk-flowbar">
-                  {["需求", "生成", "试用"].map((x, i) => (
-                    <span key={x} className={i === 2 ? "on" : ""}>
-                      {x}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
               <div className="ds-tsk-sheet">
+                <div className="ds-tsk-vtitle">
+                  {chat ? (
+                    <span className="ds-tsk-stagechip">
+                      <b>生成</b>已完成
+                    </span>
+                  ) : (
+                    <Bar w={120} tone="ink" />
+                  )}
+                  <span className="ds-tsk-grow" />
+                  <span className="ds-tsk-vpager">‹ v3 / 3 ›</span>
+                  <span className="ds-tsk-vchip">@Rondo</span>
+                </div>
                 <Viewer id={t.id} />
               </div>
               <Tag name="主区" dim="≥ 400" />
             </div>
             {right.length ? (
               <div className="ds-tsk-col">
-                {right.length > 1 ? (
-                  <div className="ds-tsk-tabs">
-                    {right.map((p, i) => (
-                      <span key={p} className={i === 0 ? "on" : ""}>
-                        {PANEL_ZH[p] ?? p}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <small className="ds-tsk-sectitle">{PANEL_ZH[right[0] ?? ""] ?? right[0]}</small>
-                )}
-                <ThreadCards />
-                <Tag name="右栏" dim="352" ids={right.join(" · ")} />
+                <div className="ds-tsk-tabs">
+                  {right.map((p, i) => (
+                    <span key={p} className={i === 0 ? "on" : ""}>
+                      {PANEL_ZH[p] ?? p}
+                      {p === "threads" ? " 3" : ""}
+                    </span>
+                  ))}
+                  {merged ? <span className="ds-tsk-unres">未解决 3</span> : null}
+                </div>
+                <RailChat />
+                <Tag name="右栏" dim="352" ids={rightRaw.join(" · ") || "chat"} bottom />
               </div>
             ) : null}
-          </div>
-          <div className="ds-tsk-turn">
-            <span className="ds-tsk-chip ok wide" />
-            <Bar w={240} tone="faint" />
-            <Tag name="回合栏" />
           </div>
         </div>
       </div>
