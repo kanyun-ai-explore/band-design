@@ -18,6 +18,10 @@ const ROLES: { name: string; use: string; sample: string; mono?: boolean }[] = [
   { name: "meta", use: "状态 chip、说明文字、意见卡抬头", sample: "待确认 · 2 分钟前" },
   { name: "caption", use: "标签、文件路径、提示", sample: "src/pages/index.html", mono: true },
   { name: "badge", use: "意见编号、计数", sample: "12" },
+  { name: "doc-h1", use: "文档阅读的一级标题（只在正文里）", sample: "春季读书会海报" },
+  { name: "doc-h2", use: "文档阅读的二级标题", sample: "想要的感觉" },
+  { name: "doc-h3", use: "文档阅读的三级标题", sample: "三段文案" },
+  { name: "doc", use: "文档阅读的正文：Markdown、长说明", sample: "安静、不催促，像周末午后路过阅览室。" },
 ];
 
 // tokens.css 与这张表必须一一对应：多一档、少一档、改了名都报错，不让首页的档数和表对不上。
