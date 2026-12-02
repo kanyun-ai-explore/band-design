@@ -427,10 +427,14 @@ function Head({ b }: { b: Block }) {
         </i>
       </div>
       <div className={k("hz cur")}>
-        {/* 页头的三颗按钮画成纯文字块，不露图标（示意图只表示位置和分量） */}
+        {/* 照产品：「提意见」一颗按钮，竖线，「未解决数 ⌄」一颗；按钮画成按钮大小的块，不露图标 */}
         <Ctl cls="ghost comment">
           <i className={k("ln t")} />
+        </Ctl>
+        <i className={k("hsep")} />
+        <Ctl cls="ghost count">
           <i className={k("badge")}>4</i>
+          <Icon icon={ChevronDown} />
         </Ctl>
       </div>
       <div className={k("hz proj")}>

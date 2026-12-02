@@ -1491,16 +1491,39 @@
     flex: none;
   }
 }
-/* 页头的「提意见」「分享」「资料库」是按钮：示意块按按钮的高（控件档 --h）画，不是一根细文字条 */
+/* 页头右边照产品排：提意见 | 未解决数 ⌄ · 分享 · 资料库 · ⋯。按钮画成按钮大小的块（高 --h、左右内边距 12），
+   字是块里的一根字条；按钮之间留 --space-1，最右的 ⋯ 和纸边留 --space-3 */
+.ds-lm .ds-lm-k-head .ds-lm-hz.ds-lm-cur,
+.ds-lm .ds-lm-k-head .ds-lm-hz.ds-lm-proj {
+  gap: var(--space-1);
+  padding-right: 0;
+  margin-right: 0;
+  box-shadow: none;
+}
 .ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-ghost {
-  padding: 0;
+  height: var(--h);
+  padding: 0 var(--space-3);
+  border-radius: var(--r);
+  background: var(--fill);
 }
 .ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-ghost .ds-lm-ln.ds-lm-t {
-  width: 72px;
-  height: var(--h);
-  border-radius: var(--r);
-  background: var(--fill-2);
+  width: 44px;
+  height: 8px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  opacity: 0.5;
 }
-.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-comment .ds-lm-badge {
-  margin-left: calc(-1 * var(--space-5));
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-count {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: none;
+}
+.ds-lm .ds-lm-hsep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--rule-strong);
+}
+.ds-lm .ds-lm-k-head .ds-lm-in {
+  padding-right: var(--space-3);
 }

@@ -208,7 +208,7 @@ export const SCENES: Scene[] = [
       "宽档：侧栏、项目页头、流程栏、主区、对话并排，主区一张白纸。页头只有一行 48，分身份、当前产物、项目三区，「提意见」固定在当前产物区。",
     frame: { w: W, h: H },
     blocks: desktop(),
-    marks: [{ x: 1116, y: 34, text: "提意见：任何宽度都在这里", side: "right" }],
+    marks: [{ x: 1068, y: 34, text: "提意见：任何宽度都在这里", side: "right" }],
   },
   {
     id: "working",
