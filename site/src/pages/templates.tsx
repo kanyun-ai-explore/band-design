@@ -1,5 +1,6 @@
 /** 模板：用组件拼好的整页。结构照参考站的模板区：一张卡一个模板，点进去是整页预览加用了哪些组件。 */
 import { Crumbs } from "../crumbs";
+import { VersionPager } from "band-design";
 import { useState } from "react";
 import { BLOCKS, type Block, shotsOf } from "../blocks";
 import { useTheme } from "../theme";
@@ -203,12 +204,28 @@ export function TemplatesNav({ route }: { route: string }) {
 
 /** 每个工坊模板用到的锁定区块：意见卡跟右栏 threads 走，回合栏每页都有，版本在项目头，参数表单跟阶段走。 */
 const LOCKED_OF: Record<LayoutTemplate["id"], readonly Block["id"][]> = {
-  review: ["comment", "turn", "version"],
-  chat: ["turn", "version"],
-  staged: ["comment", "turn", "params"],
-  storyboard: ["comment", "turn", "version"],
-  "app-walk": ["comment", "turn", "version"],
+  review: ["comment", "version"],
+  chat: ["version"],
+  staged: ["comment", "params"],
+  storyboard: ["comment", "version"],
+  "app-walk": ["comment", "version"],
 };
+
+/** 版本切换直接用已发布的 VersionPager 画：最新版、看旧版两种状态各一台。 */
+function VersionStateStage({ state }: { state: string }) {
+  const old = state === "old";
+  return (
+    <div className="ds-stage ds-stage-inline ds-locked-live">
+      <VersionPager
+        count={3}
+        index={old ? 1 : 3}
+        label={old ? "v1" : "v3"}
+        onChange={() => {}}
+        latest={old ? { label: "v3", onSelect: () => {} } : undefined}
+      />
+    </div>
+  );
+}
 
 function LockedBlocks({ t }: { t: LayoutTemplate }) {
   const [theme] = useTheme();
@@ -221,13 +238,23 @@ function LockedBlocks({ t }: { t: LayoutTemplate }) {
           <p className="ds-muted">{b.blurb}</p>
           <div className="ds-locked-states">
             {b.states.map((s) => {
+              const label = (
+                <figcaption className="ds-state-label">
+                  <b>{s.zh}</b>
+                  <span>{s.note}</span>
+                </figcaption>
+              );
+              if (b.mode === "render")
+                return (
+                  <figure key={s.id}>
+                    {label}
+                    <VersionStateStage state={s.id} />
+                  </figure>
+                );
               const shots = shotsOf(b.id, s.id);
               return (
                 <figure key={s.id}>
-                  <figcaption className="ds-state-label">
-                    <b>{s.zh}</b>
-                    <span>{s.note}</span>
-                  </figcaption>
+                  {label}
                   <div className="ds-blockframe">
                     <img
                       src={theme === "dark" ? shots.dark : shots.light}
