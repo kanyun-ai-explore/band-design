@@ -1541,3 +1541,19 @@
   padding-bottom: var(--space-2);
   box-shadow: inset 0 -1px 0 var(--rule);
 }
+/* 页头一整排在 48 高里垂直居中；左边工坊图标、头像和右边的按钮块同一个高（24），横着拉一条线是齐的 */
+.ds-lm .ds-lm-blk.ds-lm-k-head .ds-lm-in {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 100%;
+}
+.ds-lm .ds-lm-k-head .ds-lm-ws,
+.ds-lm .ds-lm-k-head .ds-lm-avs i {
+  width: 24px;
+  height: 24px;
+}
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-ghost,
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-icon {
+  height: 24px;
+}
