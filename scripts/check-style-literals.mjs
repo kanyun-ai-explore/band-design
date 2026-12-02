@@ -7,13 +7,14 @@
 // - 比基线少：也判红，提示跑 `node scripts/check-style-literals.mjs --update` 把基线降下来，免得省下的名额被后来的字面值悄悄占回去。
 // - 基线里有、磁盘上没了的文件：同上，要更新基线。
 //
-// 扫 git 跟踪的 site/src 下的 .css。注释不算。四类：
+// 扫 git 跟踪的 site/src 下的 .css，用 postcss 解析，只看声明（注释、选择器不算）。四类：
 // - color：#rgb / #rrggbb / #rrggbbaa，rgb( rgba( hsl( hsla( 后面直接跟数字的写法；
 // - font：font-size 或 font 简写里的 px / rem 数值；
 // - space：margin、padding、gap、inset、top/right/bottom/left 里的 px 数值（0 不算）；
 // - radius：border-radius 里的 px 数值（0 不算；999px 一类的「全圆」照算，用 --r-* 或 50% 以外的写法要有理由）。
 // 示意图（按真实像素画、整体缩放）同样计数，进基线；以后要放行再单独加白名单，不在这里默认放过。
 import { execFileSync } from "node:child_process";
+import postcss from "postcss";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,11 +22,6 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASELINE = resolve(root, "scripts/style-literals-baseline.json");
 export const KINDS = ["color", "font", "space", "radius"];
-
-/** 去掉块注释，保留换行（行号不变）。 */
-export function stripComments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
-}
 
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]/g;
 // 带符号：`-8px` 也算；前面紧挨字母、点、连字符的（标识符里的数字）不算
@@ -49,30 +45,22 @@ export function declHits(prop, value) {
   return out;
 }
 
-/** 一份样式表按类的计数，和每处命中的行号（给报错用）。 */
+/** 一份样式表按类的计数，和每处命中的行号（给报错用）。用 postcss 解析：注释、选择器、@规则的前半都不是声明，
+ * 值里带花括号的自定义属性（`--x: { … }`）也照样是一条声明。 */
 export function count(text) {
   const totals = { color: 0, font: 0, space: 0, radius: 0 };
   const where = [];
-  // 按 `{` `}` `;` 切段：后面跟着 `{` 的是选择器或 @规则的前半，不是声明（选择器里的冒号、#id 都不算）；
-  // 其余段里第一个冒号前是属性、后面是值（值可以跨行，比如多层 box-shadow）
-  const src = stripComments(text);
-  const lines = src.split("\n");
-  const seg = /[^{};]+/g;
-  for (const m of src.matchAll(seg)) {
-    const end = m.index + m[0].length;
-    if (src[end] === "{") continue;
-    const d = /^\s*(--[\w-]+|[a-zA-Z-]+)\s*:([\s\S]*)$/.exec(m[0]);
-    if (!d) continue;
-    const h = declHits(d[1], d[2]);
-    const start = m.index + m[0].indexOf(d[1]);
-    const line = src.slice(0, start).split("\n").length;
+  const lines = text.split("\n");
+  postcss.parse(text).walkDecls((d) => {
+    const h = declHits(d.prop, d.value);
+    const line = d.source?.start?.line ?? 0;
     for (const k of KINDS) {
       if (h[k]) {
         totals[k] += h[k];
         where.push({ line, kind: k, text: (lines[line - 1] ?? "").trim().slice(0, 100) });
       }
     }
-  }
+  });
   return { totals, where };
 }
 

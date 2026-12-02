@@ -68,3 +68,8 @@ a:hover{color:#fff}`;
   assert.deepEqual(count(css).totals, { color: 1, font: 0, space: 0, radius: 0 });
   assert.equal(count(css).where[0].line, 2);
 });
+
+test("值里带花括号的自定义属性仍是一条声明，里面的颜色照算", () => {
+  const css = `.a { --theme: #fff { nested: var(--ink) }; color: var(--ink); }`;
+  assert.equal(count(css).totals.color, 1);
+});
