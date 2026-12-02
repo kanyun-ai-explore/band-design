@@ -47,7 +47,9 @@ function Acts({ b }: { b: number }): ReactNode {
       </div>
     );
   let main: ReactNode;
-  if (b < 13) main = <span className="chip s-running">Rondo 在改</span>;
+  // 发布后到 Rondo 开工之前（第 6、7 拍）是「已交给 Rondo」，和意见编号、步骤条、对话里还没出卡片对得上
+  if (b < 8) main = <span className="chip s-queued">已交给 Rondo</span>;
+  else if (b < 13) main = <span className="chip s-running">Rondo 在改</span>;
   else if (b < 18)
     main = (
       <>
