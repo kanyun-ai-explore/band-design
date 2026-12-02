@@ -1,0 +1,140 @@
+{
+  "site/src/demo/next.css": {
+    "color": 33,
+    "font": 6,
+    "space": 211,
+    "radius": 24
+  },
+  "site/src/demos/demos.css": {
+    "color": 0,
+    "font": 0,
+    "space": 21,
+    "radius": 1
+  },
+  "site/src/embeds/demo-colors.css": {
+    "color": 0,
+    "font": 5,
+    "space": 11,
+    "radius": 1
+  },
+  "site/src/embeds/demo-lineup.css": {
+    "color": 0,
+    "font": 5,
+    "space": 14,
+    "radius": 1
+  },
+  "site/src/embeds/demo-rehearsal.css": {
+    "color": 0,
+    "font": 14,
+    "space": 31,
+    "radius": 3
+  },
+  "site/src/embeds/demo-ring.css": {
+    "color": 0,
+    "font": 4,
+    "space": 11,
+    "radius": 1
+  },
+  "site/src/embeds/demo-tempo.css": {
+    "color": 0,
+    "font": 9,
+    "space": 14,
+    "radius": 2
+  },
+  "site/src/embeds/foundations-wall.css": {
+    "color": 2,
+    "font": 0,
+    "space": 31,
+    "radius": 2
+  },
+  "site/src/embeds/genres.css": {
+    "color": 0,
+    "font": 3,
+    "space": 5,
+    "radius": 0
+  },
+  "site/src/embeds/instruments.css": {
+    "color": 1,
+    "font": 2,
+    "space": 7,
+    "radius": 0
+  },
+  "site/src/embeds/layout-morph.css": {
+    "color": 23,
+    "font": 22,
+    "space": 168,
+    "radius": 63
+  },
+  "site/src/embeds/live-demo.css": {
+    "color": 0,
+    "font": 1,
+    "space": 2,
+    "radius": 0
+  },
+  "site/src/embeds/logos.css": {
+    "color": 3,
+    "font": 1,
+    "space": 5,
+    "radius": 0
+  },
+  "site/src/embeds/spec-fig.css": {
+    "color": 1,
+    "font": 17,
+    "space": 59,
+    "radius": 9
+  },
+  "site/src/embeds/status-glyphs.css": {
+    "color": 0,
+    "font": 0,
+    "space": 15,
+    "radius": 1
+  },
+  "site/src/embeds/tokens.css": {
+    "color": 0,
+    "font": 2,
+    "space": 8,
+    "radius": 1
+  },
+  "site/src/embeds/type-scale.css": {
+    "color": 0,
+    "font": 0,
+    "space": 7,
+    "radius": 0
+  },
+  "site/src/page-system.css": {
+    "color": 0,
+    "font": 0,
+    "space": 36,
+    "radius": 1
+  },
+  "site/src/pages/home.css": {
+    "color": 0,
+    "font": 16,
+    "space": 46,
+    "radius": 6
+  },
+  "site/src/pages/rule-thumbs.css": {
+    "color": 0,
+    "font": 2,
+    "space": 35,
+    "radius": 10
+  },
+  "site/src/pages/template-sketch.css": {
+    "color": 0,
+    "font": 13,
+    "space": 56,
+    "radius": 20
+  },
+  "site/src/patterns/patterns.css": {
+    "color": 1,
+    "font": 2,
+    "space": 156,
+    "radius": 6
+  },
+  "site/src/site.css": {
+    "color": 0,
+    "font": 1,
+    "space": 168,
+    "radius": 2
+  }
+}
