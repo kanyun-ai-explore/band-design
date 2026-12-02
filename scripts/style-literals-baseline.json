@@ -60,10 +60,10 @@
     "radius": 0
   },
   "site/src/embeds/layout-morph.css": {
-    "color": 23,
-    "font": 22,
-    "space": 168,
-    "radius": 63
+    "color": 2,
+    "font": 7,
+    "space": 87,
+    "radius": 42
   },
   "site/src/embeds/live-demo.css": {
     "color": 0,
@@ -109,27 +109,33 @@
   },
   "site/src/pages/home.css": {
     "color": 0,
-    "font": 16,
-    "space": 46,
+    "font": 14,
+    "space": 44,
     "radius": 6
   },
   "site/src/pages/rule-thumbs.css": {
     "color": 0,
-    "font": 2,
-    "space": 35,
-    "radius": 10
+    "font": 0,
+    "space": 26,
+    "radius": 6
   },
   "site/src/pages/template-sketch.css": {
     "color": 0,
     "font": 13,
     "space": 56,
-    "radius": 20
+    "radius": 18
   },
   "site/src/patterns/patterns.css": {
     "color": 1,
     "font": 2,
     "space": 156,
     "radius": 6
+  },
+  "site/src/patterns/project-header.css": {
+    "color": 0,
+    "font": 0,
+    "space": 40,
+    "radius": 1
   },
   "site/src/site.css": {
     "color": 0,
