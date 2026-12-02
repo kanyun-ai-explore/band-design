@@ -2,7 +2,7 @@
   "site/src/demo/next.css": {
     "color": 33,
     "font": 6,
-    "space": 211,
+    "space": 216,
     "radius": 24
   },
   "site/src/demos/demos.css": {
@@ -26,13 +26,13 @@
   "site/src/embeds/demo-rehearsal.css": {
     "color": 0,
     "font": 14,
-    "space": 31,
+    "space": 32,
     "radius": 3
   },
   "site/src/embeds/demo-ring.css": {
     "color": 0,
     "font": 4,
-    "space": 11,
+    "space": 12,
     "radius": 1
   },
   "site/src/embeds/demo-tempo.css": {
@@ -62,7 +62,7 @@
   "site/src/embeds/layout-morph.css": {
     "color": 2,
     "font": 7,
-    "space": 87,
+    "space": 88,
     "radius": 42
   },
   "site/src/embeds/live-demo.css": {
@@ -80,7 +80,7 @@
   "site/src/embeds/spec-fig.css": {
     "color": 1,
     "font": 17,
-    "space": 59,
+    "space": 61,
     "radius": 9
   },
   "site/src/embeds/status-glyphs.css": {
@@ -110,7 +110,7 @@
   "site/src/pages/home.css": {
     "color": 0,
     "font": 14,
-    "space": 44,
+    "space": 50,
     "radius": 6
   },
   "site/src/pages/rule-thumbs.css": {
@@ -122,13 +122,13 @@
   "site/src/pages/template-sketch.css": {
     "color": 0,
     "font": 13,
-    "space": 56,
+    "space": 63,
     "radius": 18
   },
   "site/src/patterns/patterns.css": {
     "color": 1,
     "font": 2,
-    "space": 156,
+    "space": 169,
     "radius": 6
   },
   "site/src/patterns/project-header.css": {

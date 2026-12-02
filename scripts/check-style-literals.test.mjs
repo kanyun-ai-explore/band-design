@@ -54,3 +54,17 @@ test("对照基线：多了判红，少了也要更新基线", () => {
   const added = compare({ "b.css": { color: 0, font: 1, space: 0, radius: 0 } }, {});
   assert.equal(added[0].up, true);
 });
+
+test("负数也算：-8px 是间距字面值，标识符里的数字不算", () => {
+  assert.equal(declHits("margin-left", "-8px").space, 1);
+  assert.equal(declHits("top", "-2px").space, 1);
+  assert.equal(declHits("margin", "0 -0px").space, 0);
+  assert.equal(declHits("padding", "var(--a-8px)").space, 0);
+});
+
+test("选择器不是声明：@media 里紧跟 { 的 a:has(#abc) 不算颜色", () => {
+  const css = `@media (min-width: 600px) { a:has(#abc) { color: var(--ink); } }
+a:hover{color:#fff}`;
+  assert.deepEqual(count(css).totals, { color: 1, font: 0, space: 0, radius: 0 });
+  assert.equal(count(css).where[0].line, 2);
+});

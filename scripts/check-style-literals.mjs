@@ -28,7 +28,8 @@ export function stripComments(text) {
 }
 
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]/g;
-const PX = /(?<![\w.-])(\d*\.?\d+)(px|rem)\b/g;
+// 带符号：`-8px` 也算；前面紧挨字母、点、连字符的（标识符里的数字）不算
+const PX = /(?<![\w.-])-?(\d*\.?\d+)(px|rem)\b/g;
 
 /** 一条声明 `prop: value` 里的字面值，按类数。 */
 export function declHits(prop, value) {
@@ -52,12 +53,18 @@ export function declHits(prop, value) {
 export function count(text) {
   const totals = { color: 0, font: 0, space: 0, radius: 0 };
   const where = [];
-  // 按整份文本找声明（值可以跨行，比如多层 box-shadow），声明必须紧跟在 `{` 或 `;` 后面，选择器里的冒号不算
+  // 按 `{` `}` `;` 切段：后面跟着 `{` 的是选择器或 @规则的前半，不是声明（选择器里的冒号、#id 都不算）；
+  // 其余段里第一个冒号前是属性、后面是值（值可以跨行，比如多层 box-shadow）
   const src = stripComments(text);
   const lines = src.split("\n");
-  for (const m of src.matchAll(/(?:^|[{;])\s*(--[\w-]+|[a-zA-Z-]+)\s*:\s*([^;{}]*)/g)) {
-    const h = declHits(m[1], m[2]);
-    const start = m.index + m[0].indexOf(m[1]);
+  const seg = /[^{};]+/g;
+  for (const m of src.matchAll(seg)) {
+    const end = m.index + m[0].length;
+    if (src[end] === "{") continue;
+    const d = /^\s*(--[\w-]+|[a-zA-Z-]+)\s*:([\s\S]*)$/.exec(m[0]);
+    if (!d) continue;
+    const h = declHits(d[1], d[2]);
+    const start = m.index + m[0].indexOf(d[1]);
     const line = src.slice(0, start).split("\n").length;
     for (const k of KINDS) {
       if (h[k]) {
