@@ -102,7 +102,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-3) 0 var(--space-4);
-  box-shadow: inset 0 -1px 0 var(--rule);
 }
 .ds-tsk-head .ds-tsk-tag {
   top: 50%;
@@ -316,8 +315,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  box-shadow: inset 0 -1px 0 var(--rule);
 }
 .ds-tsk-grow {
   flex: 1;
