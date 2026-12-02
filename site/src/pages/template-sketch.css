@@ -323,7 +323,13 @@
   font: 500 var(--fs-ui) var(--font);
   color: var(--ink);
 }
-.ds-tsk-vchip,
+.ds-tsk-vchip {
+  padding: 0 var(--space-2);
+  border-radius: var(--r-sm);
+  font: 500 var(--fs-meta) / 1.8 var(--font);
+  color: var(--muted);
+  background: var(--fill-2);
+}
 /* 流程条：灰底上、纸的上方，和纸隔 12 */
 .ds-tsk-main.strip {
   grid-template-rows: auto minmax(0, 1fr);
