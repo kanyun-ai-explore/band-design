@@ -10,7 +10,7 @@
 .ds-dt .ds-dt-metro {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-dt .ds-dt-cell {
   width: 40px;
@@ -20,7 +20,7 @@
   border-radius: 10px;
   background: var(--fill);
   color: var(--muted);
-  font: 600 14px / 1 var(--mono);
+  font: 600 var(--fs-body) / 1 var(--mono);
   transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease), transform
     var(--sixteenth) var(--ease);
 }
@@ -35,7 +35,7 @@
 }
 .ds-dt .ds-dt-bpm {
   margin-left: auto;
-  font: 500 13px var(--mono);
+  font: 500 var(--fs-ui) var(--mono);
   color: var(--muted);
 }
 .ds-dt .ds-dt-values {
@@ -49,7 +49,7 @@
   margin: 0;
   display: grid;
   grid-template-columns: minmax(0, 11.5em) minmax(0, 8em) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
 }
 .ds-dt .ds-dt-nm {
@@ -57,15 +57,15 @@
   gap: 1px;
 }
 .ds-dt .ds-dt-nm b {
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 600;
 }
 .ds-dt .ds-dt-nm code {
-  font: 12px var(--mono);
+  font: var(--fs-meta) var(--mono);
   color: var(--muted);
 }
 .ds-dt .ds-dt-use {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dt .ds-dt-track {
@@ -82,7 +82,7 @@
   height: 10px;
   border-radius: 50%;
   background: var(--ink);
-  animation: ds-dt-slide 1s var(--ease) infinite alternate;
+  animation: ds-dt-slide calc(var(--beat) * 2) var(--ease) infinite alternate;
 }
 @keyframes ds-dt-slide {
   to {
@@ -92,7 +92,7 @@
 .ds-dt .ds-dt-live {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .ds-dt .ds-dt-slot {
   min-height: 104px;
@@ -100,12 +100,12 @@
   background: var(--sunk);
   display: grid;
   place-items: center;
-  padding: 12px;
+  padding: var(--space-3);
 }
 .ds-dt .ds-dt-pop {
   width: min(220px, 100%);
-  padding: 10px 12px;
-  gap: 4px;
+  padding: 10px var(--space-3);
+  gap: var(--space-1);
   opacity: 0;
   transform: translateY(6px) scale(0.97);
   transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
@@ -116,24 +116,24 @@
 }
 .ds-dt .ds-dt-pop p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-body);
 }
 .ds-dt .ds-dt-pop .ds-dt-tm {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
 }
 .ds-dt .ds-dt-meter {
   grid-auto-flow: column;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dt .ds-dt-rm {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dt .ds-dt-rm .ds-dt-dot {

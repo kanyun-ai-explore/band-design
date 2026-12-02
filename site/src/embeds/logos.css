@@ -2,13 +2,13 @@
 .ds-lg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  margin: 16px 0 24px;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-5);
 }
 .ds-lg figure {
   margin: 0;
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-lg .ds-lg-art {
   display: flex;
@@ -27,6 +27,6 @@
   background: #0d0f13;
 }
 .ds-lg figcaption {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
