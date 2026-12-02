@@ -12,43 +12,27 @@ import "./site.css";
 import "./page-system.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { HASH_ROUTES, href, legacyHash, pathOfHash, routeOf } from "./routes";
+import { href, legacyHash, routeOf } from "./routes";
 import { Shell } from "./shell";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("页面里没有 #root");
-const reactRoot = createRoot(root);
-if (HASH_ROUTES) {
-  // 单文件预览：#/pages/project 这样的地址选页面，换页回到顶上
-  const draw = () => {
-    const path = pathOfHash(location.hash);
-    reactRoot.render(
-      <StrictMode>
-        <Shell key={path} route={routeOf(path)} />
-      </StrictMode>,
-    );
-    window.scrollTo(0, 0);
-  };
-  window.addEventListener("hashchange", draw);
-  draw();
-} else {
-  const route = routeOf(location.pathname);
-  // 旧 VitePress 地址（/foundations/color.html、/views/、/identity 等）发的是同一份页面：把地址栏换成新路由，书签与分享出去的是新地址
-  const bare = (p: string) => p.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
-  if (route !== "404" && !route.startsWith("/preview") && bare(location.pathname) !== bare(href(route)))
-    history.replaceState(
-      null,
-      "",
-      href(route) + location.search + (location.hash || legacyHash(location.pathname)),
-    );
-  reactRoot.render(
-    <StrictMode>
-      <Shell route={route} />
-    </StrictMode>,
+const route = routeOf(location.pathname);
+// 旧 VitePress 地址（/foundations/color.html、/views/、/identity 等）发的是同一份页面：把地址栏换成新路由，书签与分享出去的是新地址
+const bare = (p: string) => p.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+if (route !== "404" && !route.startsWith("/preview") && bare(location.pathname) !== bare(href(route)))
+  history.replaceState(
+    null,
+    "",
+    href(route) + location.search + (location.hash || legacyHash(location.pathname)),
   );
-}
+createRoot(root).render(
+  <StrictMode>
+    <Shell route={route} />
+  </StrictMode>,
+);
 // 页面由脚本画出来，浏览器载入时按 #锚点 滚动的那一刻元素还不在：画完再滚一次（旧地址带过来的锚点也走这里）
-if (!HASH_ROUTES && location.hash) {
+if (location.hash) {
   const id = decodeURIComponent(location.hash.slice(1));
   let tries = 0;
   const go = () => {

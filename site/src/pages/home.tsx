@@ -4,10 +4,9 @@
  * 状态符号、布局、断点还没有可数的源头，先手写，改了要同步。
  */
 import tokens from "virtual:token-values";
-import { Icon } from "band-design";
-import { ArrowRight } from "lucide-react";
-import { useRef } from "react";
+import { type CSSProperties, useRef } from "react";
 import { LayoutMorph } from "../embeds/layout-morph";
+import { SCENES } from "../embeds/layout-scenes";
 import { useInView } from "../embeds/motion";
 import { href } from "../routes";
 import "./home.css";
@@ -19,28 +18,15 @@ const px = (re: RegExp) =>
 const radii = px(/^--r(-|$)/).sort((a, b) => a - b);
 const sizes = px(/^--fs-/).sort((a, b) => b - a);
 
-const controls = px(/^--control-h-(sm|md|lg)$/).sort((a, b) => a - b);
-
 const SCALE = [
   { n: colorTokens, unit: "个颜色令牌", note: "浅色、深色各一套值" },
   { n: sizes.length, unit: "档字号", note: `${sizes.at(-1)} 到 ${sizes[0]}，密处半像素一档` },
   { n: radii.length, unit: "档圆角", note: radii.join(" / ") },
-  { n: count(/^--(sixteenth|eighth|beat|bar)$/), unit: "个节拍时长", note: "125 到 2000ms，每分钟 120 拍" },
-  { n: controls.length, unit: "档控件高", note: `${controls.join(" / ")}，触屏 30 / 36 / 44` },
-  { n: 4, unit: "档主区宽度", note: "宽 · 中 · 窄 · 手机，按主区不按屏幕" },
-  { n: 3, unit: "种页面骨架", note: "集合页 · 阅读页 · 工作台" },
-  { n: 8, unit: "种状态符号", note: "侧栏、意见卡、对话同一套" },
-];
-
-/** 七条原则：骨架是 Band 的叙事，一支乐队围着同一份乐谱排练。全文在「页面 · 原则」。 */
-const PRINCIPLES = [
-  { t: "作品是主角", d: "产物拿最大的面积和最高的对比，页头、工具栏、侧栏往后退。主区是一张白纸。" },
-  { t: "提意见永远在同一个地方", d: "意见写在作品上；「提意见」固定在项目页头，任何宽度都不收、不挪。" },
-  { t: "一种颜色，一种含义", d: "蓝是 Agent 与焦点，琥珀是「需要你」，紫、绿、红是待确认、完成、失败。" },
-  { t: "最多一圈，远近分层", d: "桌、纸、浮、罩四层各一种阴影，从背景往里最多穿过一圈边框。" },
-  { t: "踩同一个节拍", d: "每分钟 120 拍：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节 2s。" },
-  { t: "一切皆插件，只用已有的件", d: "平台的面板也只用公开接口和 Band Design，缺的先补进 Band Design。" },
-  { t: "人人都能上台", d: "对比度过 WCAG AA；键盘、触屏、读屏同等；能撤的不确认，不可撤的先确认。" },
+  { n: count(/^--(sixteenth|eighth|beat|bar)$/), unit: "个节拍时长", note: "125 到 2000ms，♩ = 120" },
+  { n: 8, unit: "种状态符号", note: "侧栏、意见卡、回合栏同一套" },
+  { n: 4, unit: "种布局", note: "flow · chat · board · custom" },
+  { n: 2, unit: "个断点", note: "1280 收侧栏，860 换单栏" },
+  { n: SCENES.length, unit: "个界面场景", note: "首屏示意图逐个演示" },
 ];
 
 const PARTS = [
@@ -52,12 +38,12 @@ const PARTS = [
   {
     to: "/components",
     t: "组件",
-    d: "按钮与三档控件、表单、集合页、版本切换、对话与回合卡片、头像。每种状态、鼠标与触屏两档都画出来。",
+    d: "按钮、表单控件、标签页、头像、意见卡、状态符号。每种状态都画出来。",
   },
   {
     to: "/pages",
     t: "页面",
-    d: "七条原则，集合页、阅读页、工作台三种骨架，项目页的构成与屏幕适配，五种工坊整页与设置页，写插件时守的规矩。",
+    d: "项目页由哪几块组成、四种布局与宽度，五种工坊整页与设置页拿来当起点，写插件时守的规矩与设计清单。",
   },
 ];
 
@@ -95,20 +81,67 @@ export function HomePage() {
       </section>
 
       <section ref={principles} className={seen ? "ds-hm-principles ds-hm-seen" : "ds-hm-principles"}>
-        <h2>七条原则</h2>
-        <ol className="ds-hm-seven">
-          {PRINCIPLES.map((p, i) => (
-            <li key={p.t}>
-              <span className="ds-hm-n">{i + 1}</span>
-              <h3>{p.t}</h3>
-              <p>{p.d}</p>
-            </li>
-          ))}
-        </ol>
-        <a className="ds-hm-more" href={href("/pages/principles")}>
-          每条怎么看、怎么用、怎么自查
-          <Icon icon={ArrowRight} />
-        </a>
+        <h2>四条贯穿全站的原则</h2>
+        <div className="ds-hm-grid">
+          <article>
+            <div className="ds-hm-fig ds-hm-dots" aria-hidden="true">
+              <i style={{ "--c": "var(--accent)" } as CSSProperties} />
+              <i style={{ "--c": "var(--warn)" } as CSSProperties} />
+              <i style={{ "--c": "var(--wait)" } as CSSProperties} />
+              <i style={{ "--c": "var(--ok)" } as CSSProperties} />
+              <i style={{ "--c": "var(--bad)" } as CSSProperties} />
+            </div>
+            <h3>一种颜色，一种含义</h3>
+            <p>
+              蓝是 Agent 与焦点，琥珀是「需要你」，紫、绿、红是待确认、完成、失败。颜色不拿来装饰，看颜色就知道状态。
+            </p>
+          </article>
+          <article>
+            <div className="ds-hm-fig ds-hm-ring" aria-hidden="true">
+              <div className="ds-hm-bad">
+                <div>
+                  <div />
+                </div>
+              </div>
+              <div className="ds-hm-good">
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+            <h3>最多一圈</h3>
+            <p>
+              从页面背景往里看，最多穿过一圈闭合边框。只给能拿走或浮起的东西画圈，容器里的行靠间距分开。
+            </p>
+          </article>
+          <article>
+            <div className="ds-hm-fig ds-hm-beats" aria-hidden="true">
+              <i style={{ "--w": "6.25%" } as CSSProperties} />
+              <i style={{ "--w": "12.5%" } as CSSProperties} />
+              <i style={{ "--w": "25%" } as CSSProperties} />
+              <i style={{ "--w": "100%" } as CSSProperties} />
+            </div>
+            <h3>动效踩同一个节拍</h3>
+            <p>
+              ♩ = 120：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节
+              2s。系统要求减少动态时全部停下。
+            </p>
+          </article>
+          <article>
+            <div className="ds-hm-fig ds-hm-slots" aria-hidden="true">
+              <i />
+              <i className="ds-hm-on" />
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+            <h3>一切皆插件</h3>
+            <p>
+              项目页上每一块都是插件，平台自己的面板也只用公开接口。所以这份规范对平台和插件作者是同一份。
+            </p>
+          </article>
+        </div>
       </section>
 
       <section className="ds-hm-scale">
@@ -132,9 +165,7 @@ export function HomePage() {
             <a key={p.to} href={href(p.to)}>
               <b>{p.t}</b>
               <span>{p.d}</span>
-              <i aria-hidden="true">
-                <Icon icon={ArrowRight} />
-              </i>
+              <i aria-hidden="true">→</i>
             </a>
           ))}
         </div>

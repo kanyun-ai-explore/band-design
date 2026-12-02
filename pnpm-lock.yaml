@@ -12,11 +12,11 @@ importers:
         specifier: ^2.26.0
         version: 2.26.0
       '@kanyun-ai-infra/band-tokens':
-        specifier: ^0.1.6
-        version: 0.1.6
+        specifier: ^0.1.0
+        version: 0.1.0
       band-design:
-        specifier: ^0.0.10
-        version: 0.0.10(@types/react@19.3.0)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.0.7
+        version: 0.0.7(@types/react@19.3.0)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: 1.73.0
         version: 1.73.0(@types/react@19.3.0)(react@19.3.1)
@@ -350,8 +350,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@kanyun-ai-infra/band-contracts@0.1.17':
-    resolution: {integrity: sha512-2qDQOjaNSg70eYSklRBhkTIKm7zFoGukogtmV3SLPT63NrFuBi+6sO1I8Iqxp2y9euMCrf/ZYBT7ILVov4glow==}
+  '@kanyun-ai-infra/band-contracts@0.1.13':
+    resolution: {integrity: sha512-AqUp+JowZWGHTuY54DOntUroBsHT/HZiU3pGgerYOPQjEajLR9jKbzABsp71XKEjZ3ckhnHEvbtfFV4B3g/cLg==}
 
   '@kanyun-ai-infra/band-contracts@0.1.9':
     resolution: {integrity: sha512-/1tixHKu/z13mv34F3jnB8Jw/fOmXgjF2DGMTT5n5ldnjNBiZvS46AKudGTjRNOPi3zTmvCnJ1qcYk5xgXW74w==}
@@ -359,21 +359,17 @@ packages:
   '@kanyun-ai-infra/band-plugin-sdk@2.26.0':
     resolution: {integrity: sha512-NcQw1BIqoVwguSjtcYn7J5e653JoZI26oRji5NrkI/ElkATunplO1JNGn6vs0pDfEu9zyaXoel6zQrJEnMvowQ==}
 
-  '@kanyun-ai-infra/band-plugin-sdk@3.46.0':
-    resolution: {integrity: sha512-twSesYKuulXOyyRY3JerSA6p21a6utnREzJsyICFcOwWjkvY4kYUMg04L8sNQikTcHXzKi7V2B0JsHtUd1VLbw==}
+  '@kanyun-ai-infra/band-plugin-sdk@3.41.0':
+    resolution: {integrity: sha512-tWD1RI21iUf4isOKEbhX9sfTSUpWwE/6jIsIWUGur1e74G0DvVyHuzXpdNtjFf/8u4kpUxjoiQNBLejoV5L0aw==}
 
-  '@kanyun-ai-infra/band-tokens@0.1.6':
-    resolution: {integrity: sha512-GEiK9pKbF+z/O43Xr4ZLS7ud8xPPlSQjvLTwBTaZsjIW56mtJWST89a2OxLd2mF7TsNYCUbOEL9JurphFO/4ww==}
+  '@kanyun-ai-infra/band-tokens@0.1.0':
+    resolution: {integrity: sha512-XBq7AK1E8bwXAg2IHKbTSvR+C8Sq/6T6nWUToCaue3Fbf8zptw3Dz49xzw8NlXy+uwSgV43I0z5ijZIBw6tPLw==}
 
   '@mdit-vue/shared@2.1.4':
     resolution: {integrity: sha512-Axd8g2iKQTMuHcPXZH5JY3hbSMeLyoeu0ftdgMrjuPzHpJnWiPSAnA0dAx5NQFQqZkXHhyIrAssLSrOWjFmPKg==}
 
   '@mdit-vue/types@2.1.4':
     resolution: {integrity: sha512-QiGNZslz+zXUs2X8D11UQhB4KAMZ0DZghvYxa7+1B+VMLcDtz//XHpWbcuexjzE3kBXSxIUTPH3eSQCa0puZHA==}
-
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
 
   '@rolldown/pluginutils@1.0.0-beta.27':
     resolution: {integrity: sha512-+d0F4MKMCbeVUJwG96uQ4SgAznZNSq93I3V+9NHA4OpvqG8mRCpGdKmK8l/dl02h2CCDHwW2FqilnTyDcAnqjA==}
@@ -669,8 +665,8 @@ packages:
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
 
-  band-design@0.0.10:
-    resolution: {integrity: sha512-qbshFFyYeknTwCQM/qMumz1+x/j6upLm+GMSRHOMPeyw40v1HBrOHu4XqMss+gR0uGCydZb3oHCAoN0pt8AOcQ==}
+  band-design@0.0.7:
+    resolution: {integrity: sha512-SVyD6YJL2dPn9Vav3E4NKPLCwo9kuzx7GZj/nWN2HTPxnYGK9yPlyhO0q9wFivZHMp46dnCg9nAxUv/+nOqGBQ==}
     peerDependencies:
       lucide-react: 1.73.0
       react: ^19.0.0
@@ -1656,7 +1652,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kanyun-ai-infra/band-contracts@0.1.17':
+  '@kanyun-ai-infra/band-contracts@0.1.13':
     dependencies:
       zod: 4.6.7
 
@@ -1670,13 +1666,13 @@ snapshots:
       semver: 7.8.6
       zod: 4.6.7
 
-  '@kanyun-ai-infra/band-plugin-sdk@3.46.0':
+  '@kanyun-ai-infra/band-plugin-sdk@3.41.0':
     dependencies:
-      '@kanyun-ai-infra/band-contracts': 0.1.17
+      '@kanyun-ai-infra/band-contracts': 0.1.13
       semver: 7.8.6
       zod: 4.6.7
 
-  '@kanyun-ai-infra/band-tokens@0.1.6': {}
+  '@kanyun-ai-infra/band-tokens@0.1.0': {}
 
   '@mdit-vue/shared@2.1.4':
     dependencies:
@@ -1685,8 +1681,6 @@ snapshots:
       markdown-it: 14.3.3
 
   '@mdit-vue/types@2.1.4': {}
-
-  '@noble/hashes@1.8.0': {}
 
   '@rolldown/pluginutils@1.0.0-beta.27': {}
 
@@ -1960,11 +1954,10 @@ snapshots:
 
   asynckit@0.4.0: {}
 
-  band-design@0.0.10(@types/react@19.3.0)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  band-design@0.0.7(@types/react@19.3.0)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@kanyun-ai-infra/band-contracts': 0.1.17
-      '@kanyun-ai-infra/band-plugin-sdk': 3.46.0
-      '@noble/hashes': 1.8.0
+      '@kanyun-ai-infra/band-contracts': 0.1.13
+      '@kanyun-ai-infra/band-plugin-sdk': 3.41.0
       '@ui-sdk/core': 0.1.0-beta.3
       '@ui-sdk/react': 0.1.0-beta.3(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.73.0(@types/react@19.3.0)(react@19.3.1)
