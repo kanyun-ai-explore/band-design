@@ -6,6 +6,7 @@
  * 输入、单选、开关、勾选、按钮、徽标直接用 Band Design 已有的类，头像与工坊 icon 用 band-design 的真组件。
  * 演示数据全部虚构。
  */
+import { Crumbs } from "../crumbs";
 import { Avatar, WorkshopIcon } from "band-design";
 import {
   Bell,
@@ -1542,9 +1543,7 @@ export function DemoPage() {
 
   return (
     <article className={`ds-article ds-wide ds-demo${anno ? " is-anno" : ""}${paused ? " is-still" : ""}`}>
-      <p className="ds-crumb">
-        <a href={href("/")}>Band Design</a> / 整体演示
-      </p>
+      <Crumbs items={[{ label: "Band Design", to: "/" }]} current="整体演示" />
       <h1 className="ds-pagehead">
         整体演示<span className="ds-demo-draft">草案</span>
       </h1>

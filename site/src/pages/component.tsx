@@ -4,6 +4,7 @@
  * 变体与构成 → 状态 → API → 代码 → 何时用 / 何时不用 → 键盘与无障碍。
  * 槽位里的文字取自 md 的各节（按节名归槽），不改写；md 里没有的槽位不画。
  */
+import { Crumbs } from "../crumbs";
 import { type ReactNode, useEffect } from "react";
 import type { Chunk, ComponentDoc, DocSection, Example } from "../../doc-plugin";
 import { CopyButton, onMdCopy } from "../copy";
@@ -181,8 +182,8 @@ function PropsTable({ name }: { name: string }) {
       {rows.length === 0 ? (
         <p className="ds-muted">没有 props。</p>
       ) : (
-        <div className="ds-tablewrap">
-          <table className="ds-table">
+        <div className="tbl-wrap">
+          <table className="tbl ds-tbl-text">
             <thead>
               <tr>
                 <th>prop</th>
@@ -276,11 +277,7 @@ export function ComponentPage({ entry, doc }: { entry: Entry; doc: ComponentDoc 
     // biome-ignore lint/a11y/useKeyWithClickEvents: 只委托 md 代码块自带的复制按钮（本身是 button，键盘回车空格照样触发 click），不是给 article 加点击
     <article className="ds-article ds-detail" onClick={onMdCopy}>
       <header className="ds-pagehead">
-        <p className="ds-crumb">
-          <a href={href("/components")}>组件</a>
-          <span aria-hidden="true"> / </span>
-          {entry.group.zh}
-        </p>
+        <Crumbs items={[{ label: "组件", to: "/components" }, { label: entry.group.zh }]} current={doc.title} />
         <div className="ds-titlerow">
           <h1>{doc.title}</h1>
           {entry.name !== doc.title ? <code className="ds-en">{entry.name}</code> : null}

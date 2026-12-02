@@ -104,8 +104,8 @@
   "site/src/page-system.css": {
     "color": 0,
     "font": 0,
-    "space": 36,
-    "radius": 1
+    "space": 31,
+    "radius": 0
   },
   "site/src/pages/home.css": {
     "color": 0,
@@ -140,7 +140,7 @@
   "site/src/site.css": {
     "color": 0,
     "font": 1,
-    "space": 147,
+    "space": 145,
     "radius": 2
   }
 }

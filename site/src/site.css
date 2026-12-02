@@ -114,14 +114,14 @@ body {
   line-height: 1.7;
 }
 /* 正文链接；示例里的组件画自己的链接，不吃这一条 */
-.ds-article a:not(.ds-preview a, .ds-tile, .ds-card, .ds-stage a, .btn, .ds-slotnav a, .ds-demo-app a) {
+.ds-article a:not(.ds-preview a, .ds-tile, .ds-card, .ds-stage a, .btn, .ds-slotnav a, .ds-demo-app a, .crumbs a) {
   color: var(--accent-text);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
 }
-.ds-article a:not(.ds-preview a, .ds-tile, .ds-card, .ds-stage a, .btn, .ds-slotnav a, .ds-demo-app a):hover {
+.ds-article a:not(.ds-preview a, .ds-tile, .ds-card, .ds-stage a, .btn, .ds-slotnav a, .ds-demo-app a, .crumbs a):hover {
   text-decoration-color: currentColor;
 }
 .ds-lede {
@@ -201,24 +201,11 @@ body {
   background: var(--panel);
   box-shadow: 0 0 0 1px var(--rule);
 }
-.ds-tablewrap {
-  overflow-x: auto;
-}
-.ds-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-ui);
-}
-.ds-table th,
-.ds-table td {
-  text-align: left;
-  padding: 8px 10px;
-  box-shadow: inset 0 -1px 0 var(--rule);
+/* 表格用 Band Design 的 .tbl。props 表与缺口表的单元格里有会折行的类型和说明：
+   行高仍按 .tbl，上下补一档间距、顶对齐，折成两行时不贴边 */
+.tbl.ds-tbl-text td {
+  padding-block: var(--space-2);
   vertical-align: top;
-}
-.ds-table th {
-  color: var(--muted);
-  font-weight: 500;
 }
 .ds-group h2 {
   font-size: var(--fs-title);
@@ -378,7 +365,6 @@ kbd {
 .ds-filterbar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   margin: 28px 0 8px;
 }
 .ds-filterbar .seg {
@@ -388,23 +374,14 @@ kbd {
   width: 280px;
   max-width: 100%;
 }
+/* 卡片的外形（底、圆角、投影、悬停、焦点环）用 Band Design 的 .surface.interactive；
+   这里只把内边距收掉：缩略图贴边内缩 8、文字自带内边距 */
 .ds-card {
   display: grid;
-  border-radius: var(--r-xl);
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-  color: var(--ink);
-  text-decoration: none;
+  gap: 0;
+  padding: 0;
   overflow: hidden;
-  transition: box-shadow var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
-}
-.ds-card:hover {
-  box-shadow: var(--shadow-float-hover);
-  transform: translateY(-1px);
-}
-.ds-card:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+  text-decoration: none;
 }
 .ds-thumb {
   display: flex;

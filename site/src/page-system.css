@@ -1,9 +1,9 @@
 /*
  * 页面系统：全站各页型共用的一层（在 site.css 之后引入，覆盖各页各写各的那几处）。
  * - 正文列：每种页型同一个 1080 宽的列，在侧栏右边的区域里居中；成段的字在列里靠左、最宽 760。
- * - 页头：面包屑 → 标题（--fs-display）→ 导语（--fs-lead、--muted）→ 动作一排，所有页同一个。
+ * - 页头：面包屑（.crumbs）→ 标题（--fs-display）→ 导语（--fs-lead、--muted）→ 动作一排，所有页同一个。
  * - 两种面：样张台（真组件、截图：--panel 加一圈 --rule-strong）与说明图（--sunk，不描边）。
- * - 筛选：分组多时用按内容宽度的胶囊，搜索在上一行；整页示例画在纸面 --panel 上。
+ * - 筛选：搜索加工具栏下拉，用 Band Design 的 .field 与 .select；整页示例画在纸面 --panel 上。
  * - 内容卡片：总览墙一种卡，样张缩略图垫 --sunk、内缩 8。
  * - 表格撑满正文列；代码块一种。
  */
@@ -30,17 +30,9 @@
 }
 
 /* ===== 页头 ===== */
-.ds-crumb {
-  font-size: var(--fs-meta);
-  color: var(--muted);
-  margin: 0 0 10px;
-}
-.ds-crumb a {
-  color: var(--muted) !important;
-  text-decoration: none !important;
-}
-.ds-crumb a:hover {
-  color: var(--ink) !important;
+/* 面包屑用 Band Design 的 .crumbs（crumbs.tsx），这里只管它和标题之间的距离 */
+.ds-pagecrumbs {
+  margin: 0 0 var(--space-3);
 }
 .ds-article > h1,
 .ds-pagehead h1,
@@ -163,7 +155,6 @@
 }
 .ds-card-soon {
   opacity: 0.72;
-  box-shadow: inset 0 0 0 1px var(--rule);
   background: transparent;
 }
 .ds-card-soon .ds-cardname .chip {
@@ -261,34 +252,13 @@
   overflow-wrap: anywhere;
 }
 
-/* 筛选：分段控件只给少数几个、要等分的选项用；总览的分组一多（组件有十几个），
-   改成一排按内容宽度的小胶囊，自动折行，不垫整条灰底、不随列宽拉伸。
-   有搜索时搜索在上一行、胶囊在下一行，左边对齐。 */
+/* 筛选：搜索在前，分组用工具栏下拉（.select），控件都用 Band Design 原样，不改样式 */
 .ds-filterbar {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-.ds-filterbar > .seg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  background: none;
-  order: 2;
-}
-.ds-filterbar > .seg button {
-  padding: 3px 10px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--rule);
-}
-.ds-filterbar > .seg button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--panel);
-  box-shadow: none;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: flex-start;
 }
 .ds-filterbar > .ds-search {
-  order: 1;
   width: 360px;
   max-width: 100%;
 }
@@ -319,7 +289,7 @@
   outline: none;
 }
 .ds-card-stretch:has(.ds-card-link:focus-visible) {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 /* 锚点跳过来时不被 56 高的吸顶顶栏盖住 */

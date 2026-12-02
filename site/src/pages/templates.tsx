@@ -1,4 +1,5 @@
 /** 模板：用组件拼好的整页。结构照参考站的模板区：一张卡一个模板，点进去是整页预览加用了哪些组件。 */
+import { Crumbs } from "../crumbs";
 import { useState } from "react";
 import { BLOCKS, type Block, shotsOf } from "../blocks";
 import { useTheme } from "../theme";
@@ -63,7 +64,7 @@ function RuleCards({ group }: { group: string }) {
       {pages.map((p) => {
         const Thumb = RULE_THUMBS[p.route];
         return (
-          <a key={p.route} className="ds-card" href={href(p.route)}>
+          <a key={p.route} className="surface interactive ds-card" href={href(p.route)}>
             <div className="ds-thumb" inert>
               {Thumb ? <Thumb /> : null}
             </div>
@@ -118,11 +119,11 @@ function TemplateCards({ pick }: { pick: (t: TemplateCard) => boolean }) {
         );
         // 卡片是容器、链接拉满整卡：设置页的缩略图是真组件示例，自带链接，链接里不能再套链接
         return t.ready ? (
-          <div key={t.zh} className="ds-card ds-card-stretch">
+          <div key={t.zh} className="surface interactive ds-card ds-card-stretch">
             {body}
           </div>
         ) : (
-          <div key={t.zh} className="ds-card ds-card-soon">
+          <div key={t.zh} className="surface flat ds-card ds-card-soon">
             {body}
           </div>
         );
@@ -240,9 +241,7 @@ function LockedBlocks({ t }: { t: LayoutTemplate }) {
 export function SettingsTemplate() {
   return (
     <article className="ds-article ds-wide">
-      <p className="ds-crumb">
-        <a href={href("/pages")}>页面</a> / 常用页面
-      </p>
+      <Crumbs items={[{ label: "页面", to: "/pages" }, { label: "常用页面" }]} current="设置页" />
       <h1>设置页</h1>
       <p className="ds-lede">
         左边分区导航，右边页头加内容；内容只有列表、详情、新增三种形态。切到 390
@@ -315,9 +314,7 @@ export function LayoutTemplatePage({ t }: { t: LayoutTemplate }) {
   const byId = (id: LayoutTemplate["id"]) => LAYOUT_TEMPLATES.find((x) => x.id === id);
   return (
     <article className="ds-article ds-wide">
-      <p className="ds-crumb">
-        <a href={href("/pages")}>页面</a> / 工坊整页
-      </p>
+      <Crumbs items={[{ label: "页面", to: "/pages" }, { label: "工坊整页" }]} current={t.zh} />
       <h1>{t.zh}</h1>
       <p className="ds-lede">
         {t.blurb}。

@@ -4,6 +4,7 @@
  * 卡片就是整体演示（demo.tsx）的 FileCard，外壳、页头、项目页头直接取 patterns.tsx 的件，不另画。
  * 数据虚构。
  */
+import { Crumbs } from "../crumbs";
 import {
   Check,
   Ellipsis,
@@ -1354,9 +1355,13 @@ export function ContextDemoPage() {
   const t = tierOf(width);
   return (
     <article className={`ds-article ds-wide ds-demo ds-pm ds-cx${paused ? " is-still" : ""}`}>
-      <p className="ds-crumb">
-        <a href={href("/")}>Band Design</a> / <a href={href("/patterns")}>页面模式</a> / 项目 Context
-      </p>
+      <Crumbs
+        items={[
+          { label: "Band Design", to: "/" },
+          { label: "页面模式", to: "/patterns" },
+        ]}
+        current="项目 Context"
+      />
       <h1 className="ds-pagehead">
         项目 Context<span className="ds-demo-draft">待拍板</span>
       </h1>
