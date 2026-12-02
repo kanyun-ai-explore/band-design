@@ -61,14 +61,14 @@ export function tierOf(w: number) {
 
 /* ---------- 原则 ---------- */
 
-type Rule = { t: string; fig: PrincipleFig; img: string; look: string; feel: string; check: string };
+export type Rule = { t: string; fig: PrincipleFig; img: string; look: string; feel: string; check: string };
 
 /**
  * 一套原则，骨架是 Band 的叙事：一支乐队围着同一份乐谱排练。
  * 每条先是叙事里的那个画面（只给设计找思路，不进界面文字），再分「看起来」「用起来」两句，最后是自查办法。
  * 首页的四条（一种颜色一种含义、最多一圈、踩同一个节拍、一切皆插件）原样收在里面。
  */
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
   {
     t: "作品是主角",
     fig: "stage",

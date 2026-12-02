@@ -9,26 +9,6 @@
 .ds-lm *::after {
   box-sizing: border-box;
 }
-.ds-lm .ds-lm-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 18px;
-}
-.ds-lm .ds-lm-key {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--muted);
-  background: var(--fill);
-  transition: color var(--beat) var(--ease), background var(--beat) var(--ease);
-}
-.ds-lm .ds-lm-key.ds-lm-on {
-  color: var(--primary-ink);
-  background: var(--primary);
-}
 .ds-lm .ds-lm-wrap {
   position: relative;
   width: 100%;
@@ -92,7 +72,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   overflow: hidden;
 }
 .ds-lm .ds-lm-swap-enter-active,
@@ -103,20 +83,26 @@
 .ds-lm .ds-lm-swap-leave-to {
   opacity: 0;
 }
+/* 块名：图上唯一的一种标注，中性小签，块名在前、尺寸在后（画框像素，随图缩放） */
 .ds-lm .ds-lm-tag-l {
   position: absolute;
   z-index: 9;
-  right: 10px;
-  top: 10px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font: 600 19px / 26px var(--font);
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  right: var(--space-3);
+  top: var(--space-3);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 3px 10px;
+  border-radius: var(--r);
+  font: 500 16px / 24px var(--font);
+  color: var(--muted);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
   white-space: nowrap;
 }
 .ds-lm .ds-lm-tag-l b {
-  font: 500 17px var(--mono);
+  font: 500 var(--fs-lead) var(--mono);
+  color: var(--ink);
 }
 .ds-lm.ds-lm-small .ds-lm-tag-l {
   display: none;
@@ -157,16 +143,12 @@
   background: var(--muted);
   opacity: 0.55;
 }
-.ds-lm .ds-lm-ln.ds-lm-mono {
-  background: var(--fill-2);
-  height: 8px;
-}
 .ds-lm .ds-lm-ln.ds-lm-title {
   height: 20px;
   width: 34%;
   background: var(--ink);
   opacity: 0.8;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
 }
 .ds-lm .ds-lm-ln.ds-lm-acc {
   background: var(--accent);
@@ -217,19 +199,16 @@
 .ds-lm .ds-lm-w85 {
   width: 85%;
 }
-.ds-lm .ds-lm-w90 {
-  width: 90%;
-}
 .ds-lm .ds-lm-cap {
   height: 8px;
-  margin: 6px 0 2px 12px;
+  margin: 6px 0 2px var(--space-3);
   background: var(--fill-2);
 }
 
 /* 侧栏 */
 .ds-lm .ds-lm-k-side .ds-lm-in {
   padding: 22px 14px;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-lm .ds-lm-k-scrim {
   background: var(--scrim);
@@ -266,7 +245,7 @@
   display: flex;
   align-items: center;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 10px;
 }
 .ds-lm .ds-lm-row.ds-lm-active,
@@ -274,16 +253,12 @@
   background: var(--panel);
   box-shadow: var(--shadow-card);
 }
-.ds-lm .ds-lm-row.ds-lm-active .ds-lm-ln {
-  background: var(--ink);
-  opacity: 0.6;
-}
 .ds-lm .ds-lm-gh {
   display: flex;
   align-items: center;
   height: 26px;
-  margin-top: 12px;
-  padding: 0 12px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-3);
 }
 .ds-lm .ds-lm-gh .ds-lm-ln {
   height: 8px;
@@ -291,23 +266,6 @@
 }
 
 /* 侧栏收起后的顶行 */
-.ds-lm .ds-lm-k-mhead .ds-lm-in {
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: 0 10px;
-}
-.ds-lm .ds-lm-burger {
-  display: grid;
-  gap: 5px;
-  width: 22px;
-}
-.ds-lm .ds-lm-burger i {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--ink);
-  opacity: 0.7;
-}
 
 /* 项目头 */
 .ds-lm .ds-lm-k-head .ds-lm-in {
@@ -316,14 +274,6 @@
   grid-template-rows: auto auto;
   align-content: center;
   gap: 10px 22px;
-}
-.ds-lm .ds-lm-crumb {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.ds-lm .ds-lm-crumb .ds-lm-ln {
-  height: 8px;
 }
 .ds-lm .ds-lm-k-head .ds-lm-ln.ds-lm-title {
   width: 30%;
@@ -350,119 +300,39 @@
 .ds-lm .ds-lm-avs i:nth-child(3) {
   background: var(--av3);
 }
-.ds-lm .ds-lm-avs i.ds-lm-bot {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 9px var(--accent), 0 0 0 3px var(--panel);
-}
-.ds-lm .ds-lm-seg2 {
-  grid-row: 1 / 3;
-  grid-column: 3;
-  align-self: center;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-seg2 i {
-  width: 56px;
-  height: 26px;
-  border-radius: 7px;
-}
-.ds-lm .ds-lm-seg2 i.ds-lm-on {
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-in {
   grid-template-columns: 1fr auto;
   align-content: start;
-}
-.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-seg2 {
-  grid-row: 3;
-  grid-column: 1;
-  justify-self: start;
 }
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-head .ds-lm-avs {
   grid-row: 1 / 3;
 }
 
 /* 分段切换 */
-.ds-lm .ds-lm-k-seg .ds-lm-in {
-  flex-direction: row;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-k-seg span {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  font: 500 15px var(--font);
-  color: var(--muted);
-  transition: background var(--eighth) var(--ease);
-}
-.ds-lm .ds-lm-k-seg span.ds-lm-on {
-  color: var(--ink);
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
 
 /* 左栏：流程与产物 */
 .ds-lm .ds-lm-k-flow .ds-lm-in {
   gap: 10px;
-  padding: 6px 8px 0 0;
+  padding: 6px var(--space-2) 0 0;
 }
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-flow .ds-lm-in,
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-threads .ds-lm-in {
-  padding: 12px 16px;
-}
-.ds-lm .ds-lm-stage-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 46px;
-  padding: 0 12px;
-  border-radius: 10px;
-}
-.ds-lm .ds-lm-stage-row .ds-lm-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex: none;
-  box-shadow: inset 0 0 0 2px var(--rule-strong);
-}
-.ds-lm .ds-lm-stage-row.ds-lm-done .ds-lm-dot {
-  background: var(--ink);
-  box-shadow: none;
-  opacity: 0.85;
-}
-.ds-lm .ds-lm-stage-row.ds-lm-cur {
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-stage-row.ds-lm-cur .ds-lm-dot {
-  box-shadow: inset 0 0 0 2px var(--wait), inset 0 0 0 5px var(--panel), inset 0 0 0 9px var(--wait);
+  padding: var(--space-3) var(--space-4);
 }
 .ds-lm .ds-lm-gate {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--fill);
-}
-.ds-lm .ds-lm-go {
-  height: 26px;
-  border-radius: 7px;
-  background: var(--primary);
 }
 .ds-lm .ds-lm-art {
   display: flex;
   align-items: center;
   height: 34px;
-  padding: 0 12px;
-  border-radius: 8px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r);
 }
 .ds-lm .ds-lm-art.ds-lm-sel {
   background: var(--fill-2);
@@ -470,64 +340,14 @@
 
 /* 左栏：对话 */
 .ds-lm .ds-lm-k-chat .ds-lm-in {
-  gap: 16px;
+  gap: var(--space-4);
   padding-top: 6px;
-}
-.ds-lm .ds-lm-msg {
-  display: grid;
-  grid-template-columns: 22px 1fr;
-  gap: 8px 10px;
-  align-items: start;
-}
-.ds-lm .ds-lm-msg .ds-lm-av {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--av1);
-}
-.ds-lm .ds-lm-msg.ds-lm-bot .ds-lm-av {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 6px var(--accent);
-}
-.ds-lm .ds-lm-msg.ds-lm-bot .ds-lm-ln {
-  grid-column: 2;
-}
-.ds-lm .ds-lm-bub {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  justify-self: start;
-  width: 80%;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-bub .ds-lm-ln {
-  background: var(--fill-3);
-}
-.ds-lm .ds-lm-composer {
-  margin-top: auto;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  height: 96px;
-  padding: 18px;
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow-float);
-}
-.ds-lm .ds-lm-send {
-  align-self: flex-end;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--fill-3);
 }
 
 /* 主区 */
 .ds-lm .ds-lm-k-viewer,
 .ds-lm .ds-lm-k-board {
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--sunk);
 }
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-viewer {
@@ -538,65 +358,8 @@
   padding: 14px;
   gap: 14px;
 }
-.ds-lm .ds-lm-tool {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 34px;
-  flex: none;
-}
-.ds-lm .ds-lm-tool.ds-lm-low {
-  margin-top: 40px;
-}
-.ds-lm .ds-lm-tool .ds-lm-seg2 {
-  grid-row: auto;
-  padding: 3px;
-}
-.ds-lm .ds-lm-tool .ds-lm-seg2 i {
-  width: 44px;
-  height: 24px;
-}
-.ds-lm .ds-lm-ic {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 2px var(--fill-3);
-  flex: none;
-}
-.ds-lm .ds-lm-addr {
-  width: 140px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--panel);
-  flex: none;
-}
 .ds-lm .ds-lm-sp {
   flex: 1;
-}
-.ds-lm .ds-lm-pill2 {
-  width: 60px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--fill-2);
-  flex: none;
-}
-.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-addr,
-.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-pill2 + .ds-lm-pill2 {
-  display: none;
-}
-.ds-lm .ds-lm-page {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 28px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-.ds-lm .ds-lm-page .ds-lm-ln.ds-lm-title {
-  width: 40%;
 }
 .ds-lm .ds-lm-hero {
   height: 18%;
@@ -604,66 +367,6 @@
   border-radius: 10px;
   background: var(--accent-soft);
   flex: none;
-}
-.ds-lm .ds-lm-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  height: 22%;
-  min-height: 70px;
-  flex: none;
-}
-.ds-lm .ds-lm-cards i {
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 2px var(--fill-3);
-}
-.ds-lm .ds-lm-btns {
-  display: flex;
-  gap: 12px;
-}
-.ds-lm .ds-lm-btns i {
-  width: 110px;
-  height: 40px;
-  border-radius: 20px;
-  box-shadow: inset 0 0 0 2px var(--fill-3);
-}
-.ds-lm .ds-lm-btns i.ds-lm-ink {
-  background: var(--accent);
-  box-shadow: none;
-  opacity: 0.75;
-}
-.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-cards {
-  grid-template-columns: 1fr;
-  height: auto;
-}
-.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-cards i {
-  height: 70px;
-}
-.ds-lm .ds-lm-cols {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  min-height: 0;
-}
-.ds-lm .ds-lm-col {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.ds-lm .ds-lm-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
-.ds-lm .ds-lm-thumb {
-  height: 70px;
-  border-radius: 8px;
-  background: var(--accent-soft);
 }
 
 /* 流程条 */
@@ -675,10 +378,10 @@
 .ds-lm .ds-lm-step {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 150px;
   height: 30px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 15px;
   background: var(--panel);
   box-shadow: var(--shadow-card);
@@ -700,69 +403,11 @@
 }
 
 /* 右栏：意见 */
-.ds-lm .ds-lm-k-threads .ds-lm-in {
-  gap: 12px;
-}
-.ds-lm .ds-lm-k-threads .ds-lm-tabs {
-  display: flex;
-  gap: 10px;
-  padding: 4px 6px;
-}
-.ds-lm .ds-lm-k-threads .ds-lm-tabs > i {
-  display: grid;
-  place-items: center;
-  width: 70px;
-  height: 28px;
-  border-radius: 7px;
-}
-.ds-lm .ds-lm-k-threads .ds-lm-tabs > i.ds-lm-on {
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-k-threads .ds-lm-tabs .ds-lm-ln {
-  width: 60%;
-  height: 9px;
-}
-.ds-lm .ds-lm-th {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border-radius: 14px;
-  background: var(--fill);
-}
 .ds-lm .ds-lm-hd,
 .ds-lm .ds-lm-who {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.ds-lm .ds-lm-mark {
-  width: 26px;
-  height: 18px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 2px var(--rule-strong);
-}
-.ds-lm .ds-lm-chip {
-  width: 64px;
-  height: 18px;
-  border-radius: 9px;
-}
-.ds-lm .ds-lm-chip.ds-lm-wait {
-  background: radial-gradient(circle at 10px 50%, var(--wait) 3px, transparent 3.5px),
-    var(--wait-soft);
-}
-.ds-lm .ds-lm-chip.ds-lm-acc {
-  background: radial-gradient(circle at 10px 50%, var(--accent) 3px, transparent 3.5px),
-    var(--accent-soft);
-}
-.ds-lm .ds-lm-chip.ds-lm-ok {
-  background: radial-gradient(circle at 10px 50%, var(--ok) 3px, transparent 3.5px), var(--ok-soft);
-}
-.ds-lm .ds-lm-tag {
-  width: 90px;
-  height: 18px;
-  border-radius: 5px;
-  background: var(--fill-2);
 }
 .ds-lm .ds-lm-who .ds-lm-av {
   width: 20px;
@@ -773,108 +418,1126 @@
 .ds-lm .ds-lm-who .ds-lm-av.ds-lm-a2 {
   background: var(--av1);
 }
-.ds-lm .ds-lm-who .ds-lm-av.ds-lm-a3 {
-  background: var(--av3);
-}
-.ds-lm .ds-lm-rc {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  border-radius: 10px;
-  background: var(--panel);
-}
 
 /* 回合栏 */
-.ds-lm .ds-lm-k-turn .ds-lm-in {
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-}
-.ds-lm .ds-lm-tchip {
-  width: 150px;
-  height: 22px;
-  border-radius: 11px;
-  background: radial-gradient(circle at 12px 50%, var(--ok) 3.5px, transparent 4px), var(--ok-soft);
-}
 
-/* 说明与控件 */
-.ds-lm figcaption {
-  margin-top: 18px;
+/* 说明与控件：从上往下是「这是哪一屏 + 播放」「说明与编号注释」「按画框分组的场景」 */
+.ds-lm .ds-lm-fc {
+  max-width: 760px;
+  margin: var(--space-5) auto 0;
+}
+.ds-lm .ds-lm-fc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+.ds-lm .ds-lm-fc-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-fc-title b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ds-lm .ds-lm-fc-title span + b::before {
+  content: "·";
+  margin: 0 6px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.ds-lm .ds-lm-play {
+  gap: 6px;
+  color: var(--muted);
+}
+.ds-lm .ds-lm-fc-body {
+  min-height: 5.5em;
+  margin-top: var(--space-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
 }
 .ds-lm .ds-lm-cap-t {
-  min-height: 3em;
-  margin: 0 auto 12px;
-  max-width: 700px;
-  font-size: 14px;
+  margin: 0;
   text-wrap: pretty;
-  line-height: 1.6;
-  text-align: center;
-  color: var(--muted);
 }
-.ds-lm .ds-lm-ctl {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-.ds-lm .ds-lm-tabs-row {
+.ds-lm .ds-lm-notes {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--fill-2);
-}
-.ds-lm .ds-lm-tabs-row button,
-.ds-lm .ds-lm-play {
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 7px;
-  font: 500 12px var(--font);
-  color: var(--muted);
-  background: transparent;
-  cursor: pointer;
-  transition: background var(--sixteenth) var(--ease);
-}
-.ds-lm .ds-lm-tabs-row button:hover {
-  color: var(--ink);
-}
-.ds-lm .ds-lm-tabs-row button[aria-pressed="true"] {
-  color: var(--ink);
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
-.ds-lm .ds-lm-play {
-  display: grid;
-  place-items: center;
-  width: 34px;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
   padding: 0;
-  background: var(--fill-2);
+  list-style: none;
+  counter-reset: ds-lm-note;
+  color: var(--muted);
 }
-.ds-lm .ds-lm-play svg {
-  width: 14px;
-  height: 14px;
-  fill: var(--ink);
+.ds-lm .ds-lm-notes li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  counter-increment: ds-lm-note;
 }
-.ds-lm .ds-lm-tabs-row button:focus-visible,
-.ds-lm .ds-lm-play:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.ds-lm .ds-lm-notes li::before {
+  content: counter(ds-lm-note);
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font: 600 var(--fs-badge) / 1 var(--font);
+  color: var(--panel);
+  background: var(--ink);
+}
+.ds-lm .ds-lm-names {
+  display: none;
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+}
+.ds-lm.ds-lm-small .ds-lm-names {
+  display: block;
+}
+.ds-lm .ds-lm-scene {
+  position: relative;
+  overflow: hidden;
+}
+/* 自动播放时，选中的那段底部一条细线在两小节里走满，说明下一屏什么时候来 */
+.ds-lm .ds-lm-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  animation: ds-lm-fill calc(var(--bar) * 2) linear both;
+}
+@keyframes ds-lm-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 600px) {
+      .ds-lm .ds-lm-group .seg button {
+    flex: 1;
+  }
 }
 .ds-lm.ds-lm-still .ds-lm-frame,
 .ds-lm.ds-lm-still .ds-lm-blk,
-.ds-lm.ds-lm-still .ds-lm-paper,
-.ds-lm.ds-lm-still .ds-lm-key {
+.ds-lm.ds-lm-still .ds-lm-paper {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .ds-lm .ds-lm-frame,
   .ds-lm .ds-lm-blk,
-  .ds-lm .ds-lm-paper,
-  .ds-lm .ds-lm-key {
+  .ds-lm .ds-lm-paper {
     transition: none;
   }
+}
+
+/* ---------- 工作台骨架（页头三区、流程栏、主区、对话、进度入口、底部抽屉） ---------- */
+.ds-lm .ds-lm-frame {
+  --h: 32px;
+  --hit: 0px;
+}
+.ds-lm .ds-lm-frame.ds-lm-touch {
+  --h: 36px;
+  --hit: 4px;
+}
+.ds-lm .ds-lm-w12 {
+  width: 12%;
+}
+.ds-lm .ds-lm-w18 {
+  width: 18%;
+}
+.ds-lm .ds-lm-sp {
+  flex: 1;
+}
+.ds-lm svg {
+  flex: none;
+}
+/* 线构图标默认是次要字色；状态符号（Glyph）自带颜色 */
+.ds-lm .ds-lm-ctl svg,
+.ds-lm .ds-lm-chev,
+.ds-lm .ds-lm-vpager svg,
+.ds-lm .ds-lm-artc svg,
+.ds-lm .ds-lm-crow > svg,
+.ds-lm .ds-lm-prog > svg,
+.ds-lm .ds-lm-shead svg,
+.ds-lm .ds-lm-srow3 svg {
+  color: var(--muted);
+}
+/* 控件：高跟档走；触屏时外面一圈虚线就是补到 44 的命中区 */
+.ds-lm .ds-lm-ctl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--h);
+  padding: 0 10px;
+  border-radius: var(--r);
+  color: var(--ink);
+  transition: height var(--beat) var(--ease);
+}
+.ds-lm .ds-lm-ctl::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--hit) * -1) 0;
+  border-radius: var(--r);
+  outline: 1.5px dashed var(--accent);
+  outline-offset: 0;
+  opacity: 0;
+  transition: opacity var(--beat) var(--ease);
+}
+.ds-lm .ds-lm-touch .ds-lm-ctl::after {
+  opacity: 0.55;
+}
+.ds-lm .ds-lm-touch .ds-lm-ctl {
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-ctl .ds-lm-ln.ds-lm-t {
+  width: 42px;
+  height: 10px;
+  background: var(--ink);
+  opacity: 0.7;
+}
+.ds-lm .ds-lm-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font: 600 var(--fs-badge)/18px var(--font);
+  text-align: center;
+  color: var(--panel);
+  background: var(--warn);
+}
+
+/* 页头：一行 48，三区 */
+.ds-lm .ds-lm-k-head .ds-lm-in,
+.ds-lm .ds-lm-k-phead .ds-lm-in {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.ds-lm .ds-lm-hz {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ds-lm .ds-lm-hz.ds-lm-who {
+  flex: 1;
+  min-width: 0;
+}
+.ds-lm .ds-lm-hz.ds-lm-cur {
+  padding-right: 10px;
+  margin-right: 2px;
+  box-shadow: inset -1px 0 0 var(--rule);
+}
+.ds-lm .ds-lm-ws {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.ds-lm .ds-lm-hz .ds-lm-ln {
+  flex: none;
+}
+.ds-lm .ds-lm-hz.ds-lm-who .ds-lm-w12 {
+  width: 70px;
+}
+.ds-lm .ds-lm-hz.ds-lm-who .ds-lm-w18 {
+  width: 110px;
+  background: var(--ink);
+  opacity: 0.8;
+}
+.ds-lm .ds-lm-chev {
+  width: 14px;
+}
+.ds-lm .ds-lm-k-head .ds-lm-avs,
+.ds-lm .ds-lm-k-head .ds-lm-avs i {
+  position: static;
+}
+.ds-lm .ds-lm-k-head .ds-lm-avs {
+  display: flex;
+  margin-left: 6px;
+}
+.ds-lm .ds-lm-k-head .ds-lm-avs i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  margin-left: -5px;
+  background: var(--av1);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.ds-lm .ds-lm-k-head .ds-lm-avs i:nth-child(2) {
+  background: var(--av2);
+}
+.ds-lm .ds-lm-k-head .ds-lm-avs i:nth-child(3) {
+  background: var(--av3);
+}
+.ds-lm .ds-lm-k-phead .ds-lm-in {
+  padding: 0 var(--space-3);
+}
+.ds-lm .ds-lm-k-phead .ds-lm-ln.ds-lm-bold {
+  width: 120px;
+  background: var(--ink);
+  opacity: 0.85;
+  height: 15px;
+}
+/* 流程栏 */
+.ds-lm .ds-lm-k-flow .ds-lm-in {
+  gap: 14px;
+  padding: 14px var(--space-1);
+}
+.ds-lm .ds-lm-stg {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: var(--space-2);
+  border-radius: 10px;
+}
+.ds-lm .ds-lm-stg.ds-lm-cur {
+  background: var(--fill);
+}
+.ds-lm .ds-lm-srow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ds-lm .ds-lm-stg .ds-lm-dot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--rule-strong);
+}
+.ds-lm .ds-lm-stg.ds-lm-done .ds-lm-dot,
+.ds-lm .ds-lm-stg.ds-lm-cur .ds-lm-dot {
+  border: 0;
+}
+.ds-lm .ds-lm-art {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  margin-left: 26px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.ds-lm .ds-lm-art.ds-lm-sel {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.ds-lm .ds-lm-art svg {
+  color: var(--ok);
+}
+.ds-lm .ds-lm-v {
+  margin-left: auto;
+  font: 500 var(--fs-badge) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-k-rail .ds-lm-in {
+  align-items: center;
+  gap: 14px;
+  padding-top: 18px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+.ds-lm .ds-lm-rdot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--rule-strong);
+}
+.ds-lm .ds-lm-rdot.ds-lm-done {
+  border: 0;
+  background: var(--ink);
+}
+.ds-lm .ds-lm-rdot.ds-lm-cur {
+  border: 2px solid var(--accent);
+}
+
+/* 主区：版本切换在标题行右端，旧版时底部浮一条 */
+.ds-lm .ds-lm-k-viewer {
+  border-radius: var(--r-lg);
+  background: var(--sunk, var(--fill));
+}
+.ds-lm .ds-lm-k-viewer .ds-lm-in {
+  padding: var(--space-3) 14px;
+  gap: var(--space-3);
+}
+.ds-lm .ds-lm-vtool {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ds-lm .ds-lm-seg3 {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  height: var(--h);
+  border-radius: var(--r);
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-seg3 i {
+  width: 52px;
+  border-radius: calc(var(--r) - 2px);
+}
+.ds-lm .ds-lm-seg3 i.ds-lm-on {
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-vpager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--h);
+  padding: 0 6px;
+  border-radius: var(--r);
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-vpager b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ds-lm .ds-lm-vpager.ds-lm-old b {
+  color: var(--accent-text);
+}
+.ds-lm .ds-lm-latest {
+  margin-right: var(--space-2);
+  padding: 3px var(--space-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-meta);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.ds-lm .ds-lm-sheet-paper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 30px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.ds-lm .ds-lm-sheet-paper .ds-lm-ln.ds-lm-title {
+  width: 46%;
+}
+.ds-lm .ds-lm-hero {
+  position: relative;
+  height: 46%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--media), color-mix(in srgb, var(--accent) 45%, var(--media)) 70%, color-mix(in srgb, var(--accent) 25%, var(--media)));
+  transition: filter var(--beat) var(--ease);
+}
+.ds-lm .ds-lm-hero.ds-lm-old {
+  background: linear-gradient(180deg, var(--warn-soft), color-mix(in srgb, var(--bad) 30%, var(--panel)) 60%, color-mix(in srgb, var(--bad) 45%, var(--panel)));
+}
+.ds-lm .ds-lm-moon {
+  position: absolute;
+  right: 22%;
+  top: 18%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--warn-dot);
+}
+.ds-lm .ds-lm-hill {
+  position: absolute;
+  bottom: 0;
+  width: 70%;
+  height: 46%;
+  background: color-mix(in srgb, var(--accent) 35%, var(--media));
+  clip-path: polygon(0 100%, 30% 20%, 55% 60%, 75% 0, 100% 100%);
+}
+.ds-lm .ds-lm-hill.ds-lm-b {
+  right: 0;
+  width: 60%;
+  height: 36%;
+  background: color-mix(in srgb, var(--accent) 22%, var(--media));
+}
+.ds-lm .ds-lm-hero.ds-lm-old .ds-lm-hill {
+  background: color-mix(in srgb, var(--bad) 45%, var(--panel));
+}
+.ds-lm .ds-lm-hero.ds-lm-old .ds-lm-hill.ds-lm-b {
+  background: color-mix(in srgb, var(--bad) 60%, var(--panel));
+}
+.ds-lm .ds-lm-pin {
+  position: absolute;
+  left: 30%;
+  top: 22%;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-sm);
+  font: 600 var(--fs-meta)/22px var(--font);
+  text-align: center;
+  color: var(--panel);
+  background: var(--warn);
+}
+.ds-lm .ds-lm-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  display: flex;
+  gap: var(--space-2);
+  padding: 6px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-float, var(--shadow-card));
+  transform: translateX(-50%);
+}
+.ds-lm .ds-lm-dbtn {
+  height: var(--h);
+  padding: 0 14px;
+  border-radius: var(--r);
+  font: 500 var(--fs-ui) / var(--h) var(--font);
+  color: var(--ink);
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-dbtn.ds-lm-ink {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+
+/* 对话 */
+.ds-lm .ds-lm-k-chat .ds-lm-in {
+  gap: 10px;
+  padding: 10px var(--space-1) 0;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-k-chat .ds-lm-in {
+  padding: 6px var(--space-4) 0;
+}
+.ds-lm .ds-lm-ctabs {
+  display: flex;
+  gap: var(--space-1);
+  font: 500 var(--fs-body) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-ctabs i {
+  padding: 6px var(--space-3);
+  border-radius: var(--r);
+}
+.ds-lm .ds-lm-ctabs i.ds-lm-on {
+  color: var(--ink);
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-stream {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 6px;
+}
+.ds-lm .ds-lm-cm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ds-lm .ds-lm-cm.ds-lm-me {
+  align-self: flex-end;
+  width: 72%;
+  padding: var(--space-3) 14px;
+  border-radius: var(--r-lg);
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-cm.ds-lm-me .ds-lm-ln {
+  width: 100%;
+}
+.ds-lm .ds-lm-who2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ds-lm .ds-lm-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--av2);
+  flex: none;
+}
+.ds-lm .ds-lm-av.ds-lm-a2 {
+  background: var(--av1);
+}
+.ds-lm .ds-lm-av.ds-lm-rondo {
+  background: radial-gradient(circle at 50% 50%, var(--accent) 0 38%, var(--accent-soft) 40%);
+}
+.ds-lm .ds-lm-artc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.ds-lm .ds-lm-wait {
+  font: var(--fs-ui) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-rcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ds-lm .ds-lm-rcard .ds-lm-who2 .ds-lm-ln {
+  height: 11px;
+}
+.ds-lm .ds-lm-lvl {
+  display: inline-flex;
+  color: var(--accent);
+}
+.ds-lm .ds-lm-todo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 28px;
+}
+.ds-lm .ds-lm-todo svg {
+  color: var(--ok);
+  width: 13px;
+  height: 13px;
+}
+.ds-lm .ds-lm-todo.ds-lm-done .ds-lm-ln {
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-todo.ds-lm-cur .ds-lm-ln {
+  background: var(--ink);
+  opacity: 0.6;
+}
+.ds-lm .ds-lm-ring,
+.ds-lm .ds-lm-spin {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--rule-strong);
+  flex: none;
+}
+.ds-lm .ds-lm-spin {
+  border: 2px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  animation: ds-lm-spin var(--bar) linear infinite;
+}
+@keyframes ds-lm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ds-lm .ds-lm-trace {
+  margin-left: 28px;
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--accent-text);
+}
+.ds-lm .ds-lm-qhead {
+  align-self: center;
+  font: var(--fs-meta) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-qact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--fs-meta) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-lnk {
+  color: var(--ink);
+  font-weight: 500;
+}
+.ds-lm .ds-lm-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 0 10px;
+}
+.ds-lm .ds-lm-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+}
+.ds-lm .ds-lm-prog .ds-lm-ln.ds-lm-bold {
+  background: var(--ink);
+  opacity: 0.7;
+}
+.ds-lm .ds-lm-segs {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.ds-lm .ds-lm-segs i {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-3);
+}
+.ds-lm .ds-lm-segs i.ds-lm-ok {
+  background: var(--ok);
+}
+.ds-lm .ds-lm-segs i.ds-lm-acc {
+  background: var(--wait);
+}
+.ds-lm .ds-lm-composer2 {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px var(--space-3) 10px var(--space-4);
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+.ds-lm .ds-lm-crow {
+  display: flex;
+  align-items: center;
+}
+.ds-lm .ds-lm-key {
+  display: grid;
+  place-items: center;
+  width: var(--h);
+  height: var(--h);
+  border-radius: 50%;
+  background: var(--fill-3);
+  transition: background var(--beat) var(--ease), width var(--beat) var(--ease),
+    height var(--beat) var(--ease);
+}
+.ds-lm .ds-lm-key svg {
+  color: var(--muted);
+}
+.ds-lm .ds-lm-key.ds-lm-stop {
+  background: var(--primary);
+}
+.ds-lm .ds-lm-key.ds-lm-stop svg {
+  color: var(--primary-ink);
+}
+
+/* 手机：进度和产物抽屉 */
+.ds-lm .ds-lm-k-sheet {
+  border-radius: 22px 22px 0 0;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+}
+.ds-lm .ds-lm-k-sheet .ds-lm-in {
+  gap: 14px;
+  padding: 10px 20px;
+}
+.ds-lm .ds-lm-handle {
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--fill-3);
+}
+.ds-lm .ds-lm-shead,
+.ds-lm .ds-lm-srow2,
+.ds-lm .ds-lm-srow3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ds-lm .ds-lm-shead .ds-lm-ln.ds-lm-bold {
+  height: 15px;
+  background: var(--ink);
+  opacity: 0.85;
+}
+.ds-lm .ds-lm-sgrp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ds-lm .ds-lm-srow3 {
+  height: 44px;
+  margin-left: 26px;
+}
+.ds-lm .ds-lm-sdot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.ds-lm .ds-lm-sdot.ds-lm-acc {
+  background: transparent;
+  border: 2px solid var(--wait);
+}
+.ds-lm .ds-lm-k-scrim {
+  background: var(--scrim);
+}
+
+/* 场景标注：图上只画编号，字写在下面的说明里（与查看器里琥珀色的意见钉区分开，用墨色） */
+.ds-lm .ds-lm-pin-n {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font: 600 18px / 1 var(--font);
+  color: var(--panel);
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--panel);
+  pointer-events: none;
+  animation: ds-lm-mark-in var(--beat) var(--ease) both;
+  animation-delay: var(--beat);
+}
+.ds-lm .ds-lm-pin-n.ds-lm-side-up {
+  transform: translate(-50%, 8px);
+}
+.ds-lm .ds-lm-pin-n.ds-lm-side-down {
+  transform: translate(-50%, calc(-100% - 8px));
+}
+.ds-lm .ds-lm-pin-n.ds-lm-side-right {
+  transform: translate(calc(-100% - 8px), -50%);
+}
+.ds-lm .ds-lm-pin-n.ds-lm-side-left {
+  transform: translate(8px, -50%);
+}
+@keyframes ds-lm-mark-in {
+  from {
+    opacity: 0;
+  }
+}
+.ds-lm.ds-lm-small .ds-lm-pin-n {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-lm .ds-lm-spin,
+  .ds-lm .ds-lm-pin-n {
+    animation: none;
+  }
+}
+/* 块上的名字放在左下角，不压住页头动作与版本切换 */
+.ds-lm .ds-lm-blk[data-id="center"] .ds-lm-tag-l,
+.ds-lm .ds-lm-blk[data-id="left"] .ds-lm-tag-l,
+.ds-lm .ds-lm-blk[data-id="right"] .ds-lm-tag-l {
+  top: auto;
+  bottom: 12px;
+  right: auto;
+  left: 12px;
+}
+.ds-lm .ds-lm-blk[data-id="head"] .ds-lm-tag-l {
+  left: 46%;
+}
+.ds-lm .ds-lm-blk[data-id="sheet"] .ds-lm-tag-l {
+  top: 12px;
+  right: 60px;
+}
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-wide-only,
+.ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-blk[data-id="head"] .ds-lm-tag-l {
+  display: none;
+}
+
+/* ---------- 照项目页的规范画：版本标签、批准卡、主区灰底 + 标题行 + 白纸、
+   文件夹页签、对话的两种页头。只用令牌。 ---------- */
+.ds-lm .ds-lm-verchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: auto;
+  height: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-sm);
+  background: none;
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ds-lm .ds-lm-vdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.ds-lm .ds-lm-gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: auto;
+  height: auto;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+}
+.ds-lm .ds-lm-gate-h,
+.ds-lm .ds-lm-gate-r {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  height: auto;
+  background: none;
+}
+.ds-lm .ds-lm-gate-btn {
+  display: block;
+  width: auto;
+  height: var(--h);
+  border-radius: var(--r);
+  font: 600 var(--fs-ui) / var(--h) var(--font);
+  text-align: center;
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+/* 主区：灰底圆角框，标题行在灰底上，纸在下面 */
+.ds-lm .ds-lm-k-viewer {
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+}
+/* 规范：灰底里只放一张白纸，四边都是 12；标题行在纸里。多份产物时文件夹页签排在纸的上沿，灰底上沿到页签上沿 12 */
+.ds-lm .ds-lm-k-viewer .ds-lm-in {
+  gap: 0;
+  padding: var(--space-3);
+}
+.ds-lm .ds-lm-stagechip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  height: var(--h);
+  padding: 0 var(--space-3);
+  border-radius: var(--r);
+  background: var(--fill-2);
+}
+.ds-lm .ds-lm-vtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--h);
+}
+.ds-lm .ds-lm-vtitle > svg,
+.ds-lm .ds-lm-vtool > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.ds-lm .ds-lm-vchip {
+  width: auto;
+  height: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+  font: 500 var(--fs-meta) / 1.8 var(--font);
+  color: var(--muted);
+}
+/* 文件夹页签：选中的那页和下面的纸连成一张 */
+.ds-lm .ds-lm-folder {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  width: auto;
+  height: auto;
+  align-self: flex-start;
+  margin-bottom: -1px;
+  background: none;
+}
+.ds-lm .ds-lm-folder > i {
+  display: flex;
+  align-items: center;
+  width: 120px;
+  height: var(--h);
+  padding: 0 var(--space-3);
+  border-radius: 10px 10px 0 0;
+  background: var(--fill-2);
+}
+/* 选中的那页是白的，和纸连成一张（盖住纸顶那一段圈）；没选中的浅灰 */
+.ds-lm .ds-lm-folder > i.ds-lm-on {
+  position: relative;
+  z-index: 1;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
+  clip-path: inset(-1px -1px 0 -1px);
+}
+/* 页签底下盖一条白，遮住纸顶那一段圈，页签和纸连成一张 */
+.ds-lm .ds-lm-folder > i.ds-lm-on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: var(--panel);
+}
+/* 白纸：1px --rule 圈、圆角 10；纸里只有查看器自己的工具栏和内容，不再套第二圈框或第二张卡 */
+.ds-lm .ds-lm-vpaper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.ds-lm .ds-lm-vpaper.ds-lm-joined {
+  border-top-left-radius: 0;
+}
+.ds-lm .ds-lm-vtool {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ds-lm .ds-lm-seg3 i {
+  width: auto;
+  padding: 0 var(--space-3);
+  font: 500 var(--fs-ui) / var(--h) var(--font);
+  color: var(--muted);
+  background: none;
+}
+.ds-lm .ds-lm-seg3 i.ds-lm-on {
+  color: var(--ink);
+}
+.ds-lm .ds-lm-fname {
+  width: auto;
+  height: auto;
+  background: none;
+  font: 500 var(--fs-ui) var(--mono);
+  color: var(--ink);
+}
+.ds-lm .ds-lm-vpaper .ds-lm-sheet-paper {
+  padding: var(--space-3) var(--space-5);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* 对话：几栏并排时是页签（对话 · 动态，右端未解决），独占一栏时是页头加「全部 / 未解决」 */
+.ds-lm .ds-lm-ctabs {
+  align-items: center;
+}
+.ds-lm .ds-lm-ctabs > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.ds-lm .ds-lm-unres {
+  width: auto;
+  height: auto;
+  background: none;
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-chead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}
+.ds-lm .ds-lm-ctitle {
+  width: auto;
+  height: auto;
+  background: none;
+  font: 500 var(--fs-body) var(--font);
+  color: var(--ink);
+}
+.ds-lm .ds-lm-seg3.ds-lm-sm {
+  height: calc(var(--h) - var(--space-1));
+}
+.ds-lm .ds-lm-used {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-stagechip b {
+  font: 600 var(--fs-ui) var(--font);
+  color: var(--ink);
+}
+.ds-lm .ds-lm-stagechip span {
+  font: 500 var(--fs-ui) var(--font);
+  color: var(--muted);
+}
+.ds-lm .ds-lm-vtitle {
+  white-space: nowrap;
+}
+.ds-lm .ds-lm-cm > .ds-lm-trace {
+  margin-left: 0;
+}
+/* 对话的块名放在栏中间偏上，不压页签、不压发送框 */
+.ds-lm .ds-lm-blk.ds-lm-k-chat .ds-lm-tag-l {
+  top: 40%;
+  bottom: auto;
+  left: var(--space-3);
+  right: auto;
+}
+/* 示意图上方的标签栏：画框（.tabs）、这一档里的场景（.tabs.plain）、右端播放 */
+.ds-lm .ds-lm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.ds-lm .ds-lm-grow {
+  flex: 1;
+}
+@media (max-width: 600px) {
+  .ds-lm .ds-lm-bar > .tabs {
+    flex: 1 1 100%;
+  }
+  .ds-lm .ds-lm-bar > .tabs button {
+    flex: 1;
+  }
+  /* 场景多，一行放不下就横着滚，不折行、不压扁 */
+  .ds-lm .ds-lm-bar > .tabs.plain {
+    flex: 1 1 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ds-lm .ds-lm-bar > .tabs.plain button {
+    flex: none;
+  }
+}
+/* 页头右边照产品排：提意见 | 未解决数 ⌄ · 分享 · 资料库 · ⋯。按钮画成按钮大小的块（高 --h、左右内边距 12），
+   字是块里的一根字条；按钮之间留 --space-1，最右的 ⋯ 和纸边留 --space-3 */
+.ds-lm .ds-lm-k-head .ds-lm-hz.ds-lm-cur,
+.ds-lm .ds-lm-k-head .ds-lm-hz.ds-lm-proj {
+  gap: var(--space-1);
+  padding-right: 0;
+  margin-right: 0;
+  box-shadow: none;
+}
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-ghost {
+  height: var(--h);
+  padding: 0 var(--space-3);
+  border-radius: var(--r);
+  background: var(--fill);
+}
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-ghost .ds-lm-ln.ds-lm-t {
+  width: 44px;
+  height: 8px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  opacity: 0.5;
+}
+.ds-lm .ds-lm-k-head .ds-lm-ctl.ds-lm-count {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: none;
+}
+.ds-lm .ds-lm-hsep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--rule-strong);
+}
+.ds-lm .ds-lm-k-head .ds-lm-in {
+  padding-right: var(--space-3);
+}
+/* 标题行在纸里，和查看器工具栏之间不再隔一层 */
+.ds-lm .ds-lm-vpaper > .ds-lm-vtitle {
+  padding-bottom: var(--space-2);
+  box-shadow: inset 0 -1px 0 var(--rule);
 }

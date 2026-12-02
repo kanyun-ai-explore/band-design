@@ -1,9 +1,33 @@
-// 项目页示意图：按真实像素摆出外壳侧栏、项目头、三栏、回合栏，在几个场景之间移动，演示布局怎么换、
-// 屏幕变窄时怎么让位。每两小节换一个场景；点场景按钮停在那一个，再点播放接着走。
+// 项目页示意图：按真实像素摆出外壳侧栏、项目页头、流程栏、主区、对话，在几个场景之间移动，演示宽度、指针和状态变了怎么让位。
+// 场景按画框分三组（宽屏 1440、1280 以下、手机 390），组内只换状态。每两小节换一个场景，播完一组接下一组；
+// 点场景按钮停在那一个，再点「接着播放」从那里接着走。全站暂停或不在视口里时不换。
 // 访客开了「减少动态效果」时不自动换、块不做过渡。
 // React 版，原件是旧 VitePress 站的 LayoutMorph.vue，渲染出的文字与它逐字一致。
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type Block, type BlockId, LEGEND, SCENES, type Scene } from "./layout-scenes";
+import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Glyph, Icon } from "band-design";
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Ellipsis,
+  ExternalLink,
+  FileText,
+  History,
+  Maximize2,
+  Menu,
+  Pause,
+  Play,
+  PanelLeft,
+  PanelRight,
+  Plus,
+  RotateCw,
+  Square,
+  X,
+} from "lucide-react";
+import { type Block, type BlockId, GROUPS, LEGEND, SCENES, type Scene } from "./layout-scenes";
 import { BEAT, useInView, usePaused, useReduced } from "./motion";
 import "./layout-morph.css";
 
@@ -17,31 +41,18 @@ const k = (names: string) =>
 
 const STAGE_W = 1440;
 const STAGE_H = 900;
-const ORDER: BlockId[] = [
-  "side",
-  "mhead",
-  "head",
-  "seg",
-  "left",
-  "center",
-  "top",
-  "right",
-  "turn",
-  "scrim",
-];
-// 抽屉压在遮罩上面
-const Z: Partial<Record<BlockId, number>> = { scrim: 5, side: 6, top: 3 };
+const ORDER: BlockId[] = ["side", "head", "left", "center", "top", "right", "scrim", "sheet"];
+// 抽屉与底部抽屉压在遮罩上面
+const Z: Partial<Record<BlockId, number>> = { scrim: 5, side: 6, sheet: 6, top: 3 };
 const LABEL: Partial<Record<BlockId, string>> = {
   side: "侧栏",
-  head: "项目头",
-  left: "左栏",
-  center: "主区",
-  right: "右栏",
+  head: "项目页头",
+  left: "流程栏",
   top: "流程条",
-  turn: "回合栏",
-  seg: "分段切换",
+  center: "主区",
+  right: "对话",
+  sheet: "进度和产物",
 };
-const TABS = ["流程", "产物", "意见"];
 
 export function LayoutMorph({
   only,
@@ -120,22 +131,67 @@ export function LayoutMorph({
   const rootCls = ["ds-lm", scale < 0.42 && k("small"), reduced && k("still")]
     .filter(Boolean)
     .join(" ");
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    items: scenes.map((s, i) => ({ s, i })).filter((x) => x.s.group === g.id),
+  })).filter((g) => g.items.length > 0);
+  const groupLabel = GROUPS.find((g) => g.id === scene.group)?.label;
+  const panelId = useId();
+  const marks = scene.marks ?? [];
+  // 块名只有一种画法：图够大时写在块上；图缩到块名看不清时（.ds-lm-small）改成说明里「这一屏」一行
+  const names = LEGEND.filter((l) => shown.has(l.id)).map((l) =>
+    scene.blocks[l.id]?.kind === "chat" ? "对话" : l.label,
+  );
 
   return (
     <figure className={rootCls}>
-      {legend && (
-        <div className={k("legend")} aria-hidden="true">
-          {LEGEND.map((l) => (
-            <span key={l.id} className={k(`key ${shown.has(l.id) ? "on" : ""}`)}>
-              {l.label}
-            </span>
-          ))}
+      {scenes.length > 1 && (
+        <div className={k("bar")}>
+          {/* 按 Band Design 标签页：切的是看哪一屏（视图），不是筛选范围，所以用 tablist，不用分段 */}
+          {groups.length > 1 && (
+            <TabList
+              label="画框"
+              cls="tabs"
+              items={groups.map((g) => ({ id: g.id, label: g.label }))}
+              current={scene.group}
+              onPick={(id) => {
+                const first = groups.find((g) => g.id === id)?.items[0];
+                if (first) pick(first.i);
+              }}
+            />
+          )}
+          <TabList
+            label={`场景 · ${groupLabel ?? ""}`}
+            cls="tabs plain"
+            items={(groups.find((g) => g.id === scene.group)?.items ?? []).map(({ s, i }) => ({
+              id: String(i),
+              label: s.tab,
+              fill: i === index && running ? index : undefined,
+            }))}
+            current={String(index)}
+            onPick={(id) => pick(Number(id))}
+            panel={panelId}
+          />
+          <span className={k("grow")} />
+          {scenes.length > 1 && !reduced && (
+            <button
+              type="button"
+              className={`btn ghost sm ${k("play")}`}
+              disabled={paused}
+              title={paused ? "全站动效已暂停" : undefined}
+              aria-label={held || paused ? "接着播放" : "停在这一个"}
+              onClick={() => setHeld((h) => !h)}
+            >
+              <Icon icon={held || paused ? Play : Pause} />
+              <span aria-hidden="true">{paused ? "动效已暂停" : held ? "接着播放" : "自动播放中"}</span>
+            </button>
+          )}
         </div>
       )}
       <div ref={wrap} className={k("wrap")} style={{ height: `${STAGE_H * scale}px` }}>
         <div className={k("stage")} style={{ transform: `scale(${scale})` }} aria-hidden="true">
           <div
-            className={k(`frame ${frame.phone ? "phone" : ""}`)}
+            className={k(`frame ${frame.phone ? "phone" : ""} ${scene.touch ? "touch" : ""}`)}
             style={{
               left: `${frame.x}px`,
               top: `${frame.y}px`,
@@ -166,58 +222,109 @@ export function LayoutMorph({
                   zIndex: Z[x.id] ?? 1,
                 }}
               >
-                <Swap swapKey={x.b.kind + (x.b.pick ?? "")}>
-                  <BlockBody b={x.b} low={shown.has("top")} />
+                <Swap
+                  swapKey={`${x.b.kind}${x.b.working ? "w" : ""}${x.b.progress ? "p" : ""}${x.b.old ? "o" : ""}${x.b.collapsed ? "c" : ""}`}
+                >
+                  <BlockBody b={x.b} />
                 </Swap>
-                {LABEL[x.id] && x.b.kind !== "scrim" && (
+                {LABEL[x.id] && x.b.kind !== "scrim" && x.b.kind !== "rail" && (
                   <span className={k("tag-l")}>
-                    {LABEL[x.id]}
-                    {x.b.dim && <b> · {x.b.dim}</b>}
+                    {x.b.kind === "chat" ? "对话" : LABEL[x.id]}
+                    {x.b.dim && <b>{x.b.dim}</b>}
                   </span>
                 )}
               </div>
             ))}
+            {marks.map((m, n) => (
+              <span
+                key={scene.id + m.text}
+                className={k(`pin-n side-${m.side ?? "up"}`)}
+                style={{ left: `${m.x}px`, top: `${m.y}px` }}
+              >
+                {n + 1}
+              </span>
+            ))}
           </div>
         </div>
       </div>
-      <figcaption>
-        <p className={k("cap-t")} aria-live={held ? "polite" : "off"}>
-          {scene.caption}
-        </p>
-        {scenes.length > 1 && (
-          <div className={k("ctl")}>
-            {/* biome-ignore lint/a11y/useSemanticElements: 照搬原版的按钮组，不是表单字段组 */}
-            <div className={k("tabs-row")} role="group" aria-label="场景">
-              {scenes.map((s, i) => (
-                <button key={s.id} type="button" aria-pressed={i === index} onClick={() => pick(i)}>
-                  {s.tab}
-                </button>
+      <figcaption className={k("fc")}>
+        <div className={k("fc-head")}>
+          <p className={k("fc-title")}>
+            {groupLabel && <span>{groupLabel}</span>}
+            {scenes.length > 1 && <b>{scene.tab}</b>}
+          </p>
+        </div>
+        <div
+          id={panelId}
+          className={k("fc-body")}
+          role={scenes.length > 1 ? "tabpanel" : undefined}
+          aria-live={held ? "polite" : "off"}
+        >
+          <p className={k("cap-t")}>{scene.caption}</p>
+          {marks.length > 0 && (
+            <ol className={k("notes")}>
+              {marks.map((m) => (
+                <li key={scene.id + m.text}>{m.text}</li>
               ))}
-            </div>
-            {!reduced && (
-              <button
-                type="button"
-                className={k("play")}
-                disabled={paused}
-                title={paused ? "全站动效已暂停" : undefined}
-                aria-label={held || paused ? "接着播放" : "停在这一个"}
-                onClick={() => setHeld((h) => !h)}
-              >
-                {held || paused ? (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5 3.5v9l7.5-4.5z" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5 3.5h2v9H5zM9.5 3.5h2v9h-2z" />
-                  </svg>
-                )}
-              </button>
-            )}
-          </div>
-        )}
+            </ol>
+          )}
+          {legend && <p className={k("names")}>这一屏：{names.join("、")}</p>}
+        </div>
       </figcaption>
     </figure>
+  );
+}
+
+/** Band Design 的标签页（`.tabs` / `.tabs.plain`）：只有选中的那个能 Tab 到，← → Home End 换着选。 */
+function TabList({
+  label,
+  cls,
+  items,
+  current,
+  onPick,
+  panel,
+}: {
+  label: string;
+  cls: string;
+  items: { id: string; label: string; fill?: number }[];
+  current: string;
+  onPick: (id: string) => void;
+  panel?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = items.findIndex((x) => x.id === current);
+    const to =
+      e.key === "ArrowRight" ? (at + 1) % items.length
+      : e.key === "ArrowLeft" ? (at - 1 + items.length) % items.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? items.length - 1
+      : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    const next = items[to];
+    if (!next) return;
+    onPick(next.id);
+    box.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")[to]?.focus();
+  };
+  return (
+    <div ref={box} className={cls} role="tablist" aria-label={label} onKeyDown={move}>
+      {items.map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          role="tab"
+          aria-selected={x.id === current}
+          aria-controls={panel}
+          tabIndex={x.id === current ? 0 : -1}
+          className={k("scene")}
+          onClick={() => onPick(x.id)}
+        >
+          {x.label}
+          {x.fill !== undefined && <span key={x.fill} className={k("fill")} aria-hidden="true" />}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -289,154 +396,422 @@ function Swap({ swapKey, children }: { swapKey: string; children: ReactNode }) {
   );
 }
 
-function BlockBody({ b, low }: { b: Block; low: boolean }) {
+
+/** 一颗控件：高跟档走（鼠标 32，触屏 36，靠 CSS 变量），触屏时外面画出 44 的命中区。 */
+function Ctl({ children, cls = "" }: { children: ReactNode; cls?: string }) {
+  return <i className={k(`ctl ${cls}`)}>{children}</i>;
+}
+
+function Head({ b }: { b: Block }) {
+  return (
+    <>
+      <div className={k("hz who")}>
+        {b.collapsed && (
+          <Ctl cls="icon">
+            <Icon icon={PanelLeft} />
+          </Ctl>
+        )}
+        <i className={k("ws")} />
+        <i className={k("ln w12")} />
+        <Icon icon={ChevronRight} className={k("chev")} />
+        <i className={k("ln w18 bold")} />
+        <div className={k("avs")}>
+          <i />
+          <i />
+          <i />
+        </div>
+        <i className={k("verchip")}>
+          <i className={k("vdot")} />
+          第 28 版
+          <Icon icon={ChevronDown} />
+        </i>
+      </div>
+      <div className={k("hz cur")}>
+        {/* 照产品：「提意见」一颗按钮，竖线，「未解决数 ⌄」一颗；按钮画成按钮大小的块，不露图标 */}
+        <Ctl cls="ghost comment">
+          <i className={k("ln t")} />
+        </Ctl>
+        <i className={k("hsep")} />
+        <Ctl cls="ghost count">
+          <i className={k("badge")}>4</i>
+          <Icon icon={ChevronDown} />
+        </Ctl>
+      </div>
+      <div className={k("hz proj")}>
+        <Ctl cls="ghost">
+          <i className={k("ln t")} />
+        </Ctl>
+        <Ctl cls="ghost">
+          <i className={k("ln t")} />
+        </Ctl>
+        <Ctl cls="icon">
+          <Icon icon={Ellipsis} />
+        </Ctl>
+      </div>
+    </>
+  );
+}
+
+function PhoneHead() {
+  return (
+    <>
+      <Ctl cls="icon">
+        <Icon icon={Menu} />
+      </Ctl>
+      <Glyph kind="working" />
+      <i className={k("ln w30 bold")} />
+      <Icon icon={ChevronDown} className={k("chev")} />
+      <i className={k("verchip")}>
+        <i className={k("vdot")} />
+        第 28 版
+      </i>
+      <i className={k("sp")} />
+      <Ctl cls="icon">
+        <Icon icon={Ellipsis} />
+      </Ctl>
+    </>
+  );
+}
+
+function Flow() {
+  const stages = [
+    { s: "done", arts: 1 },
+    { s: "done", arts: 1 },
+    { s: "cur", arts: 3 },
+    { s: "pend", arts: 0 },
+    { s: "pend", arts: 1 },
+  ];
+  return (
+    <>
+      <i className={k("cap ln w20")} />
+      {stages.map((st, n) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架，条数固定
+        <i key={n} className={k(`stg ${st.s}`)}>
+          <i className={k("srow")}>
+            <i className={k("dot")}>
+              {st.s === "done" ? <Glyph kind="done" /> : st.s === "cur" ? <Glyph kind="working" /> : null}
+            </i>
+            <i className={k("ln w40 bold")} />
+            <i className={k("ln w20 r")} />
+          </i>
+          {Array.from({ length: st.arts }, (_, a) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
+            <i key={a} className={k(`art ${st.s === "cur" && a === 2 ? "sel" : ""}`)}>
+              <Icon icon={FileText} />
+              <i className={k("ln w45")} />
+              <i className={k("v")}>v{a + 1}</i>
+            </i>
+          ))}
+        </i>
+      ))}
+      <i className={k("gate")}>
+        <i className={k("gate-h")}>
+          <i className={k("ln w35 bold")} />
+          <i className={k("sp")} />
+          <i className={k("ln w20")} />
+        </i>
+        <i className={k("gate-r")}>
+          <i className={k("ring")} />
+          <i className={k("ln w30")} />
+        </i>
+        <i className={k("gate-btn")}>批准 v4</i>
+      </i>
+    </>
+  );
+}
+
+function Rail() {
+  return (
+    <>
+      <i className={k("rdot done")} />
+      <i className={k("rdot done")} />
+      <i className={k("rdot cur")} />
+      <i className={k("rdot")} />
+      <i className={k("rdot")} />
+    </>
+  );
+}
+
+/** 主区：灰底里只有一张白纸（四边 12）；标题行（阶段胶囊或产物名、版本、出处、时间）在纸里，多份产物时纸的上沿是文件夹页签。 */
+function Viewer({ b }: { b: Block }) {
+  return (
+    <>
+      {b.multi && (
+        <div className={k("folder")}>
+          <i className={k("on")}>
+            <i className={k("ln w60 bold")} />
+          </i>
+          <i>
+            <i className={k("ln w60")} />
+          </i>
+        </div>
+      )}
+      <div className={k(`vpaper ${b.multi ? "joined" : ""}`)}>
+        <div className={k(`vtitle ${b.multi ? "multi" : ""}`)}>
+          {b.stageChip && (
+            <div className={k("stagechip")}>
+              <Glyph kind="done" />
+              <b>工作</b>
+              <span>已完成</span>
+            </div>
+          )}
+          {b.multi || b.stageChip ? null : <i className={k("ln w20 bold")} />}
+          <i className={k("sp")} />
+          <i className={k(`vpager ${b.old ? "old" : ""}`)}>
+            {b.old && <i className={k("latest")}>最新 v28</i>}
+            <Icon icon={ChevronLeft} />
+            <b>{b.old ? "v26" : "v28"}</b>
+            <span>/ 28</span>
+            <Icon icon={ChevronRight} />
+          </i>
+          <Icon icon={History} className={k("hist")} />
+          <i className={k("vchip")}>@Rondo</i>
+          {!b.multi && <i className={k("vchip")}>昨天</i>}
+        </div>
+        <div className={k("vtool")}>
+          <i className={k("seg3")}>
+            <i className={k("on")}>预览</i>
+            <i>代码</i>
+          </i>
+          <Icon icon={RotateCw} />
+          <Icon icon={ExternalLink} />
+          <Icon icon={Maximize2} />
+          <i className={k("fname")}>index.html</i>
+        </div>
+        <div className={k("sheet-paper")}>
+          <i className={k("ln title")} />
+          <i className={k("ln w55")} />
+          <i className={k(`hero ${b.old ? "old" : ""}`)}>
+            <i className={k("moon")} />
+            <i className={k("hill a")} />
+            <i className={k("hill b")} />
+            {!b.old && <i className={k("pin")}>1</i>}
+          </i>
+          <i className={k("ln w80")} />
+          <i className={k("ln w70")} />
+        </div>
+      </div>
+      <i className={k("dock")}>
+        <i className={k("dbtn")}>发起新版</i>
+      </i>
+    </>
+  );
+}
+
+function Chat({ b }: { b: Block }) {
+  return (
+    <>
+      {b.lead ? (
+        <div className={k("chead")}>
+          <i className={k("ctitle")}>对话</i>
+          <i className={k("sp")} />
+          <i className={k("seg3 sm")}>
+            <i className={k("on")}>全部</i>
+            <i>未解决</i>
+          </i>
+        </div>
+      ) : (
+        <div className={k("ctabs")}>
+          <i className={k("on")}>对话</i>
+          <i>动态</i>
+          <i className={k("sp")} />
+          <i className={k("unres")}>未解决 3</i>
+          <Icon icon={PanelRight} />
+        </div>
+      )}
+      <div className={k("stream")}>
+        <i className={k("cm")}>
+          <i className={k("who2")}>
+            <i className={k("av a1")} />
+            <i className={k("ln w20 bold")} />
+          </i>
+          <i className={k("ln w85")} />
+          <i className={k("ln w50")} />
+        </i>
+        <i className={k("cm")}>
+          <i className={k("who2")}>
+            <i className={k("av rondo")} />
+            <i className={k("ln w20 bold")} />
+          </i>
+          <i className={k("ln w80")} />
+          <i className={k("artc")}>
+            <Icon icon={FileText} />
+            <i className={k("ln w40")} />
+          </i>
+          <i className={k("used")}>用了 29 秒</i>
+          <i className={k("trace")}>执行过程</i>
+        </i>
+        {b.working ? (
+          <>
+            <i className={k("cm me")}>
+              <i className={k("ln w70")} />
+            </i>
+            <i className={k("rcard")}>
+              <i className={k("who2")}>
+                <i className={k("av rondo")} />
+                <i className={k("ln w45 acc")} />
+                <i className={k("lvl")}>
+                  <Glyph kind="working" />
+                </i>
+              </i>
+              <i className={k("todo done")}>
+                <Icon icon={Check} />
+                <i className={k("ln w30")} />
+              </i>
+              <i className={k("todo cur")}>
+                <i className={k("spin")} />
+                <i className={k("ln w40")} />
+              </i>
+              <i className={k("todo")}>
+                <i className={k("ring")} />
+                <i className={k("ln w30")} />
+              </i>
+              <i className={k("todo")}>
+                <i className={k("ring")} />
+                <i className={k("ln w20")} />
+              </i>
+              <i className={k("trace")}>执行过程</i>
+            </i>
+            <i className={k("qhead")}>排队 · 这一回合结束后依次开始</i>
+            <i className={k("cm q")}>
+              <i className={k("who2")}>
+                <i className={k("av a2")} />
+                <i className={k("ln w20 bold")} />
+              </i>
+              <i className={k("ln w75")} />
+              <i className={k("qact")}>
+                <i className={k("pos")}>第 1 位</i>
+                <i className={k("sp")} />
+                <i className={k("lnk")}>立即发送</i>
+                <i className={k("lnk")}>撤回</i>
+              </i>
+            </i>
+          </>
+        ) : (
+          <i className={k("wait")}>等 李然 确认</i>
+        )}
+      </div>
+      <div className={k("foot")}>
+        {b.progress && (
+          <i className={k("prog")}>
+            <Glyph kind="working" />
+            <i className={k("ln w25 bold")} />
+            <i className={k("segs")}>
+              <i className={k("ok")} />
+              <i className={k("ok")} />
+              <i className={k("acc")} />
+              <i />
+            </i>
+            <Icon icon={ChevronUp} />
+          </i>
+        )}
+        <i className={k("composer2")}>
+          <i className={k("ln w55")} />
+          <i className={k("crow")}>
+            <Icon icon={Plus} />
+            <i className={k("sp")} />
+            <i className={k(`key ${b.working ? "stop" : ""}`)}>
+              {b.working ? (
+                <Icon icon={Square} fill="currentColor" />
+              ) : (
+                <Icon icon={ArrowUp} />
+              )}
+            </i>
+          </i>
+        </i>
+      </div>
+    </>
+  );
+}
+
+function SheetBody() {
+  const groups = [
+    { t: "w25", s: "ok", n: 1 },
+    { t: "w20", s: "ok", n: 1 },
+    { t: "w30", s: "acc", n: 3 },
+  ];
+  return (
+    <>
+      <i className={k("handle")} />
+      <i className={k("shead")}>
+        <i className={k("ln w35 bold")} />
+        <i className={k("sp")} />
+        <Icon icon={X} />
+      </i>
+      {groups.map((g, n) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
+        <i key={n} className={k("sgrp")}>
+          <i className={k("srow2")}>
+            <i className={k(`sdot ${g.s}`)} />
+            <i className={k(`ln ${g.t} bold`)} />
+            <i className={k("ln w15 r")} />
+          </i>
+          {Array.from({ length: g.n }, (_, a) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架
+            <i key={a} className={k("srow3")}>
+              <Icon icon={FileText} />
+              <i className={k("ln w40")} />
+              <i className={k("ln w15 r")} />
+              <Icon icon={ChevronRight} />
+            </i>
+          ))}
+        </i>
+      ))}
+    </>
+  );
+}
+
+function Side() {
+  return (
+    <>
+      <div className={k("logo")}>
+        <i className={k("mk")} />
+        <i className={k("ln w40")} />
+      </div>
+      <i className={k("pill search")} />
+      <i className={k("row")}>
+        <i className={k("ln w40")} />
+      </i>
+      <i className={k("row")}>
+        <i className={k("ln w25")} />
+      </i>
+      <i className={k("row")}>
+        <i className={k("ln w30")} />
+      </i>
+      <i className={k("gh")}>
+        <i className={k("ln w25")} />
+      </i>
+      <i className={k("row")}>
+        <i className={k("ln w45")} />
+      </i>
+      <i className={k("row")}>
+        <i className={k("ln w55")} />
+      </i>
+      <i className={k("gh")}>
+        <i className={k("ln w30")} />
+      </i>
+      <i className={k("row sel")}>
+        <i className={k("ln w50")} />
+      </i>
+      <i className={k("row")}>
+        <i className={k("ln w40")} />
+      </i>
+    </>
+  );
+}
+
+function BlockBody({ b }: { b: Block }) {
   switch (b.kind) {
     case "side":
-      return (
-        <>
-          <div className={k("logo")}>
-            <i className={k("mk")} />
-            <i className={k("ln w40")} />
-          </div>
-          <i className={k("pill search")} />
-          <i className={k("row active")}>
-            <i className={k("ln w50")} />
-          </i>
-          <i className={k("row")}>
-            <i className={k("ln w30")} />
-          </i>
-          <i className={k("row")}>
-            <i className={k("ln w25")} />
-          </i>
-          <i className={k("gh")}>
-            <i className={k("ln w30")} />
-          </i>
-          <i className={k("row")}>
-            <i className={k("ln w45")} />
-          </i>
-          <i className={k("row sel")}>
-            <i className={k("ln w40")} />
-          </i>
-          <i className={k("gh")}>
-            <i className={k("ln w25")} />
-          </i>
-          <i className={k("row")}>
-            <i className={k("ln w55")} />
-          </i>
-          <i className={k("gh")}>
-            <i className={k("ln w35")} />
-          </i>
-          <i className={k("row")}>
-            <i className={k("ln w45")} />
-          </i>
-        </>
-      );
-    case "mhead":
-      return (
-        <>
-          <i className={k("burger")}>
-            <i />
-            <i />
-            <i />
-          </i>
-          <i className={k("ln w30 bold")} />
-        </>
-      );
+      return <Side />;
     case "head":
-      return (
-        <>
-          <div className={k("crumb")}>
-            <i className={k("ln w20")} />
-            <i className={k("ln w30 mono")} />
-          </div>
-          <i className={k("ln title")} />
-          <div className={k("avs")}>
-            <i />
-            <i />
-            <i />
-            <i className={k("bot")} />
-          </div>
-          <div className={k("seg2")}>
-            <i className={k("on")} />
-            <i />
-          </div>
-        </>
-      );
-    case "seg":
-      return (
-        <>
-          {TABS.map((t, i) => (
-            <span key={t} className={b.pick === i ? k("on") : undefined}>
-              {t}
-            </span>
-          ))}
-        </>
-      );
+      return <Head b={b} />;
+    case "phead":
+      return <PhoneHead />;
     case "flow":
-      return (
-        <>
-          <i className={k("cap ln w15")} />
-          {[1, 2, 3, 4, 5].map((n) => (
-            <i key={n} className={k(`stage-row ${n === 3 ? "cur" : ""} ${n < 3 ? "done" : ""}`)}>
-              <i className={k("dot")} />
-              <i className={k("ln w45")} />
-              <i className={k("ln w20 r")} />
-            </i>
-          ))}
-          <i className={k("gate")}>
-            <i className={k("ln w45 bold")} />
-            <i className={k("ln w55")} />
-            <i className={k("ln w50")} />
-            <i className={k("go")} />
-          </i>
-          <i className={k("cap ln w15")} />
-          <i className={k("art sel")}>
-            <i className={k("ln w30")} />
-          </i>
-          <i className={k("art")}>
-            <i className={k("ln w40")} />
-          </i>
-        </>
-      );
-    case "chat":
-      return (
-        <>
-          <i className={k("cap ln w15")} />
-          <i className={k("msg")}>
-            <i className={k("av")} />
-            <i className={k("bub")}>
-              <i className={k("ln w80")} />
-            </i>
-          </i>
-          <i className={k("msg bot")}>
-            <i className={k("av")} />
-            <i className={k("ln w70")} />
-            <i className={k("ln w40 mono")} />
-          </i>
-          <i className={k("msg")}>
-            <i className={k("av")} />
-            <i className={k("bub")}>
-              <i className={k("ln w60")} />
-            </i>
-          </i>
-          <i className={k("msg bot")}>
-            <i className={k("av")} />
-            <i className={k("ln w75")} />
-            <i className={k("ln w45 mono")} />
-          </i>
-          <i className={k("msg")}>
-            <i className={k("av")} />
-            <i className={k("bub")}>
-              <i className={k("ln w85")} />
-              <i className={k("ln w40")} />
-            </i>
-          </i>
-          <i className={k("composer")}>
-            <i className={k("ln w60")} />
-            <i className={k("send")} />
-          </i>
-        </>
-      );
+      return <Flow />;
+    case "rail":
+      return <Rail />;
     case "strip":
       return (
         <>
@@ -449,128 +824,19 @@ function BlockBody({ b, low }: { b: Block; low: boolean }) {
             <i className={k("dot")} />
             <i className={k("ln w50")} />
           </i>
+          <i className={k("join")} />
+          <i className={k("step")}>
+            <i className={k("dot")} />
+            <i className={k("ln w50")} />
+          </i>
         </>
       );
     case "viewer":
-    case "board":
-      return (
-        <>
-          <div className={k(`tool ${low ? "low" : ""}`)}>
-            <i className={k("seg2")}>
-              <i className={k("on")} />
-              <i />
-            </i>
-            <i className={k("ic")} />
-            <i className={k("ic")} />
-            <i className={k("ic")} />
-            <i className={k("addr")} />
-            <i className={k("sp")} />
-            <i className={k("pill2")} />
-            <i className={k("pill2")} />
-          </div>
-          {b.kind === "viewer" ? (
-            <div className={k("page")}>
-              <i className={k("ln title")} />
-              <i className={k("ln w80")} />
-              <i className={k("ln w55")} />
-              <i className={k("hero")} />
-              <div className={k("cards")}>
-                <i />
-                <i />
-                <i />
-              </div>
-              <div className={k("btns")}>
-                <i className={k("ink")} />
-                <i className={k("ink")} />
-                <i />
-              </div>
-              <i className={k("ln w80")} />
-              <i className={k("ln w70")} />
-              <i className={k("ln w55")} />
-              <i className={k("ln w80")} />
-              <i className={k("ln w40")} />
-            </div>
-          ) : (
-            <div className={k("cols")}>
-              {[1, 2, 3].map((c) => (
-                <div key={c} className={k("col")}>
-                  <i className={k("ln w40 bold")} />
-                  {Array.from({ length: 4 - c + 1 }, (_, n) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: 静态骨架，条数固定
-                    <i key={n} className={k("card")}>
-                      <i className={k("thumb")} />
-                      <i className={k("ln w70")} />
-                      <i className={k("ln w40")} />
-                    </i>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      );
-    case "threads":
-      return (
-        <>
-          <div className={k("tabs")}>
-            <i className={k("on")}>
-              <i className={k("ln")} />
-            </i>
-            <i>
-              <i className={k("ln")} />
-            </i>
-          </div>
-          <i className={k("th")}>
-            <i className={k("hd")}>
-              <i className={k("mark")} />
-              <i className={k("chip wait")} />
-              <i className={k("tag")} />
-            </i>
-            <i className={k("who")}>
-              <i className={k("av")} />
-              <i className={k("ln w30")} />
-            </i>
-            <i className={k("ln w85")} />
-            <i className={k("rc")}>
-              <i className={k("ln w40 acc")} />
-              <i className={k("ln w80")} />
-              <i className={k("ln w55 mono")} />
-            </i>
-          </i>
-          <i className={k("th")}>
-            <i className={k("hd")}>
-              <i className={k("mark")} />
-              <i className={k("chip acc")} />
-              <i className={k("tag")} />
-            </i>
-            <i className={k("who")}>
-              <i className={k("av a2")} />
-              <i className={k("ln w25")} />
-            </i>
-            <i className={k("ln w90")} />
-            <i className={k("ln w50")} />
-          </i>
-          <i className={k("th")}>
-            <i className={k("hd")}>
-              <i className={k("mark")} />
-              <i className={k("chip ok")} />
-              <i className={k("tag")} />
-            </i>
-            <i className={k("who")}>
-              <i className={k("av a3")} />
-              <i className={k("ln w35")} />
-            </i>
-            <i className={k("ln w75")} />
-          </i>
-        </>
-      );
-    case "turn":
-      return (
-        <>
-          <i className={k("tchip")} />
-          <i className={k("ln w40")} />
-        </>
-      );
+      return <Viewer b={b} />;
+    case "chat":
+      return <Chat b={b} />;
+    case "sheet":
+      return <SheetBody />;
     default:
       return null;
   }
