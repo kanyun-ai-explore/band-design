@@ -4,6 +4,7 @@
  * 可交互稿：窗口按真宽度画（1440 / 1024 / 768 / 390），放不下就整体缩小，所以每一档的重排都是真排出来的。
  * 卡片、文件夹、分段滑块直接用整体演示里那一套（demo.tsx），不另画。
  */
+import { type PrincipleFig, PrincipleFigure } from "../embeds/principle-figs";
 import { Crumbs } from "../crumbs";
 import { Avatar, WorkshopIcon } from "band-design";
 import {
@@ -60,7 +61,7 @@ export function tierOf(w: number) {
 
 /* ---------- 原则 ---------- */
 
-type Rule = { t: string; img: string; look: string; feel: string; check: string };
+type Rule = { t: string; fig: PrincipleFig; img: string; look: string; feel: string; check: string };
 
 /**
  * 一套原则，骨架是 Band 的叙事：一支乐队围着同一份乐谱排练。
@@ -70,6 +71,7 @@ type Rule = { t: string; img: string; look: string; feel: string; check: string 
 const RULES: Rule[] = [
   {
     t: "作品是主角",
+    fig: "stage",
     img: "乐谱摊在中间，大家围着它",
     look: "产物和正文拿最大的面积和最高的对比；页头、工具栏、侧栏小字、浅色、透明底，往后退。主区是一张白纸，每种页面都一样。",
     feel: "常用的露在外面，次要的收进「⋯」；条目上的动作悬停或聚焦才出现，触屏一直在。",
@@ -77,6 +79,7 @@ const RULES: Rule[] = [
   },
   {
     t: "意见写在作品上，提意见永远在同一个地方",
+    fig: "spot",
     img: "排练号写在谱面上，谁都知道去哪找",
     look: "一页只有一个墨色主动作。项目页是「提意见」：全局交互，固定在项目页头的当前产物区，任何宽度都不收、不挪。",
     feel: "在原地做完：意见落在正文上，弹层贴着触发它的按钮，看旧版本就在正文里看，小事不跳页。",
@@ -84,6 +87,7 @@ const RULES: Rule[] = [
   },
   {
     t: "一种颜色，一种含义",
+    fig: "color",
     img: "谱面上的记号各有所指",
     look: "蓝是 Agent 与焦点，琥珀只表示「需要你」，紫、绿、红是待确认、完成、失败；颜色不拿来装饰。",
     feel: "状态说人话、给下一步：空、加载、出错写清是什么、为什么、能做什么。",
@@ -91,6 +95,7 @@ const RULES: Rule[] = [
   },
   {
     t: "最多一圈，远近分层",
+    fig: "ring",
     img: "谱纸上不画多余的线",
     look: "桌、纸、浮、罩四层，各一种阴影；区与区靠留白和表面分开，从背景往里最多穿过一圈边框。",
     feel: "浮起来的东西（菜单、抽屉、滑出的栏）才有阴影，点外面或按 Esc 就收。",
@@ -98,6 +103,7 @@ const RULES: Rule[] = [
   },
   {
     t: "踩同一个节拍",
+    fig: "beat",
     img: "♩ = 120，全队一个速度",
     look: "时长只用节拍档：按下 125ms，弹框 250ms，呼吸一拍 500ms，循环一小节 2s。",
     feel: "进快出慢；元素换位置、换尺寸时从旧位置移过去，不用淡入淡出顶替；减少动态时全部立即切换。",
@@ -105,17 +111,19 @@ const RULES: Rule[] = [
   },
   {
     t: "一切皆插件，只用已有的件",
+    fig: "plugin",
     img: "各声部拿同一份谱，看自己那一份",
     look: "平台自己的面板也只用公开接口和 Band Design 的 token、类、组件；缺什么先补进 Band Design 再用。",
     feel: "先骨架后样式：每个页面先选三种骨架之一，定好四档宽度怎么排、动作放哪。",
     check: "新页面样式里没有新的颜色、字号、阴影值；说得出它是哪种骨架。",
   },
   {
-    t: "人人都能上台",
-    img: "每个乐手都看得到谱、跟得上拍",
-    look: "对比度过 WCAG AA；控件高 32，触屏上的点击区不小于 32。",
-    feel: "键盘、触屏、读屏同等：每个动作键盘可达，快捷键写在提示和菜单里；能撤的不确认、给「撤销」，不可撤的先确认、写清后果。",
-    check: "只用 Tab、回车和 Esc 能走完这一页。",
+    t: "多端适配",
+    fig: "devices",
+    img: "大谱台、小谱架，同一份谱都读得清",
+    look: "版式按主区宽度分四档（宽、中、窄、手机）；控件高 28 / 32 / 40 三档，触屏换成 30 / 36 / 44，点击区补到 44；对比度过 WCAG AA。",
+    feel: "鼠标、触屏、键盘、读屏同等：每个动作键盘可达，快捷键写在提示和菜单里；能撤的不确认、给「撤销」，不可撤的先确认、写清后果。",
+    check: "390 宽不横向滚动；只用 Tab、回车和 Esc 能走完这一页。",
   },
 ];
 
@@ -127,6 +135,7 @@ function Rules() {
           <li key={r.t}>
             <span className="ds-pm-n">{i + 1}</span>
             <div>
+              <PrincipleFigure kind={r.fig} />
               <b>{r.t}</b>
               <em>{r.img}</em>
               <p>
@@ -148,6 +157,12 @@ function Rules() {
     </section>
   );
 }
+
+const PATTERN_OPTIONS: readonly { value: Pattern; label: string }[] = [
+  { value: "collection", label: "集合页" },
+  { value: "reading", label: "阅读页" },
+  { value: "workbench", label: "工作台" },
+];
 
 /* ---------- 窗口：真宽度 + 缩放 ---------- */
 
@@ -1137,22 +1152,28 @@ export function PatternsPage() {
         窗口按真实宽度画，放不下就整体缩小，所以每一档都是真排出来的。宽档看的是<b>主区</b>的宽度（容器查询），不是屏幕宽度：同一个页面放进窄一点的停靠区，也按同一套规则重排。
       </p>
       <div className="ds-demo-bar ds-pm-bar">
-        <Segmented
-          label="骨架"
-          value={pattern}
-          options={[
-            { value: "collection", label: "集合页" },
-            { value: "reading", label: "阅读页" },
-            { value: "workbench", label: "工作台" },
-          ]}
-          onChange={setPattern}
-        />
-        <Segmented
-          label="窗口宽度"
-          value={`${width}` as `${Width}`}
-          options={WIDTHS}
-          onChange={(v) => setWidth(Number(v) as Width)}
-        />
+        {/* 页面上的两个切换用 Band Design 的 .seg；窗口里画的页面自己的分段（集合页的范围切换）是示例的一部分，不动 */}
+        {/* biome-ignore lint/a11y/useSemanticElements: 一组切换按钮，不是表单 */}
+        <div className="seg" role="group" aria-label="骨架">
+          {PATTERN_OPTIONS.map((o) => (
+            <button key={o.value} type="button" aria-pressed={pattern === o.value} onClick={() => setPattern(o.value)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: 一组切换按钮，不是表单 */}
+        <div className="seg" role="group" aria-label="窗口宽度">
+          {WIDTHS.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={`${width}` === o.value}
+              onClick={() => setWidth(Number(o.value) as Width)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
         <label className="choice">
           <input type="checkbox" className="checkbox" checked={skel} onChange={(e) => setSkel(e.target.checked)} />
           标出骨架
