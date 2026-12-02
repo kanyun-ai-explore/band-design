@@ -13,50 +13,50 @@
   },
   "site/src/embeds/demo-colors.css": {
     "color": 0,
-    "font": 5,
-    "space": 11,
+    "font": 0,
+    "space": 8,
     "radius": 1
   },
   "site/src/embeds/demo-lineup.css": {
     "color": 0,
-    "font": 5,
-    "space": 14,
+    "font": 0,
+    "space": 9,
     "radius": 1
   },
   "site/src/embeds/demo-rehearsal.css": {
     "color": 0,
-    "font": 14,
-    "space": 32,
-    "radius": 3
+    "font": 1,
+    "space": 14,
+    "radius": 2
   },
   "site/src/embeds/demo-ring.css": {
     "color": 0,
-    "font": 4,
-    "space": 12,
-    "radius": 1
+    "font": 0,
+    "space": 7,
+    "radius": 0
   },
   "site/src/embeds/demo-tempo.css": {
     "color": 0,
-    "font": 9,
-    "space": 14,
+    "font": 0,
+    "space": 6,
     "radius": 2
   },
   "site/src/embeds/foundations-wall.css": {
     "color": 2,
     "font": 0,
-    "space": 31,
+    "space": 18,
     "radius": 2
   },
   "site/src/embeds/genres.css": {
     "color": 0,
-    "font": 3,
-    "space": 5,
+    "font": 0,
+    "space": 2,
     "radius": 0
   },
   "site/src/embeds/instruments.css": {
     "color": 1,
-    "font": 2,
-    "space": 7,
+    "font": 0,
+    "space": 4,
     "radius": 0
   },
   "site/src/embeds/layout-morph.css": {
@@ -67,14 +67,14 @@
   },
   "site/src/embeds/live-demo.css": {
     "color": 0,
-    "font": 1,
+    "font": 0,
     "space": 2,
     "radius": 0
   },
   "site/src/embeds/logos.css": {
     "color": 3,
-    "font": 1,
-    "space": 5,
+    "font": 0,
+    "space": 1,
     "radius": 0
   },
   "site/src/embeds/spec-fig.css": {
@@ -86,19 +86,19 @@
   "site/src/embeds/status-glyphs.css": {
     "color": 0,
     "font": 0,
-    "space": 15,
+    "space": 9,
     "radius": 1
   },
   "site/src/embeds/tokens.css": {
     "color": 0,
-    "font": 2,
-    "space": 8,
+    "font": 0,
+    "space": 4,
     "radius": 1
   },
   "site/src/embeds/type-scale.css": {
     "color": 0,
     "font": 0,
-    "space": 7,
+    "space": 3,
     "radius": 0
   },
   "site/src/page-system.css": {

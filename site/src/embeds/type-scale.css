@@ -1,6 +1,6 @@
 /* 字号样张（TypeScale）。!important 压正文样式，同旧站。 */
 .ds-ts {
-  margin: 16px 0 24px;
+  margin: var(--space-4) 0 var(--space-5);
   display: grid;
 }
 /* 两列：左边令牌名与像素值，右边样张在上、用途在下；内容区只有八百来宽，三列会把用途挤成两行 */
@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
   grid-template-areas: "meta sample" "meta use";
-  column-gap: 24px;
+  column-gap: var(--space-5);
   row-gap: 2px;
   align-items: baseline;
   padding: 10px 0;
@@ -52,6 +52,6 @@
   .ds-ts .ds-ts-row {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "meta" "sample" "use";
-    row-gap: 4px;
+    row-gap: var(--space-1);
   }
 }

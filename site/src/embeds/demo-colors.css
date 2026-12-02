@@ -3,9 +3,9 @@
   background: var(--panel);
   border-radius: var(--r-xl);
   box-shadow: var(--shadow-card);
-  padding: 20px 20px 12px;
+  padding: 20px 20px var(--space-3);
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-dc .ds-dc-staff {
   width: 100%;
@@ -52,7 +52,7 @@
   display: grid;
   grid-template-columns: 12px minmax(0, 7.5em) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   padding: 9px 10px;
   border-radius: 10px;
   transition: background var(--eighth) var(--ease);
@@ -76,16 +76,16 @@
   min-width: 0;
 }
 .ds-dc .ds-dc-nm b {
-  font-size: 14px;
+  font-size: var(--fs-body);
   font-weight: 600;
 }
 .ds-dc .ds-dc-nm code {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--muted);
 }
 .ds-dc .ds-dc-mn {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dc .ds-dc-ex {
@@ -95,12 +95,12 @@
   justify-self: end;
 }
 .ds-dc .ds-dc-needs {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--warn);
   font-weight: 500;
 }
 .ds-dc .ds-dc-failed {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--bad);
   font-weight: 500;
 }

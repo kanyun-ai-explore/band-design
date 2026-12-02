@@ -15,7 +15,7 @@
   margin: 0;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   opacity: 0;
   transform: translateY(10px) scale(0.96);
   transition: opacity var(--beat) var(--ease), transform var(--beat) var(--ease);
@@ -45,15 +45,15 @@
   height: 72%;
 }
 .ds-dl .ds-dl-gn {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dl .ds-dl-rule {
   margin: 0 0 10px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--fs-ui);
   color: var(--muted);
 }
 .ds-dl .ds-dl-sq,
@@ -69,7 +69,7 @@
   border-radius: 50%;
 }
 .ds-dl .ds-dl-players {
-  padding: 20px 16px;
+  padding: 20px var(--space-4);
   display: grid;
   gap: 18px;
   border-radius: var(--r-xl);
@@ -85,11 +85,11 @@
 }
 .ds-dl .ds-dl-players .ds-dl-lead {
   grid-template-columns: repeat(2, minmax(0, 9em));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .ds-dl .ds-dl-players .ds-dl-section {
   grid-template-columns: repeat(6, minmax(0, 64px));
-  gap: 12px;
+  gap: var(--space-3);
 }
 .ds-dl .ds-dl-players li {
   margin: 0;
@@ -108,12 +108,12 @@
 .ds-dl .av.ds-dl-lg {
   width: 40px;
   height: 40px;
-  font-size: 17px;
+  font-size: var(--fs-title);
 }
 .ds-dl .av.ds-dl-xl {
   width: 52px;
   height: 52px;
-  font-size: 22px;
+  font-size: var(--fs-h2);
 }
 .ds-dl .av.bot svg {
   width: 60%;
@@ -137,7 +137,7 @@
   }
 }
 .ds-dl .ds-dl-pn {
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: var(--muted);
   white-space: nowrap;
 }

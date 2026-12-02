@@ -1,11 +1,11 @@
 /* 曲风 icon 样张（Genres）。!important 压正文样式，同旧站。 */
 .ds-gn {
   list-style: none;
-  margin: 16px 0 24px !important;
+  margin: var(--space-4) 0 var(--space-5) !important;
   padding: 0 !important;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .ds-gn li {
   margin: 0 !important;
@@ -30,7 +30,7 @@
 .ds-gn .ds-gn-tx {
   display: grid;
   gap: 2px;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -39,10 +39,10 @@
   font-weight: 600;
 }
 .ds-gn .ds-gn-tx code {
-  font-size: 12px !important;
+  font-size: var(--fs-meta) !important;
   font-weight: 400;
 }
 .ds-gn .ds-gn-motif {
-  font-size: 13px;
+  font-size: var(--fs-ui);
   color: var(--muted);
 }

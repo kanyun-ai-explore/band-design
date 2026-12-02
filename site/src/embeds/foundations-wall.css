@@ -9,12 +9,12 @@
 }
 .ds-fo-group h2 {
   font-size: var(--fs-title);
-  margin: 32px 0 12px;
+  margin: var(--space-6) 0 var(--space-3);
 }
 .ds-fo-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
 }
 .ds-fo-card {
   grid-template-rows: 176px auto;
@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin: 8px 8px 0;
+  margin: var(--space-2) var(--space-2) 0;
   border-radius: var(--r-lg);
   background: var(--sunk);
 }
@@ -115,7 +115,7 @@
   display: grid;
   grid-template-columns: 56px 1fr 34px;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .ds-fo-note {
   font-size: var(--fs-meta);
@@ -214,8 +214,8 @@
 .ds-fo-mini {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-2);
+  padding: 10px var(--space-3);
   border-radius: var(--r-lg);
   background: var(--panel);
   box-shadow: var(--shadow-card);
@@ -227,7 +227,7 @@
 .ds-fo-logo {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--space-5);
 }
 .ds-fo-logo-staff,
 .ds-fo-story-staff {
@@ -249,14 +249,14 @@
 }
 .ds-fo-logo-small {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   justify-items: center;
 }
 
 /* 工坊 icon */
 .ds-fo-genre {
   display: flex;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 /* 头像 */
@@ -311,7 +311,7 @@
 /* 令牌总表：数字与一串令牌名 */
 .ds-fo-tokens {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   justify-items: start;
   width: 240px;
 }
@@ -343,6 +343,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .ds-fo-story-cast {
-    gap: 24px;
+    gap: var(--space-5);
   }
 }
