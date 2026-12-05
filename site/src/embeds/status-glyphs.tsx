@@ -15,15 +15,15 @@ const GLYPHS = [
   },
   {
     kind: "needs",
-    name: "需要你",
-    mean: "有事等你：确认、批准、回答 Agent 的问题。延长记号：停在这里，等你示意",
-    where: "侧栏行；分组头写「N 需要你」",
+    name: "待处理",
+    mean: "有事项需要你处理：确认、批准、回答 Agent 的问题。延长记号：停在这里，等你示意",
+    where: "侧栏行；分组头写「N 项待处理」",
     color: "--warn",
   },
   {
     kind: "done",
     name: "有新结果",
-    mean: "回合交付了，你还没看；行名同时加粗",
+    mean: "回合已交付，尚未查看；行名同时加粗",
     where: "侧栏行",
     color: "--ink",
   },
@@ -59,12 +59,12 @@ const GLYPHS = [
 ];
 
 const ROWS = [
-  { kind: "needs", name: "分牛问题", time: "2 分钟前", state: "需要你" },
+  { kind: "needs", name: "分牛问题", time: "2 分钟前", state: "待处理" },
   {
     kind: "working bgwork",
     name: "2026 春招活动页",
     time: "现在",
-    state: "工作中，还有排队的回合",
+    state: "运行中，另有排队的回合",
   },
   { kind: "done", name: "新学期宣传片", time: "10:42", bold: true, state: "有新结果" },
   { kind: "seen", name: "每日 AI 资讯", time: "昨天", state: "已看过" },
@@ -96,7 +96,7 @@ export function StatusGlyphs(): ReactNode {
       <div className="ds-sg-side" role="list" aria-label="侧栏示例">
         <div className="ds-sg-sh">
           <span>教研工坊</span>
-          <b>1 需要你</b>
+          <b>1 项待处理</b>
         </div>
         {ROWS.map((r, i) => (
           // biome-ignore lint/a11y/useSemanticElements: 同上
