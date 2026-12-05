@@ -20,10 +20,9 @@
 .ds-tsk {
   position: absolute;
   inset: 0;
-  padding: 14px;
+  overflow: hidden;
   border-radius: 22px;
-  background: radial-gradient(60% 50% at 10% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(50% 50% at 100% 100%, var(--glow-b), transparent 70%), var(--bg);
+  background: var(--bg);
   box-shadow: 0 0 0 1px var(--rule);
   font-family: var(--font);
   color: var(--ink);
@@ -32,9 +31,7 @@
   height: 100%;
   display: grid;
   grid-template-rows: 48px minmax(0, 1fr);
-  border-radius: 14px;
   background: var(--panel);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 

@@ -120,8 +120,7 @@
 .ds-dh .ds-dh-img {
   height: 96px;
   border-radius: var(--r);
-  background: radial-gradient(120% 140% at 20% 100%, var(--glow-b), transparent 60%),
-    radial-gradient(120% 140% at 90% 0%, var(--glow-a), transparent 60%), var(--sunk);
+  background: var(--sunk);
 }
 /* 旧站在 shadow DOM 里，components.css 的 .side 也落到了这一栏上（行模板、min-height、底色），一并照搬 */
 .ds-dh .ds-dh-side {

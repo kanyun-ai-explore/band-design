@@ -33,27 +33,22 @@
   position: absolute;
   overflow: hidden;
   border-radius: 22px;
-  background: radial-gradient(60% 50% at 10% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(50% 50% at 100% 100%, var(--glow-b), transparent 70%), var(--bg);
-  box-shadow: 0 30px 80px -30px rgba(22, 28, 45, 0.35), 0 0 0 1px var(--rule);
+  background: var(--bg);
+  box-shadow: 0 30px 80px -30px rgba(27, 27, 26, 0.35), 0 0 0 1px var(--rule);
 }
 .ds-lm .ds-lm-frame.ds-lm-phone {
   border-radius: 56px;
-  box-shadow: 0 30px 80px -30px rgba(22, 28, 45, 0.35), 0 0 0 10px var(--ink), 0 0 0 11px
+  box-shadow: 0 30px 80px -30px rgba(27, 27, 26, 0.35), 0 0 0 10px var(--ink), 0 0 0 11px
     var(--rule-strong);
 }
 .ds-lm .ds-lm-paper {
+  /* 主区铺满到窗口的右、上、下边，不加圆角与投影；与侧栏只靠 --panel 与 --bg 两档明度区分 */
   position: absolute;
   left: 248px;
-  top: 10px;
-  right: 12px;
-  bottom: 10px;
-  border-radius: 14px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   background: var(--panel);
-  box-shadow: var(--shadow-card);
-}
-.ds-lm .ds-lm-paper.ds-lm-flat {
-  border-radius: 14px;
 }
 .ds-lm .ds-lm-frame.ds-lm-phone .ds-lm-paper {
   border-radius: 0;
