@@ -12,8 +12,8 @@ importers:
         specifier: ^2.26.0
         version: 2.26.0
       '@kanyun-ai-infra/band-tokens':
-        specifier: ^0.1.6
-        version: 0.1.6
+        specifier: ^0.1.9
+        version: 0.1.9
       band-design:
         specifier: ^0.0.11
         version: 0.0.11(@types/react@19.3.0)(lucide-react@1.73.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -365,8 +365,8 @@ packages:
   '@kanyun-ai-infra/band-plugin-sdk@3.47.0':
     resolution: {integrity: sha512-jJjdSPKtLleMmDzgPwnNM17m8pGJzdIMGOFbHuXrk6KCsT0BkHNMMP7anlY0RoSGm9RsXwM/9oJldfr0D9Zpdg==}
 
-  '@kanyun-ai-infra/band-tokens@0.1.6':
-    resolution: {integrity: sha512-GEiK9pKbF+z/O43Xr4ZLS7ud8xPPlSQjvLTwBTaZsjIW56mtJWST89a2OxLd2mF7TsNYCUbOEL9JurphFO/4ww==}
+  '@kanyun-ai-infra/band-tokens@0.1.9':
+    resolution: {integrity: sha512-qov/N0Wi9UtpI4vAnhuM5S/X9bZ5FyI2J3QQMKaOT4XjJFwZG3XW6pCVU/o6xi2Tywfr72KmaxKgr8BCrFx32w==}
 
   '@mdit-vue/shared@2.1.4':
     resolution: {integrity: sha512-Axd8g2iKQTMuHcPXZH5JY3hbSMeLyoeu0ftdgMrjuPzHpJnWiPSAnA0dAx5NQFQqZkXHhyIrAssLSrOWjFmPKg==}
@@ -1679,7 +1679,7 @@ snapshots:
       semver: 7.8.6
       zod: 4.6.7
 
-  '@kanyun-ai-infra/band-tokens@0.1.6': {}
+  '@kanyun-ai-infra/band-tokens@0.1.9': {}
 
   '@mdit-vue/shared@2.1.4':
     dependencies:

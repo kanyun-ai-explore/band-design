@@ -62,8 +62,8 @@
   "site/src/embeds/layout-morph.css": {
     "color": 2,
     "font": 5,
-    "space": 85,
-    "radius": 25
+    "space": 82,
+    "radius": 23
   },
   "site/src/embeds/live-demo.css": {
     "color": 0,
@@ -122,8 +122,8 @@
   "site/src/pages/template-sketch.css": {
     "color": 0,
     "font": 1,
-    "space": 40,
-    "radius": 15
+    "space": 39,
+    "radius": 14
   },
   "site/src/patterns/patterns.css": {
     "color": 1,
