@@ -245,8 +245,8 @@
 }
 .ds-lm .ds-lm-row.ds-lm-active,
 .ds-lm .ds-lm-row.ds-lm-sel {
-  background: var(--panel);
-  box-shadow: var(--shadow-card);
+  /* 侧栏当前项是一层浅填充，与 Band 外壳一致 */
+  background: var(--fill-2);
 }
 .ds-lm .ds-lm-gh {
   display: flex;
