@@ -78,7 +78,7 @@ import { Check, Copy, Trash2 } from "lucide-react";
 // 带字的按钮：图标是装饰
 <button type="button" className="btn sm">
   <Icon icon={Copy} />
-  复制链接
+  复制
 </button>
 
 // 只有图标的按钮：名字写在按钮上
@@ -91,3 +91,64 @@ import { Check, Copy, Trash2 } from "lucide-react";
 ```
 
 图标名跟 lucide 上游一致（`Check`、`GitBranch`、`RotateCcw`）；和 Band 组件撞名时给图标起别名，如 `import { Menu as MenuIcon } from "lucide-react"`。
+
+### 图标词表
+
+同一个动作或目的地在各处用同一个图标。按下表选图标，再具名导入并传给组件；不要在运行时按界面文字查表。表中的名称采用 Lucide 的 kebab 写法。
+
+| 界面说法 | Lucide 名称 |
+| --- | --- |
+| 项目动态 | `activity` |
+| 通知、通知渠道 | `bell` |
+| 使用文档 | `book-open` |
+| 排障链接 | `bug` |
+| 定时任务 | `calendar-clock` |
+| 从项目移除 | `circle-minus` |
+| 使用指引 | `compass` |
+| 复制、复制为 Markdown、复制分支名、复制提交号 | `copy` |
+| 基于它新建工坊 | `copy-plus` |
+| 编辑模型配置、模型配置、模型与凭据 | `cpu` |
+| 更新、产品更新 | `disc-3` |
+| 下载原文件、下载、全部下载 | `download` |
+| 在新标签页打开、在新窗口打开、在仓库里打开 | `external-link` |
+| 谁能看 | `eye` |
+| 移到 | `folder-input` |
+| 新建文件夹 | `folder-plus` |
+| 上传文件夹 | `folder-up` |
+| 用量 | `gauge` |
+| 分支 | `git-branch` |
+| 提交 | `git-commit-horizontal` |
+| 版本历史、查看历史、记忆的历史、升级记录 | `history` |
+| 首页、待我处理 | `house` |
+| 反馈管理 | `inbox` |
+| 关于工坊、关于 Band | `info` |
+| 网络凭据 | `key-round` |
+| 交给本地 agent、本地 agent | `laptop` |
+| 资料库 | `library` |
+| 复制链接、复制项目链接、复制工坊链接、复制成员链接 | `link` |
+| 进度和产物 | `list-checks` |
+| 在项目里看、在项目页里看、回到所在消息 | `locate` |
+| 单独打开这份产物 | `maximize-2` |
+| 反馈、反馈问题、我的反馈 | `message-square-warning` |
+| 记忆 | `notebook-text` |
+| 改这个工坊、重命名 | `pencil` |
+| 置顶 | `pin` |
+| 取消置顶 | `pin-off` |
+| 我的连接、连接器 | `plug` |
+| 插件 | `puzzle` |
+| 跟上最新 | `refresh-cw` |
+| 恢复默认布局 | `rotate-ccw` |
+| 部署级连接 | `server` |
+| 项目设置、设置 | `settings` |
+| 工坊 | `shapes` |
+| 手机评审页 | `smartphone` |
+| 加到其他项目 | `square-plus` |
+| 平台 token | `square-terminal` |
+| 批准 | `stamp` |
+| 外观 | `sun-moon` |
+| 引用 | `text-quote` |
+| 删除、删除与恢复 | `trash-2` |
+| 退回上一版 | `undo-2` |
+| 上传文件 | `upload` |
+| 内测名单 | `user-check` |
+| 成员、成员与可见范围 | `users` |
