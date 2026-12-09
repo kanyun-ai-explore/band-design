@@ -662,7 +662,10 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function verifyPublishedReadback(item, registry, timeoutMs = 120_000) {
+/** 单包发布后等待 npmjs.org 异步传播的最大时限（10 分钟，避免队列延迟误判超时）。 */
+export const PUBLISH_VERIFY_TIMEOUT_MS = 600_000;
+
+function verifyPublishedReadback(item, registry, timeoutMs = PUBLISH_VERIFY_TIMEOUT_MS) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const integrity = npmViewIntegrity(item.name, item.version, registry);
