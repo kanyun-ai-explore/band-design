@@ -140,13 +140,45 @@ export function plainText(md: string): string {
   return out.join("\n");
 }
 
+/** 线性时间剥离 `![alt](url)`（image=true）或 `[text](url)`（image=false），避免未闭合括号触发正则二次回溯。 */
+function stripLinks(input: string, image: boolean): string {
+  const open = image ? "![" : "[";
+  let out = "";
+  let i = 0;
+  while (i < input.length) {
+    const start = input.indexOf(open, i);
+    if (start === -1) {
+      out += input.slice(i);
+      break;
+    }
+    const textStart = start + open.length;
+    const closeBracket = input.indexOf("]", textStart);
+    if (closeBracket === -1) {
+      out += input.slice(i);
+      break;
+    }
+    if ((image || closeBracket > textStart) && input[closeBracket + 1] === "(") {
+      const closeParen = input.indexOf(")", closeBracket + 2);
+      if (closeParen !== -1) {
+        out += input.slice(i, start) + input.slice(textStart, closeBracket);
+        i = closeParen + 1;
+        continue;
+      }
+      out += input.slice(i);
+      break;
+    }
+    out += input.slice(i, closeBracket + 1);
+    i = closeBracket + 1;
+  }
+  return out;
+}
+
 function stripInline(line: string): string {
-  return line
+  const cleaned = line
     .replace(/^\s{0,3}#{1,6}\s+/, "")
     .replace(/^\s*>\s?/, "")
-    .replace(/^(\s*)[-*+]\s+(?:\[[ xX]\]\s+)?/, "$1• ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^(\s*)[-*+]\s+(?:\[[ xX]\]\s+)?/, "$1• ");
+  return stripLinks(stripLinks(cleaned, true), false)
     .replace(/`([^`]+)`/g, "$1")
     .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
     .replace(/(^|[^\w*])\*(?=\S)(.+?)(?<=\S)\*(?!\w)/g, "$1$2")

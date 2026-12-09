@@ -74,8 +74,14 @@ describe("展示件的回应合并（泛型版，不认契约包类型）", () =
     expect(whoReacted(ids, names)).toBe("a、b、c等 6 人");
   });
   it("plainText 去 Markdown 记号，代码块原样", () => {
-    expect(plainText("# 标题\n- **粗** [链接](http://x)\n```\n# 不动\n```")).toBe(
-      "标题\n• 粗 链接\n# 不动",
+    expect(plainText("# 标题\n- **粗** [链接](http://x) ![图](http://img)\n```\n# 不动\n```")).toBe(
+      "标题\n• 粗 链接 图\n# 不动",
     );
+    expect(plainText("[]() [a] ![b](u) [c](v)")).toBe("[]() [a] b c");
+    // 未闭合括号重复序列保持线性时间
+    const unclosed = "![\\".repeat(5_000);
+    expect(plainText(unclosed)).toBe(unclosed);
+    const unclosedParen = "![](".repeat(5_000);
+    expect(plainText(unclosedParen)).toBe(unclosedParen);
   });
 });

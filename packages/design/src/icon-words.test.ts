@@ -16,6 +16,8 @@ describe("图标词表", () => {
     expect(wordOf("  重命名… · 补充  ")).toBe("重命名");
     expect(wordOf("在 GitLab 打开")).toBe("在 GitLab 打开");
     expect(wordOf("甲·乙")).toBe("甲·乙");
+    expect(wordOf("甲·乙 · 补充")).toBe("甲·乙");
+    expect(wordOf(`重命名${" ".repeat(10_000)}`)).toBe("重命名");
     expect(actionIcon("复制项目链接… · 补充")).toBe(Link);
     expect(placeIcon("模型配置 · 补充")).toBe(Cpu);
   });

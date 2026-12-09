@@ -225,13 +225,28 @@ export const ICON_NAMES: Record<string, string> = { ...actionWords, ...placeWord
 /** 插件未声明图标时的兜底。 */
 export const PLUGIN_FALLBACK_ICON: LucideIcon = Puzzle;
 
-/** 去掉末尾的「…」和「 · 补充」，按界面说法查。 */
+/** 去掉末尾的「…」和「 · 补充」，按界面说法查（线性扫描，避免空白回溯）。 */
 export function wordOf(label: string): string {
-  return label
-    .replace(/\s+·\s+.*$/, "")
-    .trim()
-    .replace(/…$/, "")
-    .trimEnd();
+  let cut = label.length;
+  let idx = label.indexOf("·");
+  while (idx !== -1) {
+    if (
+      idx > 0 &&
+      idx + 1 < label.length &&
+      /\s/.test(label[idx - 1] ?? "") &&
+      /\s/.test(label[idx + 1] ?? "") &&
+      label.indexOf("\n", idx) === -1
+    ) {
+      let start = idx - 1;
+      while (start > 0 && /\s/.test(label[start - 1] ?? "")) start--;
+      cut = start;
+      break;
+    }
+    idx = label.indexOf("·", idx + 1);
+  }
+  let s = label.slice(0, cut).trim();
+  if (s.endsWith("…")) s = s.slice(0, -1).trimEnd();
+  return s;
 }
 
 function lookup(table: Readonly<Record<string, LucideIcon>>, label: string) {
