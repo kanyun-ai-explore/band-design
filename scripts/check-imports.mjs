@@ -51,7 +51,7 @@ function walk(dir) {
 function sourceFiles() {
   return execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
     .split("\n")
-    .filter((f) => f && TEXT_EXT.test(f) && !SKIP.has(f))
+    .filter((f) => f && TEXT_EXT.test(f) && !SKIP.has(f) && !f.startsWith("packages/design/"))
     .map((f) => join(root, f))
     .filter((f) => existsSync(f));
 }

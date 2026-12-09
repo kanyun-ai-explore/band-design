@@ -1,0 +1,160 @@
+name: Release Packages
+
+# 发布 @kanyun-ai-infra/band-tokens 与 band-design 到公网 npm（按依赖顺序：先 tokens，后 design）。
+# 文件名 release.yml 冻结（npm OIDC Trusted Publisher 按 workflow 文件名绑定）。
+# 默认 DRY（仅打包与核验计划）；仓库变量 RELEASE_NPM=on 时才允许真发。
+# NPM_PUBLISH_MODE 缺省为 oidc（npm Trusted Publisher，需要 id-token: write、npm >= 11.5.1 与 --provenance）；
+# 若需临时令牌回退，可设 NPM_PUBLISH_MODE=token 并在受保护的 npm-publish Environment 配置 NPM_TOKEN。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/tokens/package.json"
+      - "packages/design/package.json"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "明确请求发布到 npm（仍须仓库变量 RELEASE_NPM=on）"
+        type: boolean
+        default: false
+      packages:
+        description: "逗号分隔的 npm 包名（留空则发布全部）"
+        type: string
+        default: ""
+
+concurrency:
+  group: release-npm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: github.ref == 'refs/heads/main' && github.repository == 'kanyun-ai-explore/band-design'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      route: ${{ steps.route.outputs.route }}
+      mode: ${{ steps.route.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Select release route
+        id: route
+        env:
+          RELEASE_NPM: ${{ vars.RELEASE_NPM }}
+          NPM_PUBLISH_MODE: ${{ vars.NPM_PUBLISH_MODE }}
+        run: node scripts/release-packages.mjs route
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm check
+      - run: pnpm test:packages
+      - run: node scripts/release-packages.mjs pack --out "$RUNNER_TEMP/npm-pack" --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-pack
+          path: |
+            ${{ runner.temp }}/npm-pack/report.json
+            ${{ runner.temp }}/npm-pack/tarballs/
+          retention-days: 3
+
+  dry:
+    needs: pack
+    if: github.ref == 'refs/heads/main' && github.repository == 'kanyun-ai-explore/band-design' && needs.pack.outputs.route == 'dry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release-packages.mjs
+            scripts/check-leaks.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Ensure npm >= 11.5.1
+        run: |
+          npm install -g "npm@^11.5.1"
+          npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-pack
+          path: ${{ runner.temp }}/npm-pack
+      - name: Plan (DRY)
+        env:
+          NPM_PUBLISH_MODE: ${{ needs.pack.outputs.mode }}
+        run: node scripts/release-packages.mjs publish --out "$RUNNER_TEMP/npm-pack" --summary "$GITHUB_STEP_SUMMARY"
+
+  oidc:
+    needs: pack
+    if: github.ref == 'refs/heads/main' && github.repository == 'kanyun-ai-explore/band-design' && needs.pack.outputs.route == 'oidc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release-packages.mjs
+            scripts/check-leaks.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          npm install -g "npm@^11.5.1"
+          npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-pack
+          path: ${{ runner.temp }}/npm-pack
+      - name: Publish with OIDC
+        env:
+          RELEASE_NPM: ${{ vars.RELEASE_NPM }}
+          NPM_PUBLISH_MODE: oidc
+        run: node scripts/release-packages.mjs publish --out "$RUNNER_TEMP/npm-pack" --summary "$GITHUB_STEP_SUMMARY" --yes
+
+  token:
+    needs: pack
+    if: github.ref == 'refs/heads/main' && github.repository == 'kanyun-ai-explore/band-design' && needs.pack.outputs.route == 'token'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/release-packages.mjs
+            scripts/check-leaks.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Ensure npm >= 11.5.1
+        run: |
+          npm install -g "npm@^11.5.1"
+          npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-pack
+          path: ${{ runner.temp }}/npm-pack
+      - name: Publish with token
+        env:
+          RELEASE_NPM: ${{ vars.RELEASE_NPM }}
+          NPM_PUBLISH_MODE: token
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/release-packages.mjs publish --out "$RUNNER_TEMP/npm-pack" --summary "$GITHUB_STEP_SUMMARY" --yes

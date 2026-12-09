@@ -36,7 +36,6 @@ export const REPO_DIRS = [
   "apps",
   "examples",
   "execution-image",
-  "packages",
   "patches",
   "plugins",
   "skills",
@@ -44,7 +43,7 @@ export const REPO_DIRS = [
   "tests",
 ];
 
-const dirAlt = [...REPO_DIRS, "docs"].map((d) => d.replace(/[.]/g, "\\.")).join("|");
+const dirAlt = [...REPO_DIRS, "packages", "docs"].map((d) => d.replace(/[.]/g, "\\.")).join("|");
 
 /** 先从文本里剔掉的放行片段：公开的 band-* 包名（含子路径）；子路径段是仓库一级目录名就不吞，留给 TERMS 判。 */
 export const ALLOW = new RegExp(
@@ -67,6 +66,15 @@ export const TERMS = [
     name: `${d}/`,
     re: new RegExp(`${P}${d.replace(/[.]/g, "\\.")}/(?=${NEXT})`, "g"),
   })),
+  // packages/ 已成为本仓一级目录（packages/design、packages/tokens），不能留在 REPO_DIRS，
+  // 仍禁 Band 主仓的其它包路径（packages/plugin-react/...）以及跳出站点目录的 ../packages/...
+  {
+    name: "packages/",
+    re: new RegExp(
+      `(?:(?:\\.\\./)+packages/(?=${NEXT})|${P}packages/(?!(?:design|tokens)/)(?=${NEXT}))`,
+      "g",
+    ),
+  },
   { name: j("docs", "/plans"), re: new RegExp(j("docs\\/", "plans"), "g") },
   { name: j("docs", "/design/"), re: new RegExp(j("docs\\/", "design\\/"), "g") },
   { name: "@kanyun-ai-infra/", re: /@kanyun-ai-infra\//g },

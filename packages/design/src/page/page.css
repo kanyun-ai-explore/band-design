@@ -1,0 +1,376 @@
+/*
+ * 应用页头与提醒带。按外壳主区的具名容器 `band-main` 排（容器查询，不按屏幕），
+ * 不在 `band-main` 里时按宽档排。值只用 Band Design token。
+ */
+
+/* ── 应用页头 ── */
+.band-apphead {
+  margin: 0 0 20px;
+}
+.band-apphead-crumbrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 定高：有面包屑、空着、放了 lead 三种情况下标题行都在同一个位置（集合页下钻不跳） */
+  height: 24px;
+  margin: 0 0 8px;
+}
+.band-apphead-crumbs {
+  flex: 1;
+  min-width: 0;
+}
+/* 一行排不下时中间层先缩、打省略号，当前页最多占一半，不横向撑出主区；留 4px 给焦点圈，免得被 overflow 裁掉 */
+.band-apphead-crumbs ol {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  padding: 4px;
+  margin: -4px;
+}
+.band-apphead-crumbs li {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+/* 根一层通常很短（「工坊」「设置」），不缩；先缩中间层 */
+.band-apphead-crumbs li:first-child {
+  flex-shrink: 0;
+}
+.band-apphead-crumbs li:last-child {
+  flex-shrink: 0;
+  max-width: 50%;
+}
+.band-apphead-crumbs li > :is(a, button) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-apphead-crumbs button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 3px;
+  margin: 0 -3px;
+}
+.band-apphead-crumbs button:hover {
+  color: var(--ink);
+  background: var(--fill);
+}
+.band-apphead-crumbs :is(a, button):focus-visible,
+.band-apphead-back:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-apphead-back {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  height: var(--control-h-sm);
+  margin-left: -6px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: calc(var(--r-sm) + 1px);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-apphead-back:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.band-apphead-back svg {
+  width: 16px;
+  height: 16px;
+}
+.band-apphead-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 40px;
+}
+.band-apphead-row h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-apphead-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.band-apphead-desc {
+  max-width: var(--col-read);
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+.band-apphead > .tabs {
+  margin-top: 16px;
+}
+@container band-main (max-width: 599px) {
+  .band-apphead {
+    margin-bottom: 16px;
+  }
+  .band-apphead-row h1 {
+    font-size: var(--fs-h2);
+  }
+  .band-apphead-crumbs {
+    display: none;
+  }
+  .band-apphead-back {
+    display: inline-flex;
+  }
+}
+/* 集合页外壳里按外壳自己的宽度收（项目页槽位比主区窄时也对） */
+@container band-collection (max-width: 599px) {
+  .band-apphead-row h1 {
+    font-size: var(--fs-h2);
+  }
+  .band-apphead-crumbs {
+    display: none;
+  }
+  .band-apphead-back {
+    display: inline-flex;
+  }
+}
+
+/* ── 提醒带 ── */
+.band-notices {
+  position: relative;
+}
+.band-notices-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--r);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font: inherit;
+  font-size: var(--fs-dense);
+  text-align: left;
+  cursor: pointer;
+}
+.band-notices-bar:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-notices-bar svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.band-notices-bar > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-notices-chev {
+  transition: transform var(--eighth) var(--ease);
+}
+.band-notices-bar[aria-expanded="true"] .band-notices-chev {
+  transform: rotate(180deg);
+}
+.band-notices-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+.band-notices-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-dense);
+}
+.band-notices-item > span {
+  flex: 1;
+  min-width: 0;
+}
+.band-notices-item small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-notices-chev,
+  .band-apphead-back {
+    transition: none;
+  }
+}
+
+/* ── 集合页外壳（CollectionPage）──
+   本件自己是具名容器：放在外壳主区或项目页槽位里都按自己的宽度分档。顶部留白 = 同档左右边距，
+   面包屑行永远在（AppHeader keepCrumbRow），进出下一层时标题不跳。 */
+.band-collection {
+  container: band-collection / inline-size;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.band-collection-main {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+  padding: 40px var(--page-gutter-wide) 64px;
+  /* 一列竖排、各块封顶内容列居中。不用 grid 的 minmax(0, 1080px) 轨道：Chromium 量行高时按轨道上限算，
+     工具栏在窄档折成两行也只给一行高，下一块会压上来（390 实测） */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.band-collection-main > * {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--col-content);
+  margin-inline: auto;
+}
+.band-collection-main > .band-apphead {
+  margin-block: 0;
+}
+.band-collection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-h-md);
+}
+.band-collection-grow {
+  flex: 1;
+}
+.band-collection-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+@container band-collection (max-width: 959px) {
+  .band-collection-main {
+    padding: 32px var(--page-gutter-mid) 56px;
+  }
+}
+@container band-collection (max-width: 719px) {
+  .band-collection-main {
+    padding: 24px var(--page-gutter-narrow) 48px;
+  }
+}
+@container band-collection (max-width: 599px) {
+  .band-collection-main {
+    padding: 12px var(--page-gutter-phone) 48px;
+    gap: var(--space-4);
+  }
+}
+/* 自带头部的容器（资料库弹窗）：头部已经隔开了，顶部不再留一整档 */
+.band-collection-main.is-bare {
+  padding-top: var(--space-2);
+}
+.band-apphead-crumbs li > :is(a, button, span):has(> svg, > img) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.band-collection-fanchor {
+  position: relative;
+  display: inline-flex;
+}
+.band-collection-filter svg {
+  width: 14px;
+  height: 14px;
+}
+/* 宽屏：搜索与筛选直接排在工具栏右边，收拢用的图标不画 */
+.band-collection-find {
+  display: contents;
+}
+/* 两个都带 .iconbtn（display: inline-grid）：加一层父类，不靠样式表的先后顺序 */
+.band-collection-end .band-collection-findbtn,
+.band-collection-end .band-collection-findclose {
+  display: none;
+  position: relative;
+}
+.band-collection-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* 手机档：不画说明；工具栏一行「范围 · 搜索图标 · 网格 | 列表」，展开时「搜索框 · 筛选」盖住这一行 */
+@container band-collection (max-width: 599px) {
+  .band-collection-main > .band-apphead .band-apphead-desc {
+    display: none;
+  }
+  .band-collection-bar:not(.is-bulk) {
+    flex-wrap: nowrap;
+  }
+  .band-collection-end {
+    flex-wrap: nowrap;
+  }
+  .band-collection-end .band-collection-findbtn {
+    display: inline-flex;
+  }
+  .band-collection-find {
+    display: none;
+  }
+  .band-collection-fword {
+    display: none;
+  }
+  .band-collection-bar.is-searching > :not(.band-collection-end),
+  .band-collection-bar.is-searching .band-collection-end > :not(.band-collection-find) {
+    display: none;
+  }
+  .band-collection-bar.is-searching .band-collection-end {
+    flex: 1;
+  }
+  .band-collection-bar.is-searching .band-collection-find {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .band-collection-bar.is-searching .band-collection-find > :first-child {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .band-collection-bar.is-searching .band-collection-findclose {
+    display: inline-flex;
+  }
+  .band-collection-find .band-search-key {
+    display: none;
+  }
+}

@@ -1,0 +1,305 @@
+/*
+ * 输入类控件（Combobox、Tag Input、Filter Menu）的样式（随模块注入）。
+ * 类名以 `band-plugin-react-` 为前缀，每条规则最多一个类，状态与上下文写进 :where()；颜色只用 Band Design token。
+ * 组合输入的圈归容器：容器挂 Band Design 的 `.field-host`（焦点描边在 tokens 里定义一次），里面的输入写 `.field.bare`，
+ * 这里不写 :focus / :focus-within（焦点圈归容器 `.field-host`）。这三个组件没有任何过渡，减少动态效果时本来就不动。
+ */
+
+/* 组合输入的容器（Combobox 的输入框、Tag Input 整块）：静止时一圈，焦点由 .field-host 表示 */
+.band-plugin-react-combo-field,
+.band-plugin-react-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+/* 容器里的输入不画自己的圈，横着把剩下的位置吃掉；两个字符宽起步，窄到 390 也放得下一个标签 */
+.band-plugin-react-combo-field > :where(.field),
+.band-plugin-react-tags > :where(.field) {
+  flex: 1 1 90px;
+  min-width: 90px;
+  width: auto;
+}
+
+/* 已选的 chip（Combobox、Filter Menu 共用） */
+.band-plugin-react-combo-picked {
+  list-style: none;
+  margin: 0 0 7px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.band-plugin-react-combo-chip,
+.band-plugin-react-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+.band-plugin-react-filter-chip {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.band-plugin-react-combo-chip > button,
+.band-plugin-react-filter-chip > button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  padding: 0 3px;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+.band-plugin-react-combo-chip > button:where(:focus-visible),
+.band-plugin-react-filter-chip > button:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+  opacity: 1;
+}
+
+/*
+ * 下拉：由 ui-sdk 的弹层放在顶层、对着整个组合框定位（宽度同它，放不下翻面）；这里只管长相。
+ * 放不下时面板自己滚，不把整页撑高。浏览器给 popover 的默认边框与内边距要自己去掉。
+ */
+.band-plugin-react-combo-pop {
+  box-sizing: border-box;
+  width: var(--anchor-width);
+  max-height: min(236px, var(--available-height, 236px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.band-plugin-react-combo-section {
+  display: grid;
+  gap: 1px;
+}
+/* 过滤后的行已经不进 DOM（controls.tsx 先筛再交给内核）；这里只兜内核自己二次收窄时给行加的 hidden 属性。
+   内核自带 `[data-slot][hidden] { display: none !important }`，这两条与它重复，没在真浏览器里去掉验过，所以留着 */
+.band-plugin-react-combo-section:where([hidden]),
+.band-plugin-react-combo-opt:where([hidden]) {
+  display: none;
+}
+/* 自由输入模式：候选是可能被原样写进框里的文字（模型名之类），等宽。弹层挂在包裹之外，只能靠它自己的类 */
+.band-plugin-react-combo-pop-free .band-plugin-react-combo-label {
+  font-family: var(--mono);
+}
+.band-plugin-react-combo-group {
+  padding: 6px 8px 3px;
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+.band-plugin-react-combo-opt {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-row);
+  text-align: left;
+}
+.band-plugin-react-combo-opt:where([data-highlighted]) {
+  background: var(--fill-2);
+}
+.band-plugin-react-combo-opt:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-plugin-react-combo-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-plugin-react-combo-label > mark {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-radius: 2px;
+}
+.band-plugin-react-combo-meta {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+/* 「新建」行前面的加号：没有头像可选时占住那一列，选项文字照样对齐 */
+.band-plugin-react-combo-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fill-3);
+  color: var(--muted);
+  font-size: var(--fs-badge);
+}
+.band-plugin-react-combo-empty {
+  display: block;
+  padding: 8px;
+  text-align: center;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+/* Combobox 列表里的加载 / 失败那一行：和空结果同一个位置同一个字号，失败换红字 */
+.band-plugin-react-combo-state {
+  padding: 8px;
+  text-align: center;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-combo-state:where([data-err]) {
+  color: var(--bad);
+}
+
+/* Tag Input 的标签：重复的那个闪成红底，1.8 秒后退回 */
+.band-plugin-react-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+.band-plugin-react-tag:where([data-dup]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.band-plugin-react-tag > button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  padding: 0 3px;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+.band-plugin-react-tag > button:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+  opacity: 1;
+}
+.band-plugin-react-tag-hint {
+  margin: 5px 0 0;
+  min-height: 16px;
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+.band-plugin-react-tag-hint:where([data-err]) {
+  color: var(--bad);
+}
+
+/* Filter Menu：已选 chips 一行，「清空」在右端 */
+.band-plugin-react-filter {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* 面板本身只当程序放焦点的兜底落点（没有分组可落时），不画焦点圈 */
+.band-plugin-react-filter:focus {
+  outline: none;
+}
+.band-plugin-react-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.band-plugin-react-filter-clear {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-decoration: underline;
+}
+.band-plugin-react-filter-clear:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+  border-radius: 4px;
+}
+.band-plugin-react-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 8px 3px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-badge);
+  text-align: left;
+}
+.band-plugin-react-filter-group:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+/* 折叠的记号：展开时朝下、收起时朝右，和 aria-expanded 一致（读屏另外念出展开状态） */
+.band-plugin-react-filter-group::before {
+  content: "▸";
+  width: 11px;
+  flex: none;
+  font-size: var(--fs-meta);
+  line-height: 1;
+}
+.band-plugin-react-filter-group[aria-expanded="true"]::before {
+  content: "▾";
+}
+.band-plugin-react-filter-group-count {
+  margin-left: auto;
+  font-family: var(--mono);
+}
+.band-plugin-react-filter-opt {
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+}
+.band-plugin-react-filter-opt:where(:hover) {
+  background: var(--fill);
+}
+.band-plugin-react-filter-count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+.band-plugin-react-filter-empty {
+  padding: 8px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}

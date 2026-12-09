@@ -1,0 +1,175 @@
+.band-score {
+  --score-height: 20px;
+  --score-line: 15px;
+  --score-glyph: 13px;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+.band-score[data-size="sm"] {
+  --score-height: 17px;
+  --score-line: 13px;
+  --score-glyph: 11px;
+}
+.band-score-bars {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.band-score-measure {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.band-score-staff {
+  position: relative;
+  height: var(--score-height);
+}
+.band-score-line {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--score-line);
+  height: 1.5px;
+  margin-top: -.75px;
+  background: var(--rule-strong);
+}
+.band-score-bar,
+.band-score-measure:first-child .band-score-staff::before {
+  position: absolute;
+  top: calc(var(--score-line) - 5px);
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+}
+.band-score-measure:first-child .band-score-staff::before {
+  content: "";
+  left: 0;
+  background: var(--ink);
+}
+.band-score-bar {
+  right: 0;
+  background: var(--rule-strong);
+}
+.band-score-measure:is(
+    [data-state="done"],
+    [data-state="gate"],
+    [data-state="wait"],
+    [data-state="bad"]
+  )
+  .band-score-line {
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+}
+.band-score-measure[data-state="done"] :is(.band-score-line, .band-score-bar) {
+  background: var(--ok);
+}
+.band-score-measure[data-state="gate"] .band-score-line {
+  background: var(--warn);
+}
+.band-score-measure[data-state="wait"] .band-score-line {
+  background: var(--wait);
+  opacity: 0.55;
+}
+.band-score-measure[data-state="bad"] .band-score-line {
+  background: var(--bad);
+}
+.band-score-measure[data-state="run"] .band-score-staff {
+  --band-score-play: 50%;
+}
+.band-score-measure[data-state="run"] .band-score-line {
+  background: linear-gradient(to right, var(--accent) var(--band-score-play), var(--rule-strong) 0);
+}
+.band-score-playhead {
+  position: absolute;
+  top: calc(var(--score-line) - 7px);
+  left: var(--band-score-play);
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.band-score .glyph:is(.band-score-hold, .band-score-failure) {
+  position: absolute;
+  top: calc(var(--score-line) - var(--score-glyph) - 2px);
+  width: var(--score-glyph);
+  height: var(--score-glyph);
+}
+.band-score-hold {
+  right: calc(var(--score-glyph) / -2);
+}
+.band-score-measure[data-state="wait"] .band-score-hold {
+  --glyph-c: var(--wait);
+}
+.band-score-failure {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.band-score-measure[data-final] .band-score-bar {
+  width: 3px;
+  box-shadow: -4.5px 0 var(--panel), -6px 0 var(--ok);
+}
+.band-score-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-left: 2px;
+  font-size: var(--fs-badge);
+  line-height: 1.3;
+  color: var(--muted);
+  min-width: 0;
+}
+.band-score-caption span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-score-caption [data-score-word] {
+  flex-shrink: 0;
+  max-width: 100%;
+  font-weight: 400;
+  color: var(--muted);
+}
+.band-score-measure[data-now] .band-score-caption {
+  color: var(--ink);
+  font-weight: 500;
+}
+.band-score [data-score-word="gate"],
+.band-score-word [data-score-word="gate"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.band-score [data-score-word="bad"],
+.band-score-word [data-score-word="bad"] {
+  color: var(--bad);
+}
+.band-score-more {
+  flex: none;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: var(--fs-badge);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--score-height);
+}
+@property --band-score-play {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .band-score-measure[data-state="run"] .band-score-staff {
+    animation: band-score-play calc(var(--bar) * 4) linear infinite;
+  }
+}
+@keyframes band-score-play {
+  from {
+    --band-score-play: 6%;
+  }
+  to {
+    --band-score-play: 94%;
+  }
+}

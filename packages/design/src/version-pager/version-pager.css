@@ -1,0 +1,98 @@
+/*
+ * VersionPager 的样式（版本切换稿）。一行一档：箭头、历史图标都是 sm 28（`.iconbtn`），
+ * 版本号与「最新版本 …」用 sm 件的字号（`--control-fs-sm`），和同排「提意见」按钮里的字一样大。
+ * 件之间 8px；箭头夹着版本号不留空，历史图标和箭头隔 4px。版本号平时灰，看的不是最新时变墨（提醒不在最新）。
+ */
+.band-vpager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  white-space: nowrap;
+}
+.band-vpager-group {
+  display: inline-flex;
+  align-items: center;
+}
+.band-vpager-step:where([aria-disabled="true"]) {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
+.band-vpager-num {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h-sm);
+  padding: 0 6px;
+  font-size: var(--control-fs-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* 版本号是 inline-flex，「/ N」成了弹性项，开头的空格会被吞掉（testing 上显示成「v18/ 18」）：间距由边距给 */
+.band-vpager-of {
+  margin-left: 0.25em;
+}
+.band-vpager-num:where(.band-vpager.is-old *) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.band-vpager-history {
+  margin-left: 4px;
+}
+.band-vpager-latest {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--control-fs-sm);
+  color: var(--accent-text);
+  cursor: pointer;
+  border-radius: var(--control-r-sm);
+}
+.band-vpager-latest:hover {
+  text-decoration: underline;
+}
+.band-vpager-latest:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* 触屏：点击区上下各补 6，外观不变；不往左右扩（翻页键与历史键只隔 4px，左右扩会让后画的那颗抢走点按） */
+@media (pointer: coarse) {
+  .band-vpager-group > .iconbtn {
+    position: relative;
+  }
+  .band-vpager-group > .iconbtn::before {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+/* 工具栏里的一格（compact）：版本号是按钮，点开版本历史；看旧版时「· 非最新」用警示色 */
+.band-vpager-num-btn {
+  gap: 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--control-fs-sm);
+  border-radius: var(--control-r-sm);
+  cursor: pointer;
+}
+.band-vpager-num-btn:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+.band-vpager-num-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-vpager-stale {
+  margin-left: 0.25em;
+  color: var(--warn);
+  font-weight: 500;
+}
+/* Icon 只有 16 / 20 / 24 三档：这颗箭头随字号收成 12 */
+.band-vpager-caret {
+  width: 12px;
+  height: 12px;
+  opacity: 0.7;
+}

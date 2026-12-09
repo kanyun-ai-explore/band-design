@@ -1,0 +1,75 @@
+/* SearchField。档位同 .btn / .seg，值只用 Band Design token。 */
+.band-search {
+  --search-h: var(--control-h-md);
+  --search-px: var(--control-px-md);
+  --search-fs: var(--control-fs-md);
+  --search-r: var(--control-r-md);
+  box-sizing: border-box;
+  height: var(--search-h);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 6px 0 var(--search-px);
+  border-radius: var(--search-r);
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: var(--search-fs);
+  cursor: text;
+  transition: background var(--sixteenth) var(--ease), box-shadow var(--sixteenth) var(--ease);
+}
+.band-search.is-sm {
+  --search-h: var(--control-h-sm);
+  --search-px: var(--control-px-sm);
+  --search-fs: var(--control-fs-sm);
+  --search-r: var(--control-r-sm);
+}
+.band-search:hover {
+  background: var(--fill-3);
+}
+.band-search:focus-within {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft);
+}
+.band-search > svg {
+  flex: none;
+}
+.band-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+.band-search input::placeholder {
+  color: var(--muted);
+}
+.band-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.band-search-key {
+  flex: none;
+  font: 500 var(--fs-badge) / 1 var(--mono);
+  color: var(--muted);
+  padding: 3px 5px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+.band-search:focus-within .band-search-key {
+  display: none;
+}
+/* 触屏没有键盘快捷键可按 */
+@media (pointer: coarse) {
+  .band-search-key {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-search {
+    transition: none;
+  }
+}

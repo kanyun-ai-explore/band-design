@@ -1,0 +1,504 @@
+/*
+ * FileCard / FolderCard 的样式：照 Band Design 整体演示与页面模式稿的 `ds-n-file` / `ds-n-folder` 逐值移来（几何、透明度、动效不改）。
+ * 稿里文件夹的背板与前片是行内 SVG；这里用同一条路径做 CSS mask，颜色仍由 token 给，随卡片等比拉伸。
+ * 纸与文件夹的几处固定透明度、深色面（稿里的「草案 token」，Quiet 的数值）先作本组件的局部变量，等进 band-tokens 后改用同名 token。
+ */
+.band-fc {
+  --band-fc-sheet-line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --band-fc-sheet-ring: color-mix(in srgb, var(--ink) 7%, transparent);
+  --band-fc-sheet-shadow: rgba(0, 0, 0, 0.035);
+  --band-fc-paper-shadow: rgba(0, 0, 0, 0.07);
+  --band-fc-folder-shadow: rgba(0, 0, 0, 0.06);
+  --band-fc-folder-shadow-hover: rgba(0, 0, 0, 0.1);
+  --band-fc-glass-face: var(--panel);
+  --band-fc-paper-face: var(--panel);
+  --band-fc-glass-lit: rgba(255, 255, 255, 0.85);
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 静态预览（没有 href 也没有 onOpen）：不像能点 */
+.band-fc[role="img"] {
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band-fc {
+    --band-fc-sheet-shadow: rgba(0, 0, 0, 0.35);
+    --band-fc-paper-shadow: rgba(0, 0, 0, 0.3);
+    --band-fc-folder-shadow: rgba(0, 0, 0, 0.35);
+    --band-fc-folder-shadow-hover: rgba(0, 0, 0, 0.45);
+    --band-fc-glass-face: color-mix(in srgb, var(--ink) 10%, var(--panel));
+    --band-fc-paper-face: color-mix(in srgb, var(--ink) 10%, var(--panel));
+    --band-fc-glass-lit: rgba(255, 255, 255, 0.18);
+  }
+}
+:root[data-theme="dark"] .band-fc {
+  --band-fc-sheet-shadow: rgba(0, 0, 0, 0.35);
+  --band-fc-paper-shadow: rgba(0, 0, 0, 0.3);
+  --band-fc-folder-shadow: rgba(0, 0, 0, 0.35);
+  --band-fc-folder-shadow-hover: rgba(0, 0, 0, 0.45);
+  --band-fc-glass-face: color-mix(in srgb, var(--ink) 10%, var(--panel));
+  --band-fc-paper-face: color-mix(in srgb, var(--ink) 10%, var(--panel));
+  --band-fc-glass-lit: rgba(255, 255, 255, 0.18);
+}
+.band-fc:focus-visible {
+  outline: none;
+}
+/* 只管卡片自己的骨架：调用方塞进 body / image 的行内元素照常排 */
+.band-fc span[class*="band-fc-"] {
+  display: block;
+}
+
+/* ---- 文件 ---- */
+.band-fc-file {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  --band-fc-r: 20px;
+  transition: transform var(--beat) var(--ease-spring);
+}
+.band-fc:not([role="img"]):active .band-fc-file {
+  transform: scale(0.98);
+}
+.band-fc-file-shadow {
+  position: absolute;
+  inset: 10px 6px 0;
+  border-radius: calc(var(--band-fc-r) * 0.6);
+  box-shadow: 0 8px 22px -2px var(--band-fc-sheet-shadow);
+}
+.band-fc-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--band-fc-r);
+  background: var(--panel);
+  box-shadow: 0 0 0 var(--hairline) var(--band-fc-sheet-line);
+  overflow: hidden;
+}
+.band-fc-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--band-fc-r) + 3px);
+  box-shadow: inset 0 0 0 3px var(--band-fc-sheet-ring);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--eighth) var(--ease-exit);
+}
+@media (hover: hover) {
+  .band-fc:hover .band-fc-ring {
+    opacity: 1;
+    transition-duration: var(--thirtysecond);
+  }
+}
+.band-fc:focus-visible .band-fc-ring {
+  opacity: 1;
+  box-shadow: var(--focus-ring);
+}
+.band-fc.is-picked .band-fc-ring {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* 选中的卡片拿到键盘焦点：选中圈与焦点圈都画 */
+.band-fc.is-picked:focus-visible .band-fc-ring {
+  box-shadow: inset 0 0 0 2px var(--accent), var(--focus-ring);
+}
+.band-fc-page {
+  position: absolute;
+  inset: 0;
+  padding: 14px 14px 0;
+  overflow: hidden;
+}
+.band-fc-page-t {
+  display: block;
+  font-size: var(--fs-dense);
+  line-height: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding-right: 44px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-fc-page-b {
+  font-size: 7px;
+  line-height: 11px;
+  color: var(--muted);
+}
+.band-fc-page-b p {
+  margin: 0 0 5px;
+}
+.band-fc-page-b ul {
+  margin: 0 0 5px;
+  padding-left: 1.2em;
+}
+.band-fc-page-b table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.band-fc-page-b td {
+  padding: 2px 0;
+  border-bottom: var(--hairline) solid var(--rule);
+}
+.band-fc-page-b td:last-child {
+  text-align: right;
+}
+.band-fc-page-meta {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 11px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-fc-state {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  line-height: 18px;
+  /* 标签是调用方给的字：太长时截断，不整段压住纸顶标题 */
+  max-width: calc(100% - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 类型签：纸左上角，和右上角的状态签同高；有它时纸顶标题往下让一行 */
+.band-fc-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  line-height: 18px;
+  max-width: calc(50% - 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--fill-2);
+  color: var(--muted);
+}
+/* 图片、视频满铺：压在画面上，用半透明暗底白字 */
+/* 右上角没有状态签时类型签可以更宽（「Markdown」不被截成「Markdo…」） */
+.band-fc-sheet:not(:has(.band-fc-state)) .band-fc-badge {
+  max-width: calc(100% - 24px);
+}
+.band-fc-badge.on-art {
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+}
+.band-fc-sheet.has-badge .band-fc-page {
+  padding-top: 38px;
+}
+.band-fc-state.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.band-fc-state.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.band-fc-art {
+  position: absolute;
+  inset: 0;
+}
+.band-fc-art > img,
+.band-fc-art > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.band-fc-art-cap {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 28px 14px 11px;
+  background: linear-gradient(to bottom, transparent, rgba(10, 12, 18, 0.55));
+  color: #fff;
+  display: grid !important;
+  gap: 1px;
+}
+/* 压暗带最多三行（名称两行、灰字一行）：长文件名不把字铺进画面中间 */
+.band-fc-art-cap b {
+  font-size: var(--fs-dense);
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.band-fc-art-cap small {
+  font-size: var(--fs-caption);
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-fc-grid {
+  display: grid !important;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 3px;
+}
+.band-fc-grid i {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--fill-2);
+}
+.band-fc-grid i:nth-child(-n + 3) {
+  background: var(--fill-3);
+}
+
+/* ---- 文件夹（168 × 214.5，标签页 12.9）---- */
+.band-fc-folder {
+  position: relative;
+  aspect-ratio: 168 / 214.5;
+}
+.band-fc-fback,
+.band-fc-fpapers,
+.band-fc-flabel {
+  transition: transform var(--eighth) var(--ease-exit);
+}
+.band-fc-fback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ink) 11%, transparent),
+    color-mix(in srgb, var(--ink) 7%, transparent)
+  );
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 214.5' preserveAspectRatio='none'%3E%3Cpath d='M0 200.5V14Q0 0 14 0H50.5C62.6 0 65.7 12.9 77.8 12.9H154Q168 12.9 168 26.9V200.5Q168 214.5 154 214.5H14Q0 214.5 0 200.5Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 214.5' preserveAspectRatio='none'%3E%3Cpath d='M0 200.5V14Q0 0 14 0H50.5C62.6 0 65.7 12.9 77.8 12.9H154Q168 12.9 168 26.9V200.5Q168 214.5 154 214.5H14Q0 214.5 0 200.5Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.band-fc-fpapers {
+  position: absolute;
+  inset: 0;
+}
+.band-fc-fpaper {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  height: 64%;
+  border-radius: 8px;
+  background: var(--band-fc-paper-face);
+  box-shadow: 0 0 0 var(--hairline) var(--band-fc-sheet-line), 0 3px 10px
+    var(--band-fc-paper-shadow);
+  overflow: hidden;
+  transition: transform var(--eighth) var(--ease-exit);
+}
+/* 静止姿势：前一张正放，后两张左右错开、各歪 2.5° / -3° */
+.band-fc-fpaper.is-p1 {
+  top: 16%;
+}
+.band-fc-fpaper.is-p2 {
+  top: 13.5%;
+  transform: translateX(3%) rotate(2.5deg);
+}
+.band-fc-fpaper.is-p3 {
+  top: 11.5%;
+  transform: translateX(-3.5%) rotate(-3deg);
+}
+/* <b> 默认是行内，行内元素上的 text-overflow 不生效：长标题会被纸边硬裁、没有「…」 */
+.band-fc-fpaper-t {
+  display: block;
+  padding: 9px 10px 0;
+  font-size: 10.5px;
+  line-height: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-fc-fpaper .band-fc-page-b {
+  padding: 4px 10px 0;
+  font-size: 6px;
+  line-height: 9px;
+}
+/* 前一张纸上的画面：盖住纸顶标题，贴纸顶；位图到了淡入。深色主题把位图压暗一点，浅色网页截图不在暗页上发光 */
+.band-fc-fpaper-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--band-fc-paper-face);
+}
+.band-fc-fpaper-art img {
+  transition: opacity var(--eighth) var(--ease-exit);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band-fc-fpaper-art img {
+    filter: brightness(0.86);
+  }
+}
+:root[data-theme="dark"] .band-fc-fpaper-art img {
+  filter: brightness(0.86);
+}
+.band-fc-flines {
+  display: grid !important;
+  gap: 4.5px;
+  padding: 10px 9px 0;
+}
+.band-fc-flines i {
+  height: 2.5px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.band-fc-flines i:first-child {
+  height: 3.5px;
+  width: 55%;
+  margin-bottom: 4px;
+  background: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.band-fc-flines i:nth-child(4n) {
+  width: 42%;
+}
+.band-fc-flines i:nth-child(3n + 2) {
+  width: 86%;
+}
+.band-fc-fshadow {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 64%;
+  bottom: 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px -2px var(--band-fc-folder-shadow);
+  transition: box-shadow var(--eighth) var(--ease-exit);
+}
+/* 前片：自己的坐标从左上沿（卡高 49%）量起，以底边为轴往前倾 */
+.band-fc-fglass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 49%;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: perspective(1000px) rotateX(0deg);
+  transition: transform var(--eighth) var(--ease-exit);
+}
+.band-fc-fglass > span {
+  position: absolute;
+  inset: 0;
+}
+.band-fc-fglass-face {
+  background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ink) 1.2%, transparent),
+      color-mix(in srgb, var(--ink) 3.5%, transparent)
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--band-fc-glass-face) 78%, transparent),
+      color-mix(in srgb, var(--band-fc-glass-face) 97%, transparent) 42%
+    );
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7V95.4Q168 109.4 154 109.4H14Q0 109.4 0 95.4Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7V95.4Q168 109.4 154 109.4H14Q0 109.4 0 95.4Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.band-fc-fglass-hair {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7V95.4Q168 109.4 154 109.4H14Q0 109.4 0 95.4Z' fill='none' stroke='black' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7V95.4Q168 109.4 154 109.4H14Q0 109.4 0 95.4Z' fill='none' stroke='black' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.band-fc-fglass-lit {
+  background: var(--band-fc-glass-lit);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7' fill='none' stroke='black' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 109.4' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q0 0 14 0H61.7C78.5 0 78.5 10.7 93.7 10.7H154Q168 10.7 168 24.7' fill='none' stroke='black' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.band-fc-flabel {
+  position: absolute;
+  left: 12px;
+  right: 11px;
+  bottom: 11px;
+  display: grid !important;
+  gap: 1px;
+}
+.band-fc-flabel b {
+  font-size: var(--fs-ui);
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-fc-flabel small {
+  font-size: var(--fs-meta);
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 悬停：整只抬 4px；纸升起扇开，后两张晚一点跟上；前片倾 20° */
+@media (hover: hover) {
+  .band-fc:hover .band-fc-fback,
+  .band-fc:hover .band-fc-fpapers {
+    transform: translateY(-4px);
+  }
+  .band-fc:hover .band-fc-flabel {
+    transform: translateY(-1px);
+  }
+  .band-fc:hover
+    :is(.band-fc-fback, .band-fc-fpapers, .band-fc-fpaper, .band-fc-fglass, .band-fc-flabel) {
+    transition-duration: var(--beat);
+    transition-timing-function: var(--ease-spring);
+  }
+  .band-fc:hover .band-fc-fpaper.is-p1 {
+    transform: translateY(-15px);
+  }
+  .band-fc:hover .band-fc-fpaper.is-p2 {
+    transform: translate(6%, -12px) rotate(4.5deg);
+    transition-delay: var(--sixtyfourth);
+  }
+  .band-fc:hover .band-fc-fpaper.is-p3 {
+    transform: translate(-6.5%, -11px) rotate(-5.5deg);
+    transition-delay: calc(var(--sixtyfourth) * 2);
+  }
+  .band-fc:hover .band-fc-fglass {
+    transform: perspective(1000px) rotateX(-20deg);
+  }
+  .band-fc:hover .band-fc-fshadow {
+    box-shadow: 0 14px 32px -2px var(--band-fc-folder-shadow-hover);
+    transition-duration: var(--beat);
+  }
+}
+.band-fc:not([role="img"]):active .band-fc-fglass {
+  transform: perspective(1000px) rotateX(-12deg) translateY(2px);
+  transition-duration: var(--sixteenth);
+}
+.band-fc:focus-visible .band-fc-folder {
+  border-radius: 14px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-fc,
+  .band-fc * {
+    transition: none !important;
+  }
+}

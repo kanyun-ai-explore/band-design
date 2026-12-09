@@ -1,0 +1,448 @@
+/*
+ * 消息操作与表情回应。
+ * 类名以 `band-plugin-react-msg` 为前缀；每条规则的优先级最多一个类（状态写在 :where() 里）。
+ * Agent 蓝只用于「我回过的」与焦点；不用琥珀色（表情不表示「需要你」）。
+ */
+.band-plugin-react-msg {
+  /* 操作条的宽、高（三个 28px 按钮 + 间距 + 内边距）：给它留的空白按这两个数 */
+  --band-msg-bar-w: 96px;
+  --band-msg-bar-h: 34px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  border-radius: var(--r);
+  outline: none;
+}
+/* 人发的消息（气泡）：消息本身占满一行，悬停整行都算这条；里面的内容按内容收窄、靠左。
+   整条规则不带优先级：调用方（对话流把自己的消息靠右）用一个类就能改 */
+:where(.band-plugin-react-msg.fit) > :where(:not(.band-plugin-react-msg-bar)) {
+  justify-self: start;
+  max-width: 100%;
+}
+/* 操作条的固定位置（不再叠在内容上）：有指针的设备上，每条消息右边固定留一条
+   操作条那么宽的空白，消息至少操作条那么高；操作条只出现在这条空白里，底下永远没有内容，
+   出现、消失都不动版面。触屏没有悬停条（长按出操作单），不留。 */
+@media (hover: hover) {
+  .band-plugin-react-msg {
+    padding-right: var(--band-msg-bar-w);
+    min-height: var(--band-msg-bar-h);
+  }
+}
+.band-plugin-react-msg:where(:focus-visible) {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+
+/* —— 操作条：悬停或焦点浮出，离开 250ms 后收起 ——
+   在消息右边那条固定的空白里（见上），靠右上；不占行，也不叠在任何内容上。
+   以前占一整行，藏起来也留着位置，每条消息上面都空一块。 */
+.band-plugin-react-msg-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--panel);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sixteenth) var(--ease) var(--eighth), visibility 0s linear
+    calc(var(--eighth) + var(--sixteenth));
+}
+:where(
+    .band-plugin-react-msg:focus-within,
+    .band-plugin-react-msg:has(
+        .band-plugin-react-msg-bar [aria-expanded="true"],
+        .band-plugin-react-msg-rx [aria-expanded="true"]
+      )
+  )
+  > .band-plugin-react-msg-bar {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+@media (hover: hover) {
+  :where(.band-plugin-react-msg:hover) > .band-plugin-react-msg-bar {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--sixteenth) var(--ease);
+  }
+}
+/* 触屏没有悬停条，长按出操作单 */
+@media (hover: none) {
+  .band-plugin-react-msg-bar {
+    display: none;
+  }
+}
+.band-plugin-react-msg-ib {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-plugin-react-msg-ib:where(:hover, [aria-expanded="true"]) {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.band-plugin-react-msg-ib:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+  color: var(--ink);
+}
+.band-plugin-react-msg-ib:where(.done) {
+  color: var(--ok);
+}
+:where(.band-plugin-react-msg-ib, .band-plugin-react-msg-mi, .band-plugin-react-msg-chip) svg {
+  flex: none;
+}
+
+/* —— 触屏操作单里的表情行与操作列表（菜单本身用 Menu，样式在 overlays） —— */
+.band-plugin-react-msg-emo {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 2px 0 4px;
+}
+.band-plugin-react-msg-emo > button {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  transition: background var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
+}
+.band-plugin-react-msg-emo > button:where(:hover) {
+  background: var(--fill-2);
+  transform: scale(1.08);
+}
+.band-plugin-react-msg-emo > button:where(.mine) {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.band-plugin-react-msg-emo > button:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.band-plugin-react-msg-mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+}
+.band-plugin-react-msg-mi svg {
+  color: var(--muted);
+}
+.band-plugin-react-msg-mi:where(:hover, :focus-visible, .danger) svg {
+  color: inherit;
+}
+.band-plugin-react-msg-mi:where(:hover, :focus-visible) {
+  outline: none;
+  background: var(--fill-2);
+}
+
+/* —— 回应胶囊 —— */
+.band-plugin-react-msg-rx {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.band-plugin-react-msg-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--sixteenth) var(--ease), opacity var(--sixteenth) var(--ease);
+}
+button.band-plugin-react-msg-chip:where(:hover) {
+  background: var(--fill-2);
+}
+.band-plugin-react-msg-chip:where(.mine) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.band-plugin-react-msg-chip:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-plugin-react-msg-chip:where(.pending) {
+  opacity: 0.6;
+}
+.band-plugin-react-msg-chip:where(.add) {
+  padding: 0 7px;
+  color: var(--muted);
+  opacity: 0;
+}
+:where(
+    .band-plugin-react-msg:hover,
+    .band-plugin-react-msg:focus-within,
+    .band-plugin-react-msg:has([aria-expanded="true"])
+  )
+  .band-plugin-react-msg-chip:where(.add) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .band-plugin-react-msg-chip:where(.add) {
+    opacity: 1;
+  }
+}
+.band-plugin-react-msg-e {
+  font-size: var(--fs-lead);
+  line-height: 1;
+}
+/* 谁回的：悬停或焦点停在胶囊上才出现 */
+.band-plugin-react-msg-tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 4;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--panel);
+  font-size: var(--fs-meta);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+:where(.band-plugin-react-msg-chip:hover, .band-plugin-react-msg-chip:focus-visible)
+  > .band-plugin-react-msg-tip {
+  opacity: 1;
+  visibility: visible;
+}
+.band-plugin-react-msg-err {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-meta);
+  color: var(--bad);
+}
+.band-plugin-react-msg-err > button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* —— 触屏长按的操作单：Dialog 里的一列 —— */
+.band-plugin-react-msg-sheet {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+:where(.band-plugin-react-msg-sheet) .band-plugin-react-msg-emo {
+  gap: 8px;
+  padding-bottom: 10px;
+}
+:where(.band-plugin-react-msg-sheet) .band-plugin-react-msg-emo > button {
+  height: 44px;
+  font-size: 24px;
+  background: var(--fill);
+}
+:where(.band-plugin-react-msg-sheet) .band-plugin-react-msg-emo > button:where(.mine) {
+  background: var(--accent-soft);
+}
+:where(.band-plugin-react-msg-sheet) .band-plugin-react-msg-mi {
+  padding: 12px 8px;
+  font-size: var(--fs-lead);
+}
+.band-plugin-react-msg-mi:where(.danger) {
+  color: var(--bad);
+}
+.band-plugin-react-msg-mi:where(:disabled) {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.band-plugin-react-msg-bar, .band-plugin-react-msg-chip) {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* —— 附件（Attachments.tsx）：图片一行缩略图，其他文件一张张文件卡片 —— */
+.band-plugin-react-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.band-plugin-react-atts-thumb {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  box-shadow: 0 0 0 1px var(--rule);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+/* 悬停：边框加深、图稍微压暗一点，看得出点得开（文件卡片悬停是换底色） */
+.band-plugin-react-atts-thumb:where(:hover) {
+  box-shadow: 0 0 0 1px var(--rule-strong);
+}
+.band-plugin-react-atts-thumb:where(:hover) .band-plugin-react-atts-img {
+  filter: brightness(0.94);
+}
+.band-plugin-react-atts-thumb:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+/* 清单读回来之前的占位：和缩略图一样大，读到了原地换成缩略图或文件卡片 */
+.band-plugin-react-atts-pending {
+  display: block;
+  width: 96px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.band-plugin-react-atts-pending[data-compact] {
+  width: 40px;
+  height: 30px;
+}
+.band-plugin-react-atts-img {
+  display: block;
+  max-width: 160px;
+  max-height: 120px;
+  min-width: 48px;
+  min-height: 48px;
+  object-fit: contain;
+}
+.band-plugin-react-atts-img:where([data-loading]) {
+  width: 96px;
+  height: 72px;
+  background: var(--sunk);
+}
+.band-plugin-react-atts:where([data-compact]) {
+  align-items: center;
+  gap: 4px;
+}
+.band-plugin-react-atts:where([data-compact]) .band-plugin-react-atts-img {
+  /* 高固定、宽随图：圈元素的截图是很扁的长条（如 674×49），正方形居中裁会只剩中间一截空白；
+     长条宽到 96px 截止，裁掉的是右边，内容多半靠左上 */
+  width: auto;
+  height: 32px;
+  min-width: 32px;
+  max-width: 96px;
+  min-height: 0;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.band-plugin-react-atts-more {
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+.band-plugin-react-atts-file {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  box-shadow: 0 0 0 1px var(--rule);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-dense);
+  text-align: left;
+  cursor: pointer;
+}
+.band-plugin-react-atts-file:where(:hover):not([data-deleted]) {
+  background: var(--panel);
+}
+/* 删了的素材：只是一行说明，不是按钮 */
+.band-plugin-react-atts-file[data-deleted] {
+  color: var(--muted);
+  cursor: default;
+}
+.band-plugin-react-atts-file:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-plugin-react-atts-ext {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* 文件名整串照原样排：关掉中西文自动间距（text-autospace），
+ * 不然「周会议程.md」里汉字与扩展名之间会多出一个空隙（走查 C6）。字体不同的另一处是 .band-library-material-name */
+.band-plugin-react-atts-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-autospace: no-autospace;
+}
+.band-plugin-react-atts-size,
+.band-plugin-react-atts-act,
+.band-plugin-react-atts-count {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.band-plugin-react-atts-act {
+  color: var(--accent-text);
+}
+.band-plugin-react-atts-wait {
+  /* 打不开时是 <output>（读屏会念），本身是行内元素 */
+  display: block;
+  margin: 24px;
+  color: var(--muted);
+}
+/* 画不出但能下载：一句话 + 下载按钮 */
+.band-plugin-react-atts-wait:where(div) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

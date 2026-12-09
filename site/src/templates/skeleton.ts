@@ -7,7 +7,7 @@ export const SKELETON_DIR = "band/views/example";
 export const SKELETON: readonly { file: string; code: string }[] = [
   {
     file: "package.json",
-    code: '{\n  "name": "@my-workshop/example",\n  "version": "0.1.0",\n  "private": true,\n  "description": "一句话说明插件做什么（显示在插件目录里）",\n  "keywords": ["示例"],\n  "type": "module",\n  "peerDependencies": {\n    "@kanyun-ai-infra/band-plugin-sdk": "^2.0.0",\n    "@kanyun-ai-infra/band-project": "*"\n  }\n}\n',
+    code: '{\n  "name": "@my-workshop/example",\n  "version": "0.1.0",\n  "private": true,\n  "description": "一句话说明插件做什么（显示在插件目录里）",\n  "keywords": ["示例"],\n  "type": "module",\n  "peerDependencies": {\n    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",\n    "@kanyun-ai-infra/band-project": "*"\n  }\n}\n',
   },
   {
     file: "plugin.yaml",

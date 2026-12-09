@@ -1,0 +1,273 @@
+/*
+ * AgentTrace 的样式（随模块注入）：回合轨迹。
+ * 类名以包名短名 `band-plugin-react-trace` 为前缀；每条规则的优先级最多一个类（状态写在 :where() 里）。颜色只用 Band Design token。
+ * 竖向轨迹样式：18px 圆点、虚线等待、流水小点；
+ * 门禁那一行的等待色用 `--wait`（工坊面板不使用琥珀色）。
+ * 组件只画轨迹本身：不滚动、不带外层留白（滚动与 padding 由容器给——插件的 `.band-turn-trace`、设计站 demo 的舞台）。
+ */
+.band-plugin-react-trace {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: var(--fs-dense);
+}
+
+/* 头部：回合 #N · Agent ／ 步骤进度或已用时间 */
+.band-plugin-react-trace-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.band-plugin-react-trace-head-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+.band-plugin-react-trace-count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 轨迹本身 */
+.band-plugin-react-trace-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.band-plugin-react-trace-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+}
+/* 步骤之间的竖线：第一个从圆点下面开始，最后一个不画 */
+.band-plugin-react-trace-step::before {
+  content: "";
+  position: absolute;
+  left: 8.5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+.band-plugin-react-trace-step:where(:first-child)::before {
+  top: 15px;
+}
+.band-plugin-react-trace-step:where(:last-child)::before {
+  display: none;
+}
+
+/* 圆点：完成（墨底勾）、正在做（蓝圈 + 呼吸的小点）、等批准（紫虚线圈）、还没开始（虚点圈）、失败（FailedDisc 实心圆标）、已停下 */
+.band-plugin-react-trace-mark {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--fs-badge);
+  font-weight: 700;
+}
+.band-plugin-react-trace-mark:where([data-mark="done"]) {
+  background: var(--ink);
+  color: var(--panel);
+}
+.band-plugin-react-trace-mark:where([data-mark="done"])::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.band-plugin-react-trace-mark:where([data-mark="now"]) {
+  border: 1.5px solid var(--accent);
+}
+.band-plugin-react-trace-mark:where([data-mark="now"])::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: band-plugin-react-trace-pulse var(--beat) ease-in-out infinite alternate;
+}
+.band-plugin-react-trace-mark:where([data-quiet])::after {
+  animation: none;
+  background: var(--control-edge);
+  width: 4px;
+  height: 4px;
+}
+.band-plugin-react-trace-mark:where([data-mark="wait"]) {
+  border: 1.5px dashed var(--wait);
+}
+.band-plugin-react-trace-mark:where([data-mark="wait"])::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wait);
+}
+.band-plugin-react-trace-mark:where([data-mark="next"]) {
+  border: 1.5px dotted var(--control-edge);
+}
+.band-plugin-react-trace-mark:where([data-mark="failed"]) {
+  background: none;
+  color: var(--bad);
+}
+/* 圆标在 24 网格里直径 20：画到 18 × 24/20，实心圆正好 18，和完成那一格的墨底同大 */
+.band-plugin-react-trace-mark:where([data-mark="failed"]) > svg {
+  width: 21.6px;
+  height: 21.6px;
+  flex: none;
+}
+.band-plugin-react-trace-mark:where([data-mark="stopped"]) {
+  border: 1.5px solid var(--control-edge);
+}
+.band-plugin-react-trace-mark:where([data-mark="stopped"])::after {
+  content: "";
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--control-edge);
+}
+@keyframes band-plugin-react-trace-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 一步的内容：标题、（可展开的）流水、说明 */
+.band-plugin-react-trace-main {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.band-plugin-react-trace-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.band-plugin-react-trace-toggle:where(:hover) {
+  color: var(--accent-text);
+}
+.band-plugin-react-trace-toggle:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-plugin-react-trace-caret {
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+.band-plugin-react-trace-step-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-body);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-trace-step-title:where([data-pending]) {
+  color: var(--muted);
+}
+.band-plugin-react-trace-badge {
+  font-weight: 400;
+}
+.band-plugin-react-trace-detail {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-trace-detail:where(.bad) {
+  color: var(--bad);
+}
+.band-plugin-react-trace-side {
+  padding-top: 1px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 流水：一个个小点，最后一行（正在做）用 Agent 蓝的实心点 */
+.band-plugin-react-trace-subs {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 2px 2px;
+}
+.band-plugin-react-trace-sub {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-trace-sub:where([data-now]) {
+  color: var(--ink);
+}
+.band-plugin-react-trace-dot {
+  width: 5px;
+  height: 5px;
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.band-plugin-react-trace-dot:where([data-now]) {
+  background: var(--accent);
+}
+
+/* 失败之后去哪里重试（按钮在回合栏，这里只说路） */
+.band-plugin-react-trace-banner {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: var(--r);
+  background: var(--fill);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-trace-banner b {
+  flex: none;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+}
+.band-plugin-react-trace-more {
+  justify-self: start;
+}
+
+/* 减少动态效果：圆点不呼吸 */
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-trace-mark::after {
+    animation: none !important;
+  }
+}

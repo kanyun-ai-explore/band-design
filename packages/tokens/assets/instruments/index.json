@@ -1,0 +1,8 @@
+[
+  { "id": "sax", "zh": "萨克斯", "en": "Saxophone" },
+  { "id": "keys", "zh": "键盘", "en": "Keys" },
+  { "id": "guitar", "zh": "吉他", "en": "Guitar" },
+  { "id": "drum", "zh": "鼓", "en": "Drum" },
+  { "id": "trumpet", "zh": "小号", "en": "Trumpet" },
+  { "id": "violin", "zh": "小提琴", "en": "Violin" }
+]

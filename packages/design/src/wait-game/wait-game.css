@@ -1,0 +1,912 @@
+/* 等待小游戏（捏泡泡、敲木鱼、扫雷）：纸色与墨色取 Band Design token，深浅色自动换；类名带 band-wait-game 前缀 */
+.band-wait-game {
+  /* 材质局部变量（浅色缺省） */
+  --wg-tray-border: rgba(27, 27, 26, 0.09);
+  --wg-tray-shadow: inset 0 1px 3px rgba(27, 27, 26, 0.06);
+  --wg-film-backing: radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.45), transparent 60%),
+    repeating-linear-gradient(-45deg, rgba(110, 98, 82, 0.035) 0 1px, transparent 1px 7px),
+    linear-gradient(160deg, #e5e1d8 0%, #dcd7cc 55%, #e2ded4 100%);
+  --wg-film-sheen: linear-gradient(
+    122deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.12) 26%,
+    transparent 46%,
+    rgba(255, 255, 255, 0.06) 66%,
+    rgba(255, 255, 255, 0.34) 82%,
+    transparent 96%
+  );
+  --wg-film-dots: radial-gradient(circle, rgba(255, 255, 255, 0.32) 0.75px, transparent 0.75px);
+  --wg-film-border: rgba(115, 108, 96, 0.26);
+  --wg-film-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 3px rgba(0, 0, 0, 0.08), 0
+    1px 3px rgba(0, 0, 0, 0.04);
+  --wg-seal-ring: rgba(95, 110, 128, 0.28);
+  --wg-dome-body: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(245, 251, 255, 0.08) 46%,
+    rgba(225, 240, 255, 0.3) 72%,
+    rgba(255, 255, 255, 0.64) 88%,
+    rgba(165, 186, 210, 0.48) 100%
+  );
+  --wg-dome-shadow:
+    2.5px 4.5px 7px -1.5px rgba(55, 48, 38, 0.28), 0 1px 2px rgba(55, 48, 38, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58), inset -3px -4px 7px rgba(105, 128, 156, 0.34),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.68);
+  --wg-dome-shadow-hover:
+    3px 5.5px 9px -1.5px rgba(55, 48, 38, 0.33),
+    0 1.5px 3px rgba(55, 48, 38, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset -3px -4px 7px rgba(95, 120, 152, 0.38), inset 2px 2px 6px rgba(255, 255, 255, 0.82);
+  --wg-spec-hi: rgba(255, 255, 255, 0.96);
+  --wg-caustic: rgba(255, 255, 255, 0.78);
+  --wg-burst-border: rgba(255, 255, 255, 0.85);
+  --wg-popped-bg: radial-gradient(
+    circle at 48% 50%,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(130, 140, 152, 0.14) 68%,
+    rgba(100, 110, 124, 0.22) 100%
+  );
+  --wg-popped-ring: rgba(100, 108, 120, 0.24);
+  --wg-crease-stroke: rgba(82, 88, 98, 0.28);
+  --wg-crease-hi: rgba(255, 255, 255, 0.86);
+  --wg-zen-bg: radial-gradient(ellipse at 50% 42%, #f4f1ea 0%, #eae5da 78%, #e2dcd0 100%);
+  --wg-cushion-top: #d6cfc2;
+  --wg-cushion-edge: #c0b7a6;
+  --wg-merit-ink: #6e4a2b;
+  --wg-mine-board: #dfe1de;
+  --wg-tile-bg: linear-gradient(180deg, #ffffff 0%, #f3f3f1 100%);
+  --wg-tile-hover: linear-gradient(180deg, #ffffff 0%, #f8f8f6 100%);
+  --wg-tile-shadow: 0 1.5px 0 rgba(27, 27, 26, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset
+    0 -1px 1px rgba(27, 27, 26, 0.08);
+  --wg-tile-open-bg: #ebecea;
+  --wg-tile-open-border: rgba(27, 27, 26, 0.07);
+  --wg-flag-color: #d9412b;
+  --rot: 0deg;
+  --sx: 0px;
+  --sy: 0px;
+  --mx: -50%;
+
+  display: grid;
+  gap: 10px;
+  width: min(100%, 520px);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .band-wait-game {
+    --wg-tray-border: rgba(255, 255, 255, 0.08);
+    --wg-tray-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+    --wg-film-backing: radial-gradient(
+        circle at 22% 18%,
+        rgba(180, 210, 255, 0.07),
+        transparent 58%
+      ), repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 7px),
+      linear-gradient(160deg, #1b1e24 0%, #14161b 55%, #181b21 100%);
+    --wg-film-sheen: linear-gradient(
+      122deg,
+      rgba(215, 234, 255, 0.14) 0%,
+      rgba(215, 234, 255, 0.03) 28%,
+      transparent 50%,
+      rgba(215, 234, 255, 0.08) 82%,
+      transparent 96%
+    );
+    --wg-film-dots: radial-gradient(circle, rgba(200, 224, 255, 0.07) 0.75px, transparent 0.75px);
+    --wg-film-border: rgba(175, 204, 240, 0.18);
+    --wg-film-shadow: inset 0 1px 0 rgba(210, 230, 255, 0.14), inset 0 -2px 5px rgba(0, 0, 0, 0.5),
+      0 2px 6px rgba(0, 0, 0, 0.3);
+    --wg-seal-ring: rgba(175, 206, 245, 0.24);
+    --wg-dome-body: radial-gradient(
+      circle at 50% 50%,
+      rgba(200, 224, 255, 0.02) 0%,
+      rgba(195, 222, 255, 0.05) 48%,
+      rgba(175, 208, 250, 0.16) 74%,
+      rgba(220, 238, 255, 0.36) 90%,
+      rgba(120, 155, 205, 0.28) 100%
+    );
+    --wg-dome-shadow:
+      2.5px 4.5px 8px -1px rgba(0, 0, 0, 0.68), 0 1px 2px rgba(0, 0, 0, 0.48),
+      inset 0 0 0 1px rgba(215, 236, 255, 0.28), inset -3px -4px 6px rgba(6, 10, 18, 0.55),
+      inset 2px 2px 5px rgba(215, 236, 255, 0.24);
+    --wg-dome-shadow-hover:
+      3px 5.5px 10px -1px rgba(0, 0, 0, 0.75),
+      inset 0 0 0 1px rgba(225, 242, 255, 0.42), inset -3px -4px 6px rgba(6, 10, 18, 0.6),
+      inset 2px 2px 6px rgba(225, 242, 255, 0.34);
+    --wg-spec-hi: rgba(240, 248, 255, 0.82);
+    --wg-caustic: rgba(185, 218, 255, 0.48);
+    --wg-burst-border: rgba(205, 226, 255, 0.65);
+    --wg-popped-bg: radial-gradient(
+      circle at 50% 50%,
+      rgba(0, 0, 0, 0.24) 0%,
+      rgba(12, 15, 20, 0.34) 72%,
+      rgba(28, 34, 44, 0.26) 100%
+    );
+    --wg-popped-ring: rgba(160, 188, 225, 0.14);
+    --wg-crease-stroke: rgba(0, 0, 0, 0.52);
+    --wg-crease-hi: rgba(205, 228, 255, 0.28);
+    --wg-zen-bg: radial-gradient(ellipse at 50% 30%, #262320 0%, #1b1a19 72%, #161515 100%);
+    --wg-cushion-top: #332f2b;
+    --wg-cushion-edge: #24211e;
+    --wg-merit-ink: #e8b77d;
+    --wg-mine-board: #141416;
+    --wg-tile-bg: linear-gradient(180deg, #323338 0%, #27282c 100%);
+    --wg-tile-hover: linear-gradient(180deg, #3a3b41 0%, #2e2f34 100%);
+    --wg-tile-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0
+      -1px 1px rgba(0, 0, 0, 0.35);
+    --wg-tile-open-bg: #1c1d20;
+    --wg-tile-open-border: rgba(255, 255, 255, 0.06);
+    --wg-flag-color: #ff7a66;
+  }
+}
+
+:root[data-theme="dark"] .band-wait-game {
+  --wg-tray-border: rgba(255, 255, 255, 0.08);
+  --wg-tray-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+  --wg-film-backing: radial-gradient(circle at 22% 18%, rgba(180, 210, 255, 0.07), transparent 58%),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 7px),
+    linear-gradient(160deg, #1b1e24 0%, #14161b 55%, #181b21 100%);
+  --wg-film-sheen: linear-gradient(
+    122deg,
+    rgba(215, 234, 255, 0.14) 0%,
+    rgba(215, 234, 255, 0.03) 28%,
+    transparent 50%,
+    rgba(215, 234, 255, 0.08) 82%,
+    transparent 96%
+  );
+  --wg-film-dots: radial-gradient(circle, rgba(200, 224, 255, 0.07) 0.75px, transparent 0.75px);
+  --wg-film-border: rgba(175, 204, 240, 0.18);
+  --wg-film-shadow: inset 0 1px 0 rgba(210, 230, 255, 0.14), inset 0 -2px 5px rgba(0, 0, 0, 0.5), 0
+    2px 6px rgba(0, 0, 0, 0.3);
+  --wg-seal-ring: rgba(175, 206, 245, 0.24);
+  --wg-dome-body: radial-gradient(
+    circle at 50% 50%,
+    rgba(200, 224, 255, 0.02) 0%,
+    rgba(195, 222, 255, 0.05) 48%,
+    rgba(175, 208, 250, 0.16) 74%,
+    rgba(220, 238, 255, 0.36) 90%,
+    rgba(120, 155, 205, 0.28) 100%
+  );
+  --wg-dome-shadow:
+    2.5px 4.5px 8px -1px rgba(0, 0, 0, 0.68), 0 1px 2px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(215, 236, 255, 0.28), inset -3px -4px 6px rgba(6, 10, 18, 0.55),
+    inset 2px 2px 5px rgba(215, 236, 255, 0.24);
+  --wg-dome-shadow-hover:
+    3px 5.5px 10px -1px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(225, 242, 255, 0.42), inset -3px -4px 6px rgba(6, 10, 18, 0.6),
+    inset 2px 2px 6px rgba(225, 242, 255, 0.34);
+  --wg-spec-hi: rgba(240, 248, 255, 0.82);
+  --wg-caustic: rgba(185, 218, 255, 0.48);
+  --wg-burst-border: rgba(205, 226, 255, 0.65);
+  --wg-popped-bg: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.24) 0%,
+    rgba(12, 15, 20, 0.34) 72%,
+    rgba(28, 34, 44, 0.26) 100%
+  );
+  --wg-popped-ring: rgba(160, 188, 225, 0.14);
+  --wg-crease-stroke: rgba(0, 0, 0, 0.52);
+  --wg-crease-hi: rgba(205, 228, 255, 0.28);
+  --wg-zen-bg: radial-gradient(ellipse at 50% 30%, #262320 0%, #1b1a19 72%, #161515 100%);
+  --wg-cushion-top: #332f2b;
+  --wg-cushion-edge: #24211e;
+  --wg-merit-ink: #e8b77d;
+  --wg-mine-board: #141416;
+  --wg-tile-bg: linear-gradient(180deg, #323338 0%, #27282c 100%);
+  --wg-tile-hover: linear-gradient(180deg, #3a3b41 0%, #2e2f34 100%);
+  --wg-tile-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0
+    -1px 1px rgba(0, 0, 0, 0.35);
+  --wg-tile-open-bg: #1c1d20;
+  --wg-tile-open-border: rgba(255, 255, 255, 0.06);
+  --wg-flag-color: #ff7a66;
+}
+
+.band-wait-game[data-variant="card"] {
+  width: 100%;
+  margin-top: 6px;
+}
+
+:where(.band-wait-game, .band-wait-game-entry) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.band-wait-game-headline {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.band-wait-game-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.band-wait-game-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 三款游戏共享精确 3:2 舞台与定高底栏，切换零高度抖动 */
+.band-wait-game-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.band-wait-game-spacer {
+  flex: 1;
+}
+
+.band-wait-game-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  transition: background var(--thirtysecond) var(--ease), color var(--thirtysecond) var(--ease);
+}
+
+.band-wait-game-icon:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-wait-game-icon:focus-visible,
+.band-wait-game-link:focus-visible,
+.band-wait-game-flag-toggle:focus-visible,
+.band-wait-game-bubble:focus-visible,
+.band-wait-game-cell:focus-visible,
+.band-wait-game-fish:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.band-wait-game-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-wait-game-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.band-wait-game-link {
+  color: var(--accent-text);
+  padding: 3px 6px;
+  border-radius: var(--r-sm);
+  transition: background var(--thirtysecond) var(--ease);
+}
+
+.band-wait-game-link:hover {
+  background: var(--accent-soft);
+}
+
+.band-wait-game-link[data-emph] {
+  font-weight: 600;
+}
+
+.band-wait-game-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ───────── 1. 透明 LDPE 泡泡纸 ───────── */
+
+.band-wait-game-paper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--wg-film-backing);
+  border: 1px solid var(--wg-film-border);
+  box-shadow: var(--wg-film-shadow);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  place-items: stretch;
+  box-sizing: border-box;
+}
+
+.band-wait-game-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--wg-film-sheen), var(--wg-film-dots);
+  background-size: 100% 100%, 8px 8px;
+  opacity: 0.9;
+}
+
+.band-wait-game-paper[data-cleared]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 80%
+  );
+  animation: band-wait-game-sheen calc(var(--beat) + var(--sixteenth)) var(--ease) forwards;
+}
+
+@keyframes band-wait-game-sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+.band-wait-game-bubble-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 8px;
+  place-items: center;
+}
+
+.band-wait-game[data-variant="card"] .band-wait-game-paper {
+  padding: 10px;
+}
+
+.band-wait-game[data-variant="card"] .band-wait-game-bubble-grid {
+  gap: 6px;
+}
+
+.band-wait-game-bubble {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--wg-dome-body);
+  border: 1px solid var(--wg-seal-ring);
+  box-shadow: var(--wg-dome-shadow);
+  transform: translateZ(0) scale(1);
+  transition: transform var(--thirtysecond) var(--ease-spring), box-shadow var(--thirtysecond)
+    var(--ease), background var(--sixteenth) var(--ease), border-color var(--sixteenth) var(--ease);
+  overflow: visible;
+  cursor: pointer;
+}
+
+.band-wait-game-bubble:hover:not([data-popped]) {
+  transform: scale(1.03);
+  box-shadow: var(--wg-dome-shadow-hover);
+}
+
+.band-wait-game-bubble:active:not([data-popped]) {
+  transform: scale(0.9);
+}
+
+.band-wait-game-glint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity var(--thirtysecond) var(--ease), transform var(--thirtysecond) var(--ease);
+}
+
+.band-wait-game-bubble[data-popped] .band-wait-game-glint {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.band-wait-game-bubble[data-popped] {
+  background: var(--wg-popped-bg);
+  border-color: var(--wg-popped-ring);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+  transform: scale(0.92);
+  cursor: default;
+}
+
+.band-wait-game-crinkle {
+  position: absolute;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(var(--rot)) scale(0.75);
+}
+
+.band-wait-game-bubble[data-popped] .band-wait-game-crinkle {
+  opacity: 1;
+  transform: rotate(var(--rot)) scale(1);
+  animation: band-wait-game-crinkle-in calc(var(--sixteenth) + var(--thirtysecond)) var(--ease)
+    forwards;
+}
+
+@keyframes band-wait-game-crinkle-in {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--rot)) scale(1.18);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(var(--rot)) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--rot)) scale(1);
+  }
+}
+
+.band-wait-game-burst-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wg-burst-border);
+  box-shadow: 0 0 8px rgba(140, 175, 225, 0.45);
+  pointer-events: none;
+  animation: band-wait-game-ring-pop var(--eighth) var(--ease) forwards;
+}
+
+.band-wait-game-burst-ring[data-juicy] {
+  border-width: 2px;
+  animation: band-wait-game-ring-pop-juicy var(--eighth) var(--ease) forwards;
+}
+
+@keyframes band-wait-game-ring-pop {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes band-wait-game-ring-pop-juicy {
+  0% {
+    opacity: 1;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.56);
+  }
+}
+
+.band-wait-game-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wg-spec-hi);
+  box-shadow: 0 0 4px rgba(160, 195, 240, 0.55);
+  pointer-events: none;
+  animation: band-wait-game-spark-fly var(--eighth) var(--ease) forwards;
+}
+
+@keyframes band-wait-game-spark-fly {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--sx), var(--sy)) scale(0.2);
+  }
+}
+
+.band-wait-game-bubble[data-jiggle] {
+  animation: band-wait-game-neighbor-jiggle calc(var(--sixteenth) + var(--thirtysecond))
+    var(--ease-spring);
+}
+
+@keyframes band-wait-game-neighbor-jiggle {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.045, 0.96);
+  }
+  70% {
+    transform: scale(0.985, 1.015);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+/* ───────── 2. 哑光雕花木鱼 ───────── */
+
+.band-wait-game-fishbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--wg-zen-bg);
+  border: 1px solid var(--wg-tray-border);
+  box-shadow: var(--wg-tray-shadow);
+  overflow: hidden;
+  user-select: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.band-wait-game-fish {
+  position: relative;
+  width: min(74%, 260px);
+  height: min(82%, 210px);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.band-wait-game-fish-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.band-wait-game-wood {
+  transform-origin: 120px 130px;
+}
+
+.band-wait-game-wood[data-hit] {
+  animation: band-wait-game-sink calc(var(--sixteenth) + var(--thirtysecond)) var(--ease-spring);
+}
+
+.band-wait-game-mallet {
+  transform-origin: 214px 124px;
+  transform: rotate(18deg);
+}
+
+.band-wait-game-mallet[data-hit] {
+  animation: band-wait-game-hit calc(var(--sixteenth) + var(--thirtysecond)) var(--ease);
+}
+
+.band-wait-game-ripple {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 90px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1.5px solid var(--wg-merit-ink);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0;
+  animation: band-wait-game-ripple-out calc(var(--beat) + var(--thirtysecond)) var(--ease) forwards;
+}
+
+.band-wait-game-merit {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wg-merit-ink);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: band-wait-game-float calc(var(--beat) + var(--eighth)) var(--ease) forwards;
+}
+
+.band-wait-game-fish-hint {
+  position: absolute;
+  bottom: 9px;
+  font-size: var(--fs-badge);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+@keyframes band-wait-game-hit {
+  0% {
+    transform: rotate(18deg);
+  }
+  26% {
+    transform: rotate(-16deg) translate(-7px, 7px);
+  }
+  64% {
+    transform: rotate(22deg);
+  }
+  100% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes band-wait-game-sink {
+  0% {
+    transform: scale(1, 1) translateY(0);
+  }
+  28% {
+    transform: scale(1.045, 0.935) translateY(4px);
+  }
+  68% {
+    transform: scale(0.99, 1.015) translateY(-1px);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+@keyframes band-wait-game-ripple-out {
+  0% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+
+@keyframes band-wait-game-float {
+  0% {
+    opacity: 0;
+    transform: translate(var(--mx), 10px) scale(0.88);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(var(--mx), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--mx), -38px) scale(1.04);
+  }
+}
+
+/* ───────── 3. 键帽触感扫雷 ───────── */
+
+.band-wait-game-mines-tray {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--wg-mine-board);
+  border: 1px solid var(--wg-tray-border);
+  box-shadow: var(--wg-tray-shadow);
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  display: grid;
+  place-items: stretch;
+  box-sizing: border-box;
+}
+
+.band-wait-game-mines {
+  display: grid;
+  grid-template-columns: repeat(var(--w), 1fr);
+  grid-template-rows: repeat(var(--h), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-collapse: collapse;
+}
+
+.band-wait-game-mines :where(tbody, tr) {
+  display: contents;
+}
+
+.band-wait-game-mines td {
+  display: block;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.band-wait-game-cell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: var(--r-sm);
+  font: 700 13px / 1 var(--mono);
+  background: var(--wg-tile-bg);
+  box-shadow: var(--wg-tile-shadow);
+  transition: transform var(--thirtysecond) var(--ease), background var(--thirtysecond) var(--ease),
+    box-shadow var(--thirtysecond) var(--ease);
+}
+
+.band-wait-game-cell:hover:not([data-open]):not([data-mine]) {
+  background: var(--wg-tile-hover);
+  transform: translateY(-0.5px);
+}
+
+.band-wait-game-cell:active:not([data-open]):not([data-mine]) {
+  transform: translateY(1px) scale(0.96);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.band-wait-game-cell[data-open],
+.band-wait-game-cell[data-mine] {
+  background: var(--wg-tile-open-bg);
+  box-shadow: inset 0 0 0 1px var(--wg-tile-open-border);
+  transform: none;
+  cursor: default;
+}
+
+.band-wait-game-cell[data-open][data-n] {
+  cursor: pointer;
+}
+
+.band-wait-game-cell[data-just-open] {
+  animation: band-wait-game-show var(--sixteenth) var(--ease) backwards;
+}
+
+.band-wait-game-cell[data-mine="boom"] {
+  background: var(--bad-soft);
+  color: var(--bad);
+  box-shadow: inset 0 0 0 1.5px var(--bad);
+}
+
+.band-wait-game-cell[data-mine="mine"] {
+  color: var(--ink);
+  animation: band-wait-game-show var(--eighth) var(--ease) backwards;
+}
+
+.band-wait-game-cell[data-flag] {
+  color: var(--wg-flag-color);
+}
+
+.band-wait-game-cell[data-wrong-flag] {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.band-wait-game-cell svg {
+  width: 15px;
+  height: 15px;
+}
+
+.band-wait-game-cell[data-n="1"] {
+  color: light-dark(#2955d9, #88a8ff);
+}
+.band-wait-game-cell[data-n="2"] {
+  color: light-dark(#227a48, #60d18f);
+}
+.band-wait-game-cell[data-n="3"] {
+  color: light-dark(#cf3636, #ff8585);
+}
+.band-wait-game-cell[data-n="4"] {
+  color: light-dark(#28358a, #aebbff);
+}
+.band-wait-game-cell[data-n="5"] {
+  color: light-dark(#8b2c2c, #ffa094);
+}
+.band-wait-game-cell[data-n="6"] {
+  color: light-dark(#167c7c, #5cd4d4);
+}
+.band-wait-game-cell[data-n="7"] {
+  color: var(--ink);
+}
+.band-wait-game-cell[data-n="8"] {
+  color: var(--muted);
+}
+
+@keyframes band-wait-game-show {
+  from {
+    opacity: 0.4;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.band-wait-game-flag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule-strong);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  transition: background var(--thirtysecond) var(--ease), border-color var(--thirtysecond)
+    var(--ease), color var(--thirtysecond) var(--ease);
+}
+
+.band-wait-game-flag-toggle svg {
+  width: 13px;
+  height: 13px;
+}
+
+.band-wait-game-flag-toggle[aria-pressed="true"] {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.band-wait-game-status[data-state="won"] {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.band-wait-game-status[data-state="lost"] {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.band-wait-game-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 0 4px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-wait-game-row {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-wait-game-bubble,
+  .band-wait-game-bubble[data-jiggle],
+  .band-wait-game-glint,
+  .band-wait-game-crinkle,
+  .band-wait-game-bubble[data-popped] .band-wait-game-crinkle,
+  .band-wait-game-burst-ring,
+  .band-wait-game-burst-ring[data-juicy],
+  .band-wait-game-spark,
+  .band-wait-game-paper[data-cleared]::after,
+  .band-wait-game-mallet[data-hit],
+  .band-wait-game-wood[data-hit],
+  .band-wait-game-ripple,
+  .band-wait-game-merit,
+  .band-wait-game-cell,
+  .band-wait-game-cell[data-just-open],
+  .band-wait-game-cell[data-mine="mine"] {
+    animation: none;
+    transition: none;
+  }
+  .band-wait-game-merit {
+    opacity: 0.85;
+  }
+  .band-wait-game-bubble:hover:not([data-popped]),
+  .band-wait-game-bubble:active:not([data-popped]),
+  .band-wait-game-cell:hover:not([data-open]):not([data-mine]),
+  .band-wait-game-cell:active:not([data-open]):not([data-mine]) {
+    transform: none;
+  }
+}

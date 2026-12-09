@@ -1,0 +1,1055 @@
+/*
+ * 设置与表单的公共骨架（kit.tsx）：
+ * 左 216 分区导航 + 内容区（最宽 824），滚动只发生在内容区；手机宽度（600px）下导航与内容各成一页。
+ * 设置与表单公共样式。类名保留 band-sf-*；颜色只用 Band Design 的 token。
+ */
+.band-sf {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+}
+.band-sf-nav {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px 12px 24px 20px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+/* 导航栏的网格子项缺省 min-width: auto，会按长项目名撑宽、把面包屑硬切在导航栏边上：
+   收窄到栏宽，项目名按钮的省略号才轮得到 */
+.band-sf-head {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.band-sf-title {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.band-sf-obj {
+  font-size: var(--fs-ui);
+  color: var(--muted);
+}
+.band-sf-grp {
+  display: grid;
+  gap: 1px;
+}
+.band-sf-grp > span {
+  padding: 2px 8px;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+.band-sf-grp a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--r);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--fs-row);
+}
+.band-sf[data-icons] .band-sf-grp a {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.band-sf-ic {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+.band-sf-nm {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .band-sf-ic svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (hover: hover) {
+  .band-sf-grp a:hover {
+    background: var(--fill);
+  }
+  .band-sf-grp a:hover .band-sf-ic {
+    color: var(--ink);
+  }
+}
+.band-sf-grp a[aria-current="page"] {
+  background: var(--fill-2);
+  font-weight: 500;
+}
+.band-sf-grp a[aria-current="page"] .band-sf-ic {
+  color: var(--ink);
+}
+.band-sf-grp a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+/* 分区间那枚箭头只在手机宽度画（宽屏有导航替它指路） */
+.band-sf-grp a .band-sf-chev {
+  display: none;
+  color: var(--muted);
+}
+.band-sf-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.band-sf-main {
+  box-sizing: border-box;
+  width: 100%;
+  /* 内容列 760 不随留白档变（原 824 − 2×32） */
+  max-width: calc(760px + 2 * var(--page-gutter));
+  padding: 32px var(--page-gutter) 64px;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+/* 导航头里的面包屑（项目、工坊作用域：工坊 › 项目），可点回去 */
+.band-sf-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+/* 面包屑本身是一个「位置」地标（nav），内容一行放不下时才折行 */
+.band-sf-crumb-in {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+/* 工坊图标与工坊名同一行，留 6px；名字太长时只缩名字 */
+.band-sf-crumb-ws {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.band-sf-crumb-ws > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-sf-crumb a,
+.band-sf-crumb button {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* 面包屑里的项目名（`<button>`）是一行：`text-align` 不写就是按钮的居中，长名字会居着折成三行（走查 C7）。
+ * 左对齐、不折行、放不下截断加省略号，全文在 title 里。 */
+.band-sf-crumb button {
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-sf-crumb a:hover,
+.band-sf-crumb button:hover {
+  color: var(--ink);
+}
+.band-sf-crumb a:focus-visible,
+.band-sf-crumb button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.band-sf-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  gap: 2px;
+  /* 16px 的 ChevronLeft 字形离左边 6px：往回收这 6px，让箭头尖与下面的标题、正文左边对齐 */
+  margin-inline-start: -6px;
+  padding-inline-end: 2px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: var(--fs-ui);
+  border-radius: 4px;
+}
+/* 骨架自己的「‹ 设置」只在手机宽度画：宽屏旁边就是分区导航 */
+.band-sf-back-m {
+  display: none;
+}
+.band-sf-back:hover {
+  color: var(--ink);
+}
+.band-sf-back:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-sf-h {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.band-sf-h > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.band-sf-h h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.band-sf-h p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  max-width: 560px;
+}
+/* 页头占位 + 读取块（切页过渡层）：间距与 .band-sf-main 的行距一致 */
+.band-sf-static {
+  display: grid;
+  gap: 20px;
+}
+/* 页头占位（切页过渡层）：两行的高度取真页头的行高，骨架条在行里居中 */
+.band-sf-h-static-t,
+.band-sf-h-static-d {
+  display: flex;
+  align-items: center;
+}
+.band-sf-h-static-t {
+  height: calc(var(--fs-h1) * 1.25);
+}
+.band-sf-h-static-d {
+  height: calc(var(--fs-ui) * 1.6);
+}
+.band-sf-h-a {
+  flex: none;
+}
+.band-sf-sec {
+  display: grid;
+  gap: 10px;
+}
+.band-sf-sec h2 {
+  margin: 0;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+.band-sf-sec > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+/* 列表：行不画框不画线，悬停垫浅底，整行进详情 */
+.band-sf-rows {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.band-sf-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  margin: 0 -12px;
+  border-radius: var(--r-lg);
+}
+.band-sf-row:hover {
+  background: var(--fill);
+}
+.band-sf-row.is-new,
+.band-sf-row.is-new:hover {
+  background: var(--ok-soft);
+}
+.band-sf-row-t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.band-sf-row-t b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.band-sf-row-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+/* 整行可点：链接铺满这一行（行是 position: relative），文字仍只有标题那么宽 */
+.band-sf-row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+}
+/* 只有右端的操作与箭头盖在铺满的链接上面；元信息仍算整行的一部分，点它照进步详情 */
+.band-sf-row-a {
+  position: relative;
+  z-index: 1;
+}
+.band-sf-row-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-sf-row-m {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  min-width: 0;
+}
+/* 行的元信息里有模型名这种不带空格的长串：窄屏照样折行 */
+.band-sf-row-m > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.band-sf-row-a {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 快捷操作盖在整行链接上面：点按钮不误进详情 */
+.band-sf-row-a .btn {
+  position: relative;
+  z-index: 1;
+}
+.band-sf-chev {
+  color: var(--muted);
+}
+/*
+ * 行尾直接放操作（选用表：下拉 + 清掉）：操作列按内容定宽，下拉若照 .field 铺满，长选项会把这一列撑到整行、
+ * 标题列挤成一字一行。下拉按内容宽、有上限；确认小框浮在操作区下方，不进行内排版。
+ */
+.band-sf-row > .band-sf-acts {
+  position: relative;
+  min-width: 0;
+}
+.band-sf-row > .band-sf-acts > .field {
+  width: auto;
+  max-width: min(280px, 100%);
+}
+/*
+ * 宽屏的操作列贴着内容区右缘、比 340 宽的小框窄：右缘对齐、向左展开，盖在下拉下方又不顶出内容区（左对齐会横向溢出，
+ * 否则 1024–1440 宽度下易发生水平溢出。窄屏操作折到整行、从左起，改成左对齐。
+ */
+.band-sf-row > .band-sf-acts > .pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+}
+.band-sf-mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+/* 详情概况：定义列表，不画框 */
+.band-sf-facts {
+  display: grid;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--fs-ui);
+}
+.band-sf-fact {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+}
+.band-sf-facts dt {
+  color: var(--muted);
+}
+.band-sf-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 危险操作区：只在详情页最下面，每项一行，不画红框 */
+.band-sf-dz {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+.band-sf-dz h2 {
+  margin: 0;
+  font-size: var(--fs-lead);
+  font-weight: 600;
+}
+.band-sf-dz-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.band-sf-dz-r > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.band-sf-dz-r span {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+.band-sf-dz-r .btn {
+  flex: none;
+}
+/* 空、加载、读失败。Band Design 的 .rest 是居中的，骨架里内容区左对齐，覆盖它要压过那一份（它后注入） */
+.band-sf-empty,
+.band-sf .band-sf-empty.rest {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+  gap: 10px;
+  padding: 24px 0;
+  max-width: 480px;
+}
+.band-sf-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+/* 读失败那一行（SettingsReadError）：左对齐、不撑宽，提示与「重试」照 ErrorNote 画 */
+.band-sf-error {
+  min-width: 0;
+}
+.band-sf-load {
+  padding: 12px 0;
+  display: grid;
+  gap: 20px;
+  max-width: 560px;
+}
+.band-sf-load-row {
+  display: grid;
+  gap: 8px;
+}
+.band-sf-ok {
+  margin: 0;
+  color: var(--ok);
+  font-size: var(--fs-ui);
+}
+
+/* 骨架里的表单与设置项（个人分区共用） */
+.band-sf-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+.band-sf-banner {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  font-size: var(--fs-ui);
+}
+/* 需要你（琥珀）：require 的工坊还有 agent 没选模型配置。底色 --warn-soft、字用正文色（对比度清单里的一对） */
+.band-sf-banner.is-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--warn-soft);
+}
+.band-sf-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  min-width: 0;
+}
+/* 表单里的端点、模型名是一整串不带空格的字：窄屏照样折行，不把整页撑出横向滚动 */
+.band-sf-form code {
+  overflow-wrap: anywhere;
+}
+.band-sf-fld {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.band-sf-fld > label {
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+.band-sf-fld .field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.band-sf-fld textarea.field {
+  resize: vertical;
+  line-height: 1.5;
+}
+.band-sf-req {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.band-sf-optional {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.band-sf-one {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.band-sf-one fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.band-sf-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+/* 选项块（SettingsPicks）：照个人设置「选服务商」的卡片（样张 p-model-filling），三格或两格，窄屏一列 */
+.band-sf-blks-l {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.band-sf-blks {
+  display: grid;
+  gap: 8px;
+}
+.band-sf-blks-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.band-sf-blks-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* 里面藏着 sr-only 单选框（绝对定位）：没有定位祖先时聚焦它会滚走外层抽屉，触屏矮屏点一下整张抽屉就关了 */
+.band-sf-blk {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  cursor: pointer;
+  min-width: 0;
+}
+.band-sf-blk > b {
+  font-weight: 600;
+  font-size: var(--fs-ui);
+  overflow-wrap: anywhere;
+}
+.band-sf-blk > small {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  overflow-wrap: anywhere;
+}
+.band-sf-blk.is-on {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.band-sf-blk.is-on > b {
+  color: var(--accent-text);
+}
+.band-sf-blk:has(:focus-visible) {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-sf-blk:has(:disabled) {
+  cursor: default;
+}
+@media (max-width: 600px) {
+  /* 两格的在手机上也并排（稿 new-noflow-*-390）；三格的才折成一列 */
+  .band-sf-blks-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.band-sf-hint {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+/* 说明里的跳转链接（到 xx 创建 key、到网络凭据添加）要看得出是链接 */
+.band-sf-hint a,
+.band-sf-fld .field-note a,
+.band-sf-muted a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.band-sf-err {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--fs-ui);
+}
+/* 选用表的失败行（`lastModelFailure`）：独占一整行，红字前面一个 .glyph.failed */
+.band-sf-fail {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.band-sf-given {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  font-size: var(--fs-ui);
+}
+/* 预设带出的只读字段（网络凭据新增第 2 步） */
+dl.band-sf-given {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 2px 12px;
+}
+dl.band-sf-given dt {
+  color: var(--muted);
+}
+dl.band-sf-given dd {
+  margin: 0;
+  min-width: 0;
+}
+dl.band-sf-given p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+/* 新增流程里的「‹ 选服务商」：宽屏也画（不回去就换不了服务商） */
+.band-sf-stepback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.band-sf-stepback:hover {
+  color: var(--ink);
+}
+.band-sf-stepback:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-sf-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.band-sf-acts-end {
+  justify-content: flex-end;
+}
+.band-sf-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+/* 读接口 403 时整块的说明（no-access.tsx）：标题、谁能看去找谁、一个离开的按钮，不放「重试」 */
+.band-settings-no-access {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 560px;
+  padding-top: 8px;
+}
+.band-settings-no-access h2 {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+.band-settings-no-access p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.band-sf-dialog {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-pop);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 22px 24px;
+}
+.band-sf-dialog[open] {
+  display: grid;
+  gap: 14px;
+  width: min(460px, calc(100vw - 32px));
+}
+.band-sf-dialog[open]:has(.band-sf-blks-3) {
+  width: min(520px, calc(100vw - 32px));
+}
+.band-sf-dialog::backdrop {
+  background: var(--scrim);
+}
+.band-sf-dialog h2,
+.band-sf-sheet-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  overflow-wrap: anywhere;
+}
+.band-sf-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-drawer);
+  background: var(--scrim);
+}
+.band-sf-dialog.band-sf-sheet {
+  /* Drawer 自己设置定位。给底边再设 inset 会和它写入的 top 一起把内容区压扁。 */
+  z-index: var(--layer-drawer);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  overflow: hidden;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+.band-sf-sheet-body {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.band-sf-sheet .band-sf-acts {
+  flex-wrap: wrap;
+}
+.band-sf-dialog ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+/* 行内展开的一块（SettingsRow 的 extra）：占满整行宽，排在元信息下面 */
+.band-sf-row-x {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  min-width: 0;
+}
+/* 行首的头像或图标（成员行）：占两行高，名称与元信息挪到第二列 */
+.band-sf-row.has-lead {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.band-sf-row-l {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+}
+.band-sf-row.has-lead .band-sf-row-t,
+.band-sf-row.has-lead .band-sf-row-m {
+  grid-column: 2;
+}
+.band-sf-row.has-lead .band-sf-row-a {
+  grid-column: 3;
+}
+
+@media (max-width: 599px) {
+  .band-sf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band-sf[data-view="page"] .band-sf-nav {
+    display: none;
+  }
+  .band-sf[data-view="index"] .band-sf-scroll {
+    display: none;
+  }
+  /* 视口 ≤600 时主区必在手机档：直接读手机档值，外壳之外（设计站演示）也对 */
+  .band-sf-nav {
+    padding: 16px var(--page-gutter-phone);
+  }
+  .band-sf-grp a {
+    padding: 10px 8px;
+    font-size: var(--fs-body);
+  }
+  .band-sf-grp a .band-sf-chev {
+    display: inline;
+  }
+  .band-sf-grp a[aria-current="page"] {
+    background: none;
+    font-weight: 400;
+  }
+  .band-sf-main {
+    padding: 12px var(--page-gutter-phone) 48px;
+    gap: 16px;
+  }
+  .band-sf-back-m {
+    display: inline-flex;
+  }
+  .band-sf-h {
+    display: grid;
+    gap: 10px;
+  }
+  .band-sf-h-a .btn {
+    justify-self: start;
+  }
+  /* 行的快捷操作折到元信息下面、左对齐；只有箭头没有操作的，箭头留在右边第一行 */
+  .band-sf-row-a {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  /* 按钮按 DOM 顺序固定排列，视觉、Tab 与读屏顺序一致；箭头靠右。 */
+  .band-sf-row-a .band-sf-chev {
+    margin-left: auto;
+  }
+  .band-sf-row-a:has(.band-sf-chev:only-child) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+  /* 选用表的行（下拉 + 清掉）没走 .band-sf-row-a：同样折到元信息下面、左对齐（设计稿 §6「行的操作折到元信息下面」） */
+  .band-sf-row > .band-sf-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  .band-sf-row > .band-sf-acts > .pop {
+    right: auto;
+    left: 0;
+  }
+  .band-sf-fact {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .band-sf-dz-r {
+    display: grid;
+    gap: 8px;
+  }
+  .band-sf-dz-r .btn {
+    justify-self: start;
+  }
+  .band-sf-dialog {
+    padding: 18px 16px;
+  }
+  .band-sf-row.has-lead .band-sf-row-a {
+    grid-column: 2 / -1;
+  }
+  /* 有行首图标的行，只有箭头的操作位留在第三列：落进第二列会和名称叠在一起 */
+  .band-sf-row.has-lead .band-sf-row-a:has(.band-sf-chev:only-child) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+}
+
+/* 设置弹窗里「两栏还是先列表后详情」只看弹窗自身的宽度：≥600 两栏，<600 先列表后详情，与外框是底部面板还是居中弹窗无关
+   （底部面板宽 = 视口宽，居中弹窗宽 = 视口宽 − 48）。plugin-react 的 SETTINGS_DIALOG_NARROW 是同一个条件 */
+@media (max-width: 599px), (not (pointer: coarse)) and (max-width: 647px) {
+  .band-sf[data-frame="dialog"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .band-sf[data-frame="dialog"][data-view="page"] .band-sf-nav {
+    display: none;
+  }
+  .band-sf[data-frame="dialog"][data-view="index"] .band-sf-scroll {
+    display: none;
+  }
+  /* 视口 ≤600 时主区必在手机档：直接读手机档值，外壳之外（设计站演示）也对 */
+  .band-sf[data-frame="dialog"] .band-sf-nav {
+    padding: 16px var(--page-gutter-phone);
+  }
+  .band-sf[data-frame="dialog"] .band-sf-grp a {
+    padding: 10px 8px;
+    font-size: var(--fs-body);
+  }
+  .band-sf[data-frame="dialog"] .band-sf-grp a .band-sf-chev {
+    display: inline;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-grp a[aria-current="page"] {
+    background: none;
+    font-weight: 400;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-main {
+    padding: 12px var(--page-gutter-phone) 48px;
+    gap: 16px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-back-m {
+    display: inline-flex;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-h {
+    display: grid;
+    gap: 10px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-h-a .btn {
+    justify-self: start;
+  }
+  /* 行的快捷操作折到元信息下面、左对齐；只有箭头没有操作的，箭头留在右边第一行 */
+  .band-sf[data-frame="dialog"] .band-sf-row-a {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  /* 按钮按 DOM 顺序固定排列，视觉、Tab 与读屏顺序一致；箭头靠右。 */
+  .band-sf[data-frame="dialog"] .band-sf-row-a .band-sf-chev {
+    margin-left: auto;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-row-a:has(.band-sf-chev:only-child) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+  /* 选用表的行（下拉 + 清掉）没走 .band-sf-row-a：同样折到元信息下面、左对齐（设计稿 §6「行的操作折到元信息下面」） */
+  .band-sf[data-frame="dialog"] .band-sf-row > .band-sf-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-row > .band-sf-acts > .pop {
+    right: auto;
+    left: 0;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-fact {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-dz-r {
+    display: grid;
+    gap: 8px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-dz-r .btn {
+    justify-self: start;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-dialog {
+    padding: 18px 16px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-row.has-lead .band-sf-row-a {
+    grid-column: 2 / -1;
+  }
+  /* 有行首图标的行，只有箭头的操作位留在第三列：落进第二列会和名称叠在一起 */
+  .band-sf[data-frame="dialog"] .band-sf-row.has-lead .band-sf-row-a:has(.band-sf-chev:only-child) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+}
+
+/* 设置弹窗里的骨架微调（2026-12-05 设置弹窗样张）：导航头移进弹窗头部，顶上放搜索框、底下放文档链接 */
+.band-sf[data-frame="dialog"] .band-sf-nav {
+  padding: 4px 12px 20px 20px;
+}
+.band-sf-nav-list {
+  display: grid;
+  gap: 16px;
+}
+.band-sf[data-frame="dialog"] .band-sf-main {
+  padding-top: 8px;
+}
+.band-sf[data-frame="dialog"] .band-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.band-sf-navfoot {
+  margin-top: 8px;
+  padding: 0 8px;
+}
+.band-sf-navfoot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.band-sf-navfoot a:hover {
+  color: var(--ink);
+}
+.band-sf-navfoot a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-sf-hit small {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  font-weight: 400;
+  margin-left: auto;
+  padding-left: 8px;
+  white-space: nowrap;
+}
+.band-sf-none {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+@media (max-width: 599px), (not (pointer: coarse)) and (max-width: 647px) {
+  .band-sf[data-frame="dialog"] .band-sf-nav {
+    padding: 4px var(--page-gutter-phone) 24px;
+  }
+  .band-sf[data-frame="dialog"] .band-sf-navfoot {
+    display: none;
+  }
+}
+
+/* 开关行（SettingsSwitch）：名称与说明在左，开关在右，窄屏仍同行 */
+.band-sf-switch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 640px;
+}
+.band-sf-switch-t {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.band-sf-switch-t label {
+  cursor: pointer;
+}
+.band-sf-switch-t b {
+  font-weight: 600;
+  font-size: var(--fs-body);
+}
+.band-sf-switch-c {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 24px;
+}

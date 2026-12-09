@@ -1,0 +1,1234 @@
+/*
+ * PromptInput 的样式（随模块注入）。外框、正文、底栏、发送键、候选用 Band Design 的
+ * .composer / .composer-bar / .send / .mention；其余是本包私有的 band-plugin-react-prompt-*。
+ * 菜单、文件卡片、预览、可删除 chip 还没进 Band Design（「Band Design 组件补全」线程），稳定后再提上去。
+ */
+.band-plugin-react-prompt {
+  position: relative;
+  display: grid;
+  /* 底栏一行不折，提示整句的宽度不能把这一列撑出外面那栏：列宽只跟外面走 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+.band-plugin-react-prompt-box {
+  position: relative;
+  min-width: 0;
+}
+/* 输入框本身也是一列网格（Band Design `.composer`），同样不让底栏撑宽 */
+.band-plugin-react-prompt-box.composer {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 评论浮层里更紧凑：浮层自己有一圈，输入区不再画圈（最多一圈边框）；
+   焦点由 Band Design 的 `.field-host` 在容器上画（tokens/components.css），插件不另写 */
+.band-plugin-react-prompt-box.composer textarea:where([data-size="compact"] *) {
+  font-size: var(--fs-body);
+  padding: 10px 12px 2px;
+}
+
+.band-plugin-react-prompt-note {
+  padding: 6px 12px 12px;
+  font-size: var(--fs-ui);
+  color: var(--muted);
+}
+.band-plugin-react-prompt-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-dense);
+  padding: 6px 6px 6px 10px;
+  border-radius: var(--r);
+  background: var(--fill);
+  color: var(--muted);
+}
+.band-plugin-react-prompt-notice:where([role="alert"]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.band-plugin-react-prompt-notice > span {
+  flex: 1;
+  min-width: 0;
+}
+/* 几句各占一行，整句写全、不截断 */
+.band-plugin-react-prompt-notice-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* 附件托盘：正文上方一行，放不下横向滚动 */
+.band-plugin-react-prompt-tray {
+  list-style: none;
+  margin: 0;
+  padding: 12px 12px 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.band-plugin-react-prompt-card {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--sunk);
+  max-width: 220px;
+}
+.band-plugin-react-prompt-card[data-compact] {
+  border-radius: var(--r-sm);
+}
+.band-plugin-react-prompt-card[data-compact] .band-plugin-react-prompt-open {
+  min-height: var(--control-h-sm);
+  padding: 2px 26px 2px 6px;
+  gap: 6px;
+}
+.band-plugin-react-prompt-card[data-compact] .band-plugin-react-prompt-thumb,
+.band-plugin-react-prompt-card[data-compact] .band-plugin-react-prompt-icon {
+  min-width: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-sm);
+}
+.band-plugin-react-prompt-card[data-compact] > .band-plugin-react-prompt-x {
+  top: 4px;
+  opacity: 1;
+}
+.band-plugin-react-prompt-card[data-compact] .band-plugin-react-prompt-d {
+  display: none;
+}
+.band-plugin-react-prompt-card:where([data-state="failed"]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.band-plugin-react-prompt-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 26px 6px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  border-radius: inherit;
+}
+.band-plugin-react-prompt-open:where(:disabled) {
+  cursor: default;
+}
+.band-plugin-react-prompt-open:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.band-plugin-react-prompt-open:where([data-kind="image"] *) {
+  padding: 0;
+}
+/* 高固定、宽随图（40–140px）：横图竖图都认得出是哪张，不裁成方块切掉字 */
+.band-plugin-react-prompt-thumb {
+  width: auto;
+  min-width: 40px;
+  max-width: 140px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+.band-plugin-react-prompt-icon {
+  flex: none;
+  width: 36px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  /* 文件类型小方块里的扩展名，按图形处理，不走字号档（同头像缩写） */
+  font-size: 10.5px;
+  color: var(--muted);
+  box-shadow: 0 0 0 var(--hairline) var(--rule);
+}
+.band-plugin-react-prompt-meta {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.band-plugin-react-prompt-name {
+  font-size: var(--fs-ui);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 文件名（附件托盘、大图 / 预览的标题）：整串照原样排，关掉中西文自动间距，扩展名前不多出空隙（走查 C6） */
+.band-plugin-react-prompt-file {
+  text-autospace: no-autospace;
+}
+.band-plugin-react-prompt-d {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 引用的原文：最多两行，超出省略 */
+.band-plugin-react-prompt-quote {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.band-plugin-react-prompt-d:where([data-state="failed"] *) {
+  color: var(--bad);
+}
+.band-plugin-react-prompt-progress {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  color: var(--accent-text);
+}
+.band-plugin-react-prompt-progress:where([data-kind="file"] *) {
+  inset: auto 30px auto auto;
+  background: none;
+}
+.band-plugin-react-prompt-retry {
+  border: 0;
+  background: none;
+  color: var(--bad);
+  font: inherit;
+  font-size: var(--fs-meta);
+  padding: 2px 6px;
+  margin: 0 22px 0 6px;
+  border-radius: var(--r-sm);
+}
+.band-plugin-react-prompt-retry:where(:hover) {
+  background: var(--fill-2);
+}
+/* 卡片右上角的 ×：悬停、键盘聚焦、触屏上始终可见 */
+.band-plugin-react-prompt-x:where(.band-plugin-react-prompt-card > *) {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.band-plugin-react-prompt-x {
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1;
+  flex: none;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-x:where(:hover, :focus-visible) {
+  background: var(--fill-3);
+  color: var(--ink);
+  outline: none;
+}
+.band-plugin-react-prompt-x:where([data-kind="image"] > *) {
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  color: var(--ink);
+}
+
+/* 正文下方：引用、能力、连接器 */
+.band-plugin-react-prompt-chips {
+  list-style: none;
+  margin: 0;
+  padding: 4px 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.band-plugin-react-prompt-chip.chip {
+  background: var(--fill-2);
+  color: var(--ink);
+  padding: 1px 2px 1px 8px;
+  gap: 3px;
+}
+.band-plugin-react-prompt-chip:where([data-kind="cap"]) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.band-plugin-react-prompt-chip:where([data-kind="conn"]) {
+  padding-right: 8px;
+}
+.band-plugin-react-prompt-sigil {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.band-plugin-react-prompt-sigil:where([data-kind="cap"] *) {
+  color: inherit;
+}
+
+/* 候选（@ # /）：发送框里浮在输入框上方；评论浮层里留在文档流（浮层自己滚动，绝对定位会被裁） */
+.band-plugin-react-prompt-cands.mention {
+  position: absolute;
+  z-index: 25;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% + 6px);
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.band-plugin-react-prompt-cands.mention:where(
+    [data-variant="comment"] *,
+    [data-variant="reply"] *
+  ) {
+  position: static;
+  margin: 6px 8px;
+  box-shadow: 0 0 0 var(--hairline) var(--rule);
+}
+.band-plugin-react-prompt-cands-h {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  padding: 4px 8px 2px;
+}
+.band-plugin-react-prompt-empty {
+  font-size: var(--fs-ui);
+  color: var(--muted);
+  padding: 6px 8px 8px;
+}
+.band-plugin-react-prompt-option:where([aria-selected="true"]) {
+  background: var(--sunk);
+}
+
+/* 底栏：固定一行，发送键在右下；提示放不下就截断，窄屏不显示（要人看到的 notice 照样显示） */
+.band-plugin-react-prompt-bar {
+  position: relative;
+  min-width: 0;
+}
+/* 改 Band Design 的 `.composer-bar { flex-wrap: wrap }`：同为一个类时谁后加载谁赢，用两个类压过它 */
+.band-plugin-react-prompt-bar.composer-bar {
+  flex-wrap: nowrap;
+}
+.band-plugin-react-prompt-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.band-plugin-react-prompt-hint {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  padding: 0 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .band-plugin-react-prompt-hint:not([data-notice]) {
+    display: none;
+  }
+}
+.band-plugin-react-prompt-send:where([data-waiting]) {
+  background: var(--fill-3);
+  color: var(--ink);
+}
+/* 回合在跑、框是空的：发送键换成方块停止键（实心小方块，和常见聊天产品一样） */
+.band-plugin-react-prompt-send:where([data-stop]) svg {
+  width: 12px;
+  height: 12px;
+}
+.band-plugin-react-prompt-send:where([data-stop]) svg rect {
+  fill: currentColor;
+}
+/* 选中那把 key 的额度用完：发送键变红（按不了），和模型名、圆环同一个颜色 */
+.band-plugin-react-prompt-send:where([data-out]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.band-plugin-react-prompt-ring {
+  display: block;
+}
+
+/* 菜单：从按钮向上弹（上面放不下改向下）。fixed：发送框在评论框这类 overflow 裁剪的卡里时不被裁掉；
+   具体 left / top / bottom / max-height 由 Composer 的 Menu 按按钮位置写进行内样式 */
+.band-plugin-react-prompt-menu {
+  position: fixed;
+  z-index: 26;
+  left: 0;
+  bottom: 0;
+  min-width: 248px;
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+  outline: none;
+  /* 进场：小件出现，和 Menu 同一档（放大 + 淡入，--sixteenth；tokens 的 band-pop），从按钮那一角长出来
+     （transform-origin 由 Composer 按弹的方向写进行内样式）。减少动态效果时只剩淡入 */
+  animation: band-pop var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  text-align: left;
+  text-decoration: none;
+}
+.band-plugin-react-prompt-item:where(:hover, :focus-visible) {
+  background: var(--sunk);
+  outline: none;
+}
+.band-plugin-react-prompt-item:where(:disabled, [aria-disabled="true"]) {
+  color: var(--muted);
+  background: none;
+  opacity: 0.42;
+}
+.band-plugin-react-prompt-meta:where(.band-plugin-react-prompt-item > *) {
+  flex: 1;
+}
+/* 图标位：16 见方一格，对第一行文字居中（两行的项图标不掉到中间）；空着也占宽，文字起点对齐 */
+.band-plugin-react-prompt-ico {
+  width: 16px;
+  height: 1lh;
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.band-plugin-react-prompt-check {
+  width: 16px;
+  display: inline-flex;
+  flex: none;
+  color: var(--accent-text);
+}
+/* 菜单里分组靠空白，不画线（最多一圈边界） */
+.band-plugin-react-prompt-sep {
+  border: 0;
+  height: 6px;
+  margin: 0;
+}
+.band-plugin-react-prompt-group {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  padding: 4px 8px 2px;
+}
+/* 菜单里的开关只是显示（整行是 menuitemcheckbox），画法对齐 Band Design 的 .switch */
+.band-plugin-react-prompt-switch {
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  position: relative;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-switch:where([data-on]) {
+  background: var(--primary);
+}
+.band-plugin-react-prompt-switch:where([data-on])::after {
+  transform: translateX(12px);
+}
+
+/* 插件来源的选择器 */
+.band-plugin-react-prompt-source {
+  margin: 6px 10px 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--sunk);
+  display: grid;
+  gap: 6px;
+}
+.band-plugin-react-prompt-source-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-ui);
+}
+/* 标题栏里的占位：把右边的按钮（放回正文、上一张 / 下一张、×）推到最右端 */
+:where(.band-plugin-react-prompt-source-h, .band-plugin-react-prompt-preview-h) > .grow {
+  flex: 1;
+}
+
+/* 拖拽悬停 */
+.band-plugin-react-prompt-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  text-align: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent-soft) 92%, transparent);
+  color: var(--accent-text);
+  font-size: var(--fs-ui);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  pointer-events: none;
+}
+
+/* 分落点：左右分块，悬在哪块哪块着色；块要接拖拽事件，整层不能 pointer-events: none */
+.band-plugin-react-prompt-drop.is-split {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  place-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  background: var(--panel);
+  box-shadow: none;
+  pointer-events: auto;
+}
+.band-plugin-react-prompt-drop-target {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  transition: background-color var(--sixteenth) var(--ease), box-shadow var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-drop-target b {
+  color: var(--ink);
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.band-plugin-react-prompt-drop-target[data-on] {
+  background: color-mix(in srgb, var(--accent-soft) 92%, transparent);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.band-plugin-react-prompt-drop-target[data-on] b {
+  color: var(--accent-text);
+}
+
+/* 预览 */
+.band-plugin-react-prompt-preview {
+  border: 0;
+  padding: 10px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  max-width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+}
+.band-plugin-react-prompt-preview::backdrop {
+  background: rgba(10, 12, 16, 0.5);
+}
+.band-plugin-react-prompt-preview-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 8px 4px;
+}
+.band-plugin-react-prompt-big {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  margin: 0 auto;
+  border-radius: var(--r);
+}
+.band-plugin-react-prompt-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--sunk);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  white-space: pre-wrap;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100vh - 160px);
+  min-width: min(560px, calc(100vw - 64px));
+}
+
+@media (hover: hover) {
+  .band-plugin-react-prompt-x:where(.band-plugin-react-prompt-card > *) {
+    opacity: 0;
+  }
+  .band-plugin-react-prompt-x:where(
+      .band-plugin-react-prompt-card:hover > *,
+      .band-plugin-react-prompt-card:focus-within > *
+    ) {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-prompt-x,
+  .band-plugin-react-prompt-switch,
+  .band-plugin-react-prompt-switch::after {
+    transition: none;
+  }
+}
+/* `required` 时点了发送但正文空着、或宿主判正文不合格：红圈画在整个框上（同 `.field-group` 出错红圈归容器），
+   不在正文和底栏之间画红底线（走查 R2 P1-7：那条线把框拦腰切开），占位字照常灰，缺什么写在框下那一行 */
+.band-plugin-react-prompt-box.composer[data-attachment-panel-open] {
+  box-shadow: var(--shadow-float);
+}
+.band-plugin-react-prompt-box.composer:has(textarea[aria-invalid="true"]) {
+  box-shadow: 0 0 0 1px var(--bad), var(--shadow-float);
+}
+.band-plugin-react-prompt-box.composer:has(textarea[aria-invalid="true"]):focus-within {
+  box-shadow: 0 0 0 1px var(--bad), 0 0 0 4px var(--bad-soft), var(--shadow-float-focus);
+}
+
+.band-plugin-react-prompt-import {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+.band-plugin-react-prompt-import p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+}
+.band-plugin-react-prompt-import-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* 压缩结果必须直接看得见，图片旁给它留一行，不挤在缩略图的固定宽度里。 */
+.band-plugin-react-prompt-card[data-compressed] {
+  max-width: 320px;
+}
+.band-plugin-react-prompt-card[data-compressed] .band-plugin-react-prompt-open {
+  padding: 6px 26px 6px 6px;
+}
+
+/* 文本框外面总有一层叠放容器（写 / 预览；没有预览时也在），要自己撑满那一格，否则塌成内容宽（`field-sizing: content`） */
+.band-plugin-react-prompt-box .band-plugin-react-prompt-stack > :where(textarea) {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- 输入框框架（八个区） ---------- */
+
+/* 第 1 区 对象：框外上方，没有就不画 */
+.band-plugin-react-prompt-object {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: var(--fs-ui);
+  color: var(--muted);
+  min-width: 0;
+}
+
+/* 第 2 区 提醒：一次一条，琥珀是快用完 / 没配好，红是用完 / 失败 */
+.band-plugin-react-prompt-notice {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+  font-size: var(--fs-ui);
+  color: var(--ink);
+}
+.band-plugin-react-prompt-notice:where([role="alert"], [data-tone="bad"]) {
+  background: var(--bad-soft);
+  color: var(--ink);
+}
+.band-plugin-react-prompt-notice:where([data-tone="warn"]) {
+  background: var(--warn-soft);
+}
+.band-plugin-react-prompt-notice-ico {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.band-plugin-react-prompt-notice-ico:where([data-tone="bad"] *, [role="alert"] *) {
+  color: var(--bad);
+}
+.band-plugin-react-prompt-notice-ico:where([data-tone="warn"] *) {
+  color: var(--warn);
+}
+.band-plugin-react-prompt-notice-ico:where([data-spin]) {
+  animation: band-prompt-spin calc(var(--beat) * 2) linear infinite;
+}
+@keyframes band-prompt-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.band-plugin-react-prompt-notice-act.btn {
+  flex: none;
+  margin-block: -3px;
+}
+
+/* 第 7 区 工具栏：「+」、去向、模型都是透明底胶囊，高 32；发送键是唯一的墨色 */
+.band-plugin-react-prompt-bar.composer-bar {
+  padding: 4px 8px 8px;
+  gap: 4px;
+}
+/* 「+」是 32 方按钮（图标 16、自带 8 内边距），原来到右侧第一个控件视觉间距约 20px；收到约 12px：
+   紧跟「+」的那个控件左外边距 -4px，「交给 …」勾选框的左内边距 8 → 4。
+   首页输入框与项目页同一个 Composer 工具栏，改在这一处。 */
+.band-plugin-react-prompt-bar.composer-bar > .band-plugin-react-prompt-anchor + * {
+  margin-inline-start: -4px;
+}
+.band-plugin-react-prompt-ctl {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-ui);
+  white-space: nowrap;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-ctl:where(:hover:not(:disabled), [aria-expanded="true"]) {
+  background: var(--fill);
+  color: var(--ink);
+}
+.band-plugin-react-prompt-ctl:where(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-plugin-react-prompt-ctl:where([data-icon]) {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+/* 模型按钮只写配置名后名字可能很长：它是工具栏里先让出宽度的那个，省略号截断，不把发送键挤出框 */
+.band-plugin-react-prompt-anchor:has(> [data-kind="model"]) {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.band-plugin-react-prompt-anchor:has(> [data-kind="route"]) {
+  /* 挤的时候先让给模型按钮：四字工坊名（图标、字、箭头）至少留得下，不截成「自由创…」 */
+  min-width: min(100%, 8.5em);
+  flex: 0 1 auto;
+}
+/* 手机档：最小宽会比短工坊名本身还宽（「自由创作」只要 ~95px，却占满 8.5em），空出来的那截模型按钮用不上、名字被截
+   （避免短模型名左侧出现多余空白）。所以不设最小宽，按内容宽。
+   也不设 8.5em 的上限：em 跟的是按钮外层的字号，名字字号一变（系统字体放大、粗指针的平板 / 折叠屏）名字就比上限宽，
+   避免一行里还有空位时标签过早被截断。放不下时才截：和模型按钮一起按需收缩 */
+.band-plugin-react-prompt-anchor:has(> [data-kind="route"]):where([data-narrow] *) {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+/* 去向按钮里的工坊图不跟着字缩 */
+.band-plugin-react-prompt-ctl:where([data-kind="route"])
+  > :where(:not(.band-plugin-react-prompt-ctl-name)) {
+  flex: none;
+}
+.band-plugin-react-prompt-ctl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+/* 第 7 区的一句例外（`note`）：跟在「＋」与去向之后，灰字单行，放不下截断；不另起一行。
+   类名不用 `prompt-note`：那是不能发时框下那行原因（`disabledReason`）的类，两条规则会互相叠上 */
+.band-plugin-react-prompt-bar-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+/* 工具栏里只有这一句时，字头对齐去向按钮的字（按钮内边距 10px），不贴着框边 */
+.band-plugin-react-prompt-bar-note:first-child {
+  margin-left: 10px;
+}
+/* 去向后面跟着一句例外时，去向按内容宽：不留 8.5em 的空白把那句推开，挤的时候先截那句 */
+.band-plugin-react-prompt-anchor:has(> [data-kind="route"]):has(
+    + .band-plugin-react-prompt-bar-note
+  ) {
+  flex: none;
+  min-width: 0;
+  max-width: 8.5em;
+}
+/* 模型是次要信息：平时灰，悬停才变墨 */
+.band-plugin-react-prompt-ctl:where([data-kind="model"]) {
+  gap: 4px;
+  min-width: 0;
+  max-width: 200px;
+}
+.band-plugin-react-prompt-ctl:where([data-kind="model"]) .band-plugin-react-prompt-ctl-name {
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-ctl-name:where([data-kind="model"] *) {
+  color: var(--muted);
+}
+.band-plugin-react-prompt-ctl:where([data-kind="model"]:hover) .band-plugin-react-prompt-ctl-name {
+  color: var(--ink);
+}
+.band-plugin-react-prompt-ctl-name:where([data-short]) {
+  display: none;
+}
+.band-plugin-react-prompt-ctl:where([data-tone="warn"]) .band-plugin-react-prompt-ctl-name {
+  color: var(--warn);
+}
+.band-plugin-react-prompt-ctl:where([data-tone="out"]) .band-plugin-react-prompt-ctl-name {
+  color: var(--bad);
+}
+.band-plugin-react-prompt-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.band-plugin-react-prompt-ctl-badge {
+  flex: none;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--accent-text);
+}
+.band-plugin-react-prompt-ctl-badge:where([data-kind="route"] *):where([data-size="compact"] *),
+.band-plugin-react-prompt-ctl-badge:where([data-kind="route"] *):where([data-narrow] *) {
+  display: none;
+}
+.band-plugin-react-prompt-send {
+  flex: none;
+  transition: background var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-send:where(:not(:disabled):active) {
+  transform: scale(0.94);
+}
+.band-plugin-react-prompt-submit.btn.primary {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: var(--fs-ui);
+  flex: none;
+}
+
+/* 手机档：去向照写图与名（决定做什么的是工坊，取代只留图），挤的时候模型按钮先让、写短名。
+   宿主传 narrow，框自己不另写断点 */
+.band-plugin-react-prompt-ctl-name:where([data-long]):where([data-narrow] *) {
+  display: none;
+}
+.band-plugin-react-prompt-ctl-name:where([data-short]):where([data-narrow] *) {
+  display: inline;
+}
+
+/* 菜单行：前面一格图、后面勾或小字 */
+.band-plugin-react-prompt-lead {
+  flex: none;
+  width: 20px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted);
+}
+.band-plugin-react-prompt-ok {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--ink);
+}
+.band-plugin-react-prompt-item .band-plugin-react-prompt-meta {
+  flex: 1;
+}
+/* 模型按钮：「模型 · key 名」，key 名更淡；手机档只留短模型名 */
+
+/* 模型与 key 菜单：组之间空一档，不画线 */
+.band-plugin-react-prompt-menu:has([data-key]) {
+  width: 340px;
+}
+/* 模型与 key：一项一行，名字后跟标签（来源、类型、「默认」），倍率靠右 */
+.band-plugin-react-prompt-line {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.band-plugin-react-prompt-line > .tag {
+  flex: none;
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-soft {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-rate {
+  flex: none;
+  min-width: 32px;
+  text-align: right;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.band-plugin-react-prompt-item:where([data-hot]) {
+  background: var(--sunk);
+}
+/* 「更多模型」：桌面向右弹一层，手机档就在菜单里翻到第二层 */
+.band-plugin-react-prompt-sub {
+  position: fixed;
+  z-index: 27;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+}
+.band-plugin-react-prompt-sub:where([data-narrow]) {
+  position: static;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+/* 手机档翻到「更多模型」：菜单本身不滚，返回行与搜索框钉在上面，只有列表在里面滚，最后几行滚得到 */
+.band-plugin-react-prompt-menu:has(> .band-plugin-react-prompt-sub[data-narrow]) {
+  box-sizing: border-box;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+.band-plugin-react-prompt-subs {
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.band-plugin-react-prompt-find {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0 0 4px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--sunk);
+  color: var(--muted);
+}
+.band-plugin-react-prompt-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+}
+.band-plugin-react-prompt-keys {
+  display: grid;
+}
+.band-plugin-react-prompt-keys + .band-plugin-react-prompt-keys {
+  margin-top: 6px;
+}
+.band-plugin-react-prompt-mfoot {
+  margin: 6px 0 0;
+  padding: 2px 8px 4px;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 用量圆环：平时墨色，快用完琥珀、用完红；读不到只有底圈 */
+.band-plugin-react-prompt-ctl:where([data-kind="usage"]) {
+  color: var(--ink);
+}
+.band-plugin-react-prompt-ctl:where([data-kind="usage"][data-tone="warn"]) {
+  color: var(--warn);
+}
+.band-plugin-react-prompt-ctl:where([data-kind="usage"][data-tone="out"]) {
+  color: var(--bad);
+}
+
+/* 用量浮层：每把 key 一行，在用的那行垫一层底；只看不选 */
+.band-plugin-react-prompt-menu:has(.band-plugin-react-prompt-use) {
+  width: 320px;
+}
+.band-plugin-react-prompt-use {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 7px;
+}
+.band-plugin-react-prompt-use:where([data-on]) {
+  background: var(--sunk);
+}
+.band-plugin-react-prompt-use-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-ui);
+}
+/* 「在用」不让：名字截断，标签宽度不丢 */
+.band-plugin-react-prompt-use-h > .badge {
+  flex: none;
+  white-space: nowrap;
+}
+/* 名字优先：窄屏里说明（「个人设置 · 暂不支持查看用量」）先让，名字最后才截 */
+.band-plugin-react-prompt-use-n {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-use-d {
+  margin-left: auto;
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-plugin-react-prompt-use-v {
+  flex: none;
+  min-width: 36px;
+  text-align: right;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.band-plugin-react-prompt-use:where([data-tone="warn"]) .band-plugin-react-prompt-use-v {
+  color: var(--warn);
+  font-weight: 500;
+}
+.band-plugin-react-prompt-use:where([data-tone="out"]) .band-plugin-react-prompt-use-v {
+  color: var(--bad);
+  font-weight: 500;
+}
+.band-plugin-react-prompt-use .progress:not(.warn, .bad)::before {
+  background: var(--ink);
+}
+.band-plugin-react-prompt-use-link {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.band-plugin-react-prompt-use-link:where(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+/* 第 8 区 后果：框外下方一行小字 */
+.band-plugin-react-prompt-below {
+  min-height: 20px;
+  padding: 0 18px;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-prompt-below:where([data-size="compact"] *) {
+  padding: 0 14px;
+}
+.band-plugin-react-prompt-below kbd {
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+/* 紧凑：面板和弹层里，圆角 16、14 号字 */
+.band-plugin-react-prompt-box:where([data-size="compact"] *) {
+  border-radius: var(--r-xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-prompt-notice-ico,
+  .band-plugin-react-prompt-ctl,
+  .band-plugin-react-prompt-send {
+    animation: none;
+    transition: none;
+  }
+}
+
+/*
+ * 「预览」在框里空着时没东西可看：宽度收到零（不留空洞，走查 R4 回归-1），打第一个字时展开。
+ * 尺寸变化那一档（展开 `--eighth` `--ease`，收起 `--ease-exit`）；收起后才 `visibility: hidden`，
+ * 读屏与 Tab 跳过它。按钮本身不缩，外包的 span 裁掉放不下的部分。
+ */
+.band-plugin-react-prompt-mdtoggle {
+  display: inline-flex;
+  flex: none;
+  max-width: 6em;
+  overflow: hidden;
+  transition: max-width var(--eighth) var(--ease), opacity var(--eighth) var(--ease);
+}
+.band-plugin-react-prompt-mdtoggle > button {
+  flex: none;
+  white-space: nowrap;
+}
+.band-plugin-react-prompt-mdtoggle:where([data-idle]) {
+  max-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-width var(--eighth) var(--ease-exit), opacity var(--sixteenth) var(--ease-exit),
+    visibility 0s linear var(--eighth);
+}
+/* 紧凑框（原地评论小框，340 宽）底栏本来就挤：「预览」一出现，「发布」会折到第二行。宽度要是
+   逐帧展开，折行发生在动画半路，框分两段长高（155 → 181 → 217）。这里「预览」直接到位、只淡入，
+   框一次长到位，与收占位之前的样子一致。 */
+.band-plugin-react-prompt-mdtoggle:where([data-size="compact"] *) {
+  transition: opacity var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-mdtoggle:where([data-size="compact"] *):where([data-idle]) {
+  transition: opacity var(--sixteenth) var(--ease-exit), visibility 0s linear var(--sixteenth);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-prompt-mdtoggle {
+    transition: opacity var(--sixteenth) var(--ease);
+  }
+  .band-plugin-react-prompt-mdtoggle:where([data-idle]) {
+    transition: opacity var(--sixteenth) var(--ease-exit), visibility 0s linear var(--sixteenth);
+  }
+}
+
+/* 正文里的 @名字 写成蓝字（MentionMirror）：镜像垫在文本框下，文本框的字透明、只留光标 */
+.band-plugin-react-prompt-stack {
+  position: relative;
+}
+.band-plugin-react-prompt-mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  color: var(--ink);
+  pointer-events: none;
+}
+.band-plugin-react-prompt-stack > textarea[data-mirrored] {
+  position: relative;
+  color: transparent;
+  caret-color: var(--ink);
+  background: transparent;
+}
+.band-plugin-react-prompt-stack > textarea[data-mirrored]::selection {
+  color: transparent;
+  background: var(--accent-soft);
+}
+.band-plugin-react-prompt-at {
+  color: var(--accent-text);
+}
+
+/* 交不交给 Agent 的勾选框（`handoff`）：与「+」、去向同一行同一档高，不勾时灰字 */
+.band-plugin-react-prompt-handoff.choice {
+  /* 勾选框的字写着交给它会改稿，任何宽度都不截：同一行的去向、模型、半句例外先让，
+     只有定制 agent 名字长过 14em 才在这里省略（「发布」不被挤出框） */
+  /* 因子取 1（别的控件按下面的分级取更大的因子，先让位）：flex 因子之和小于 1 时规范会把可缩的缺口按和折算，
+     勾选框成了唯一能缩的项时不能靠极小因子 */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 14em;
+  height: 32px;
+  /* 紧跟「+」时左内边距 4（原来 8），并把右侧的「+」间距收一档 */
+  padding: 0 10px 0 4px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+.band-plugin-react-prompt-handoff > .checkbox {
+  flex: none;
+}
+.band-plugin-react-prompt-handoff-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 同一行有勾选框时让位的顺序：半句例外先收，再去向名（收到只剩图标与箭头，悬停读全名），最后模型按钮。
+   去向名在窄栏里省略比勾选框的字更不要紧，名字在按钮的 title 与 aria-label 里 */
+.band-plugin-react-prompt-handoff ~ .band-plugin-react-prompt-bar-note {
+  flex-shrink: 1000000000;
+}
+.band-plugin-react-prompt-handoff ~ .band-plugin-react-prompt-anchor:has(> [data-kind="route"]) {
+  flex-shrink: 1000;
+  min-width: 52px;
+}
+.band-plugin-react-prompt-handoff ~ .band-plugin-react-prompt-anchor:has(> [data-kind="model"]) {
+  flex-shrink: 100;
+  min-width: 56px;
+}
+.band-plugin-react-prompt-handoff.choice:has(> :checked) {
+  color: var(--ink);
+}
+.band-plugin-react-prompt-handoff.choice:hover:has(> :enabled) {
+  background: var(--fill);
+}
+
+/* 底栏放不下时的两种收法（Composer 量过后打标记）：半句例外整句藏，去向名收成图标——不留半截字 */
+.band-plugin-react-prompt-bar-note[data-fit-hidden] {
+  display: none;
+}
+.band-plugin-react-prompt-route-fallback {
+  display: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.band-plugin-react-prompt-ctl[data-collapsed] .band-plugin-react-prompt-ctl-name {
+  display: none;
+}
+.band-plugin-react-prompt-ctl[data-collapsed] .band-plugin-react-prompt-route-fallback {
+  display: block;
+}
+.band-plugin-react-prompt-anchor:has(> [data-kind="route"][data-collapsed]) {
+  min-width: 0;
+  flex: none;
+}
+.band-plugin-react-prompt-ctl[data-kind="route"][data-collapsed] {
+  padding: 0 6px;
+}
+/* 发送键与前面的内容之间留一档（常规 8px，加底栏自己的 4px 间距）；极窄、去向名已收成图标时只留 4px */
+.band-plugin-react-prompt-handoff ~ .band-plugin-react-prompt-send {
+  margin-left: 8px;
+}
+.band-plugin-react-prompt-bar[data-tight] .band-plugin-react-prompt-send {
+  margin-left: 0;
+}

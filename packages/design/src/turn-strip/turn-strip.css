@@ -1,0 +1,413 @@
+/*
+ * 回合条（TurnStrip / PlanList）：计划条长出来的那一条，停在发送框上沿。
+ * 条体左右内缩 10px，圆角 14/14/0/0（下边被发送框盖住），底色 --sunk；收起行高 34px，粗指针 44px。
+ * 上面还接着一行（队列）时，宿主把 --band-turn-strip-radius 设成 0，上圆角交给上面那一行。
+ */
+.band-turn-strip {
+  margin: 0 10px;
+  padding: 0 4px;
+  border-radius: var(--band-turn-strip-radius, 14px) var(--band-turn-strip-radius, 14px) 0 0;
+  background: var(--sunk);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+  transition: background-color var(--sixteenth) var(--ease);
+  animation: band-turn-strip-in var(--sixteenth) var(--ease-enter);
+}
+@keyframes band-turn-strip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* 点按反馈：条里不另画灰底；悬停在收起那一行上时整条一起变，按下再深一点 */
+.band-turn-strip:has(> .band-turn-strip-head > button.band-turn-strip-main:hover) {
+  background: var(--fill-2);
+}
+.band-turn-strip:has(> .band-turn-strip-head > button.band-turn-strip-main:active) {
+  background: var(--fill-3);
+}
+.band-turn-strip-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+}
+.band-turn-strip-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+}
+button.band-turn-strip-main {
+  cursor: pointer;
+}
+.band-turn-strip-main:focus-visible,
+.band-turn-strip-plan-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.band-turn-strip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-turn-strip-name b {
+  font-weight: 600;
+}
+.band-turn-strip-name span {
+  color: var(--muted);
+}
+.band-turn-strip-glyph {
+  display: inline-grid;
+  flex: none;
+  transform: scale(0.875);
+}
+.band-turn-strip-idle {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--control-edge);
+  border-radius: 50%;
+}
+.band-turn-strip-pg {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin-left: auto;
+}
+.band-turn-strip-pg i {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-3);
+}
+.band-turn-strip-pg i[data-mark="ok"] {
+  background: var(--ok);
+}
+.band-turn-strip-pg i[data-mark="run"] {
+  background: var(--wait);
+}
+.band-turn-strip-time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.band-turn-strip-time[data-tone="warn"] {
+  color: var(--warn);
+}
+.band-turn-strip-badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+}
+/* 没有进度小段时，把时间和徽标推到右边 */
+.band-turn-strip-name + :where(.band-turn-strip-time, .band-turn-strip-badge) {
+  margin-left: auto;
+}
+.band-turn-strip-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+.band-turn-strip:not(:has(.band-turn-strip-pg, .band-turn-strip-time, .band-turn-strip-badge))
+  .band-turn-strip-chev {
+  margin-left: auto;
+}
+.band-turn-strip[data-open] .band-turn-strip-chev {
+  transform: rotate(180deg);
+}
+.band-turn-strip-main:hover .band-turn-strip-chev,
+.band-turn-strip-main:hover .band-turn-strip-name span,
+.band-turn-strip-main:hover .band-turn-strip-time:not([data-tone]) {
+  color: var(--ink);
+}
+
+/* 优先保留名字的只拆文字，不改收起行的动作位置。桌面仍按原来的一句话着色、省略。 */
+.band-turn-strip-name :is(.band-turn-strip-prefix, .band-turn-strip-suffix) {
+  color: inherit;
+}
+@container band-main (max-width: 599px) {
+  .band-turn-strip-priority {
+    display: flex;
+  }
+  .band-turn-strip-prefix {
+    flex: none;
+    max-width: 100%;
+  }
+  .band-turn-strip-suffix {
+    min-width: 0;
+  }
+  :is(.band-turn-strip-prefix, .band-turn-strip-suffix) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* 条里的按钮：sm 幽灵，不填底；要人拍板的那颗（重试、停下、停下并发送）墨色字、字重 500，其余灰字 */
+.band-turn-strip :where(.btn) {
+  flex: none;
+  background: none;
+  color: var(--muted);
+}
+.band-turn-strip :where(.btn):hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.band-turn-strip :where(.btn[data-ink]) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.band-turn-strip-ib {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.band-turn-strip-ib:hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+.band-turn-strip-ib:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.band-turn-strip-ib svg {
+  width: 16px;
+  height: 16px;
+}
+.band-turn-strip :where(.btn, .band-turn-strip-ib) {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .band-turn-strip-head {
+    height: 44px;
+  }
+  /* 粗指针只把点按区往外扩 4px，视觉尺寸不变；.btn 另有 components.css 的通用命中区（44 高、上移半截），
+     这里四向扩 4px 换掉它，min-height 与 transform 要一起重置，不然会叠成偏上的一块 */
+  .band-turn-strip :where(.btn, .band-turn-strip-ib)::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    min-height: 0;
+    transform: none;
+  }
+}
+
+/* 确认行：原地问一句，说代价 */
+.band-turn-strip-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-height: 34px;
+  padding: 4px 4px 4px 10px;
+}
+.band-turn-strip-confirm > :where(span, p):first-child {
+  flex: 1 1 12em;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+}
+
+/* 展开区：向上长，发送框不动；手机上最高 46dvh，内部滚动 */
+.band-turn-strip-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  max-height: 46dvh;
+  padding: 2px 4px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.band-turn-strip-body > * {
+  min-width: 0;
+}
+.band-turn-strip-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 6px;
+  color: var(--muted);
+}
+.band-turn-strip-meta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.band-turn-strip-meta .r {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.band-turn-strip-note {
+  padding: 0 6px;
+  color: var(--muted);
+}
+.band-turn-strip-note[data-tone="warn"] {
+  color: var(--warn);
+}
+.band-turn-strip-foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+.band-turn-strip-foot .sp {
+  flex: 1;
+}
+.band-turn-strip-link {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+.band-turn-strip-link:hover {
+  background: var(--fill-2);
+}
+
+/* 步骤与计划 */
+.band-turn-strip-steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 2px 6px 4px 28px;
+  list-style: none;
+  color: var(--muted);
+}
+.band-turn-strip-body > .band-turn-strip-steps {
+  padding: 4px 6px;
+  background: var(--panel);
+  border-radius: var(--r);
+}
+.band-turn-strip-steps li {
+  padding: 3px 0;
+}
+.band-turn-strip-steps li[data-mark="run"] {
+  color: var(--ink);
+}
+.band-turn-strip-now {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.band-turn-strip-now code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fill);
+  font-family: var(--mono);
+  font-size: 0.95em;
+}
+.band-turn-strip-plan {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.band-turn-strip-plan-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+  cursor: pointer;
+}
+.band-turn-strip-plan-row:hover {
+  background: var(--fill-2);
+}
+.band-turn-strip-plan li[data-current] > .band-turn-strip-plan-row {
+  background: var(--panel);
+}
+.band-turn-strip-plan-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-turn-strip-plan-meta {
+  color: var(--muted);
+}
+.band-turn-strip-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--control-edge);
+  border-radius: 50%;
+}
+.band-turn-strip-dot[data-mark="ok"] {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.band-turn-strip-dot[data-mark="bad"] {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+.band-turn-strip-dot[data-mark="wait"] {
+  border-color: var(--wait);
+}
+.band-turn-strip-dot[data-mark="run"] {
+  border-color: var(--wait);
+  border-right-color: transparent;
+  animation: band-turn-strip-spin calc(var(--beat) * 2) linear infinite;
+}
+@keyframes band-turn-strip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-turn-strip,
+  .band-turn-strip-dot[data-mark="run"] {
+    animation: none;
+  }
+  .band-turn-strip-chev {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  /* 触屏上整张计划与步骤的字不小于界面字号 */
+  .band-turn-strip-plan-row {
+    min-height: 44px;
+    font-size: var(--fs-ui);
+  }
+  .band-turn-strip-steps {
+    font-size: var(--fs-ui);
+  }
+}

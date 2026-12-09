@@ -1,0 +1,30 @@
+/*
+ * Reveal：收起是 0fr、展开是 1fr 的一格网格，高度跟着内容走，不写死；过渡 `--eighth`，减少动态时直接切换。
+ */
+.band-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* 收起是退场：--ease-exit */
+  transition: grid-template-rows var(--eighth) var(--ease-exit);
+}
+.band-reveal.is-open {
+  grid-template-rows: 1fr;
+  transition-timing-function: var(--ease);
+}
+.band-reveal-in {
+  min-height: 0;
+  overflow: hidden;
+}
+/* 展开停稳后不裁切：里面的下拉、焦点圈能画到框外 */
+.band-reveal.is-settled .band-reveal-in {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-reveal {
+    transition: none;
+  }
+}
+/* 收起时焦点没处去才由 Reveal 自己接（tabIndex=-1），它不是控件，不画焦点圈 */
+.band-reveal:focus {
+  outline: none;
+}

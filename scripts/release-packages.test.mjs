@@ -1,0 +1,232 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  INTERNAL_REF,
+  buildReleaseNpmInvocation,
+  forbiddenImports,
+  isNpmVersionAtLeast,
+  publicSourceFilter,
+  registryArgs,
+  selectPackages,
+  selectRoute,
+  stagePackageJson,
+  stripCssComments,
+  stripJsComments,
+} from "./release-packages.mjs";
+
+const j = (...parts) => parts.join("");
+
+describe("stagePackageJson", () => {
+  it("展开 workspace:^ 并剥离 scripts 与 devDependencies", () => {
+    const out = stagePackageJson(
+      {
+        name: "band-design",
+        version: "0.0.16",
+        type: "module",
+        scripts: { build: "tsup" },
+        devDependencies: { vitest: "^4.0.17" },
+        peerDependencies: {
+          "@kanyun-ai-infra/band-tokens": "workspace:^",
+          react: "^19.0.0",
+        },
+      },
+      { "@kanyun-ai-infra/band-tokens": "0.1.10", "band-design": "0.0.16" },
+    );
+    assert.equal(out.scripts, undefined);
+    assert.equal(out.devDependencies, undefined);
+    assert.equal(out.peerDependencies["@kanyun-ai-infra/band-tokens"], "^0.1.10");
+    assert.equal(out.peerDependencies.react, "^19.0.0");
+  });
+
+  it("拒绝依赖禁止的内部包", () => {
+    assert.throws(
+      () =>
+        stagePackageJson(
+          {
+            name: "band-design",
+            version: "0.0.16",
+            dependencies: { "@kanyun-ai-infra/band-contracts": "^1.0.0" },
+          },
+          {},
+        ),
+      /禁止发布的依赖/,
+    );
+  });
+
+  it("拒绝依赖不在批次内的 workspace 包", () => {
+    assert.throws(
+      () =>
+        stagePackageJson(
+          {
+            name: "band-design",
+            version: "0.0.16",
+            dependencies: { "@kanyun-ai-infra/other": "workspace:*" },
+          },
+          { "@kanyun-ai-infra/band-tokens": "0.1.10" },
+        ),
+      /不在发布批次中/,
+    );
+  });
+});
+
+describe("stripCssComments & publicSourceFilter", () => {
+  it("去掉块注释但保留字符串里的 /* */ 与规则字节", () => {
+    const input = '/* top */\n.a::before { content: "/* keep */"; /* mid */ color: red; }\n';
+    const out = stripCssComments(input);
+    assert.equal(out, '.a::before { content: "/* keep */";  color: red; }\n');
+  });
+
+  it("过滤 assets 目录里的 README.md 与 preview-*.png", () => {
+    assert.equal(publicSourceFilter("assets/genres/README.md"), false);
+    assert.equal(publicSourceFilter("assets/genres/preview-dark.png"), false);
+    assert.equal(publicSourceFilter("assets/genres/jazz.svg"), true);
+    assert.equal(publicSourceFilter("src/tokens.css"), true);
+  });
+});
+
+describe("stripJsComments & forbiddenImports", () => {
+  it("去掉普通注释但保留 PURE 指令注释", () => {
+    const src = "// normal\nexport const a = /*#__PURE__*/ fn(1); /* inline */\n";
+    const out = stripJsComments(src, "dist/index.js");
+    assert.ok(out.includes("/*#__PURE__*/"));
+    assert.ok(!out.includes("normal"));
+    assert.ok(!out.includes("inline"));
+  });
+
+  it("识别禁止导入的内部包", () => {
+    assert.deepEqual(
+      forbiddenImports('import { x } from "@kanyun-ai-infra/band-plugin-sdk/keys";'),
+      ["@kanyun-ai-infra/band-plugin-sdk"],
+    );
+    assert.deepEqual(forbiddenImports('import { Button } from "band-design";'), []);
+  });
+});
+
+describe("INTERNAL_REF & selectRoute & selectPackages", () => {
+  it("INTERNAL_REF 命中内部出处样例", () => {
+    assert.ok(INTERNAL_REF.test(j("see card", "-1234")));
+    assert.ok(INTERNAL_REF.test(j("ask ba", "nd/lead")));
+    assert.ok(!INTERNAL_REF.test("band-design@0.0.16"));
+  });
+
+  it("selectRoute 缺省 oidc，RELEASE_NPM 未开时一律 dry", () => {
+    const base = {
+      GITHUB_REF: "refs/heads/main",
+      GITHUB_REPOSITORY: "kanyun-ai-explore/band-design",
+      GITHUB_EVENT_NAME: "push",
+    };
+    assert.deepEqual(selectRoute(base), { route: "dry", mode: "oidc" });
+    assert.deepEqual(selectRoute({ ...base, RELEASE_NPM: "on" }), { route: "oidc", mode: "oidc" });
+    assert.deepEqual(selectRoute({ ...base, RELEASE_NPM: "on", NPM_PUBLISH_MODE: "token" }), {
+      route: "token",
+      mode: "token",
+    });
+    assert.deepEqual(
+      selectRoute(
+        { ...base, RELEASE_NPM: "on", GITHUB_EVENT_NAME: "workflow_dispatch" },
+        { inputs: { release: false } },
+      ),
+      { route: "dry", mode: "oidc" },
+    );
+    assert.deepEqual(
+      selectRoute(
+        { ...base, RELEASE_NPM: "on", GITHUB_EVENT_NAME: "workflow_dispatch" },
+        { inputs: { release: true } },
+      ),
+      { route: "oidc", mode: "oidc" },
+    );
+  });
+
+  it("selectPackages 保持依赖顺序并校验包名", () => {
+    assert.deepEqual(
+      selectPackages("").map((p) => p.name),
+      ["@kanyun-ai-infra/band-tokens", "band-design"],
+    );
+    assert.deepEqual(
+      selectPackages("band-design, @kanyun-ai-infra/band-tokens").map((p) => p.name),
+      ["@kanyun-ai-infra/band-tokens", "band-design"],
+    );
+    assert.throws(() => selectPackages("unknown-pkg"), /不重复的包名/);
+  });
+});
+
+describe("buildReleaseNpmInvocation & registryArgs", () => {
+  const REG = "https://registry.npmjs.org/";
+  const SCOPE = "@kanyun-ai-infra";
+  const SCOPED_FLAG = `--${SCOPE}:registry=${REG}`;
+
+  it("固定通用与 @kanyun-ai-infra scoped registry 以及隔离 npmrc", () => {
+    assert.deepEqual(registryArgs(REG), ["--registry", REG, SCOPED_FLAG]);
+    const inv = buildReleaseNpmInvocation(["view", "@kanyun-ai-infra/band-tokens@0.1.10", "--json"], {
+      registry: REG,
+      cwd: "/tmp/iso",
+      env: { PATH: "/usr/bin", NODE_AUTH_TOKEN: "should-not-leak" },
+    });
+    assert.ok(inv.args.includes(SCOPED_FLAG));
+    assert.ok(inv.args.includes("--userconfig=/tmp/iso/user.npmrc"));
+    assert.ok(inv.args.includes("--globalconfig=/tmp/iso/global.npmrc"));
+    assert.equal(inv.env.NODE_AUTH_TOKEN, undefined);
+    assert.equal(inv.env["npm_config_//registry.npmjs.org/:_authToken"], undefined);
+  });
+
+  it("token 模式要求 NODE_AUTH_TOKEN 并注入 npm_config authToken", () => {
+    assert.throws(
+      () =>
+        buildReleaseNpmInvocation(["publish", "a.tgz"], {
+          mode: "token",
+          registry: REG,
+          cwd: "/tmp/iso",
+          env: { PATH: "/usr/bin" },
+        }),
+      /NODE_AUTH_TOKEN/,
+    );
+    const inv = buildReleaseNpmInvocation(["publish", "a.tgz"], {
+      mode: "token",
+      registry: REG,
+      cwd: "/tmp/iso",
+      env: { PATH: "/usr/bin", NODE_AUTH_TOKEN: "tok_test" },
+    });
+    assert.equal(inv.env["npm_config_//registry.npmjs.org/:_authToken"], "tok_test");
+    assert.ok(inv.args.includes(SCOPED_FLAG));
+  });
+
+  it("oidc 模式透传 Actions OIDC 环境变量且不注入 authToken", () => {
+    const oidcEnv = {
+      PATH: "/usr/bin",
+      GITHUB_ACTIONS: "true",
+      GITHUB_SERVER_URL: "https://github.com",
+      GITHUB_REPOSITORY: "kanyun-ai-explore/band-design",
+      GITHUB_EVENT_PATH: "/tmp/event.json",
+      ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.actions.githubusercontent.com",
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: "oidc_req_tok",
+      NODE_AUTH_TOKEN: "ignored",
+    };
+    const inv = buildReleaseNpmInvocation(["publish", "a.tgz", "--provenance"], {
+      mode: "oidc",
+      registry: REG,
+      cwd: "/tmp/iso",
+      env: oidcEnv,
+    });
+    assert.equal(inv.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "oidc_req_tok");
+    assert.equal(inv.env["npm_config_//registry.npmjs.org/:_authToken"], undefined);
+    assert.throws(
+      () =>
+        buildReleaseNpmInvocation(["publish", "a.tgz", "--provenance"], {
+          mode: "oidc",
+          registry: REG,
+          cwd: "/tmp/iso",
+          env: { PATH: "/usr/bin" },
+        }),
+      /OIDC/,
+    );
+  });
+
+  it("isNpmVersionAtLeast 校验 OIDC 所需的 npm >= 11.5.1", () => {
+    assert.equal(isNpmVersionAtLeast("10.9.2"), false);
+    assert.equal(isNpmVersionAtLeast("11.5.0"), false);
+    assert.equal(isNpmVersionAtLeast("11.5.1"), true);
+    assert.equal(isNpmVersionAtLeast("11.6.0"), true);
+    assert.equal(isNpmVersionAtLeast("12.0.0"), true);
+    assert.equal(isNpmVersionAtLeast("invalid"), false);
+  });
+});

@@ -1,0 +1,76 @@
+{
+  "name": "band-design",
+  "version": "0.1.0",
+  "description": "Band Design 组件包：共享的基础组件与协作展示件",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown.d.ts",
+      "import": "./dist/markdown.js"
+    },
+    "./display": {
+      "types": "./dist/display.d.ts",
+      "import": "./dist/display.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "THIRD_PARTY_NOTICES.md"],
+  "sideEffects": ["./dist/index.js", "./dist/components.js", "./dist/markdown.js"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kanyun-ai-explore/band-design.git"
+  },
+  "homepage": "https://github.com/kanyun-ai-explore/band-design",
+  "scripts": {
+    "build": "tsup",
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "@ui-sdk/core": "0.1.0-beta.3",
+    "@ui-sdk/react": "0.1.0-beta.3",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "micromark-util-character": "^2.1.1",
+    "micromark-util-symbol": "^2.0.1"
+  },
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-tokens": "workspace:^",
+    "lucide-react": "1.73.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "micromark-util-types": "^2.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^8.4.0",
+    "typescript": "5.9.3",
+    "vite": "^6.0.0",
+    "vitest": "^4.0.17",
+    "@testing-library/react": "^16.3.0",
+    "@types/mdast": "^4.0.4",
+    "jsdom": "^29.1.1",
+    "lucide-react": "1.73.0",
+    "@kanyun-ai-infra/band-tokens": "workspace:*"
+  }
+}

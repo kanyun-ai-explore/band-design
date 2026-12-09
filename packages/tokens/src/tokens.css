@@ -1,0 +1,220 @@
+/*
+ * Band Design — Band 设计系统的 token 与基础组件样式。
+ * 浅色 --bad、--warn、--idle、--ok 满足正文对比度 ≥ 4.5:1；--faint 并进 --muted；
+ * --accent-text（写字的蓝）、--control-edge（控件的边）均按对比度规范校验。
+ * --warn-dot 不再推荐用于新样式：圆点、琥珀底上的字、查找的当前命中统一用 --warn（琥珀底上的字用 --panel）；保留值兼容已有样式。
+ * 改 token 时运行 pnpm check（含对比度检查）。
+ */
+/* ===== Band Design · tokens ===== */
+:root {
+  /* 外壳素白：侧栏与页面底 --bg 是近白，内容区 --panel 纯白，两者只差一档明度，不带色相；
+     --glow-a/b 只为第三方插件的 CSS 不失效而保留，值是透明 */
+  --bg: #f8f8f7; --glow-a: transparent; --glow-b: transparent;
+  --side: rgba(248, 248, 247, .92); --side-solid: #f8f8f7; --side-hover: rgba(27, 27, 26, .045);
+  --panel: #ffffff; --sunk: #f6f6f5; --ink: #1b1b1a; --muted: #5f5f5c; --rule: rgba(27, 27, 26, .10); --rule-strong: rgba(27, 27, 26, .20);
+  --fill: rgba(27, 27, 26, .045); --fill-2: rgba(27, 27, 26, .07); --fill-3: rgba(27, 27, 26, .11);
+  /* 数据图：继承当前主题的墨色与参考线。 */
+  --viz-ink: var(--ink); --viz-base: var(--rule-strong);
+  /* 加载骨架：颜色跟 --fill-2 走（深浅色各自解析），呼吸一轮的时长，文字行的占位高度（中性值，不模仿任何正文排版），等多久才画（短于它的等待不出骨架，与 Pending 的 200ms 同值） */
+  --skeleton-fill: var(--fill-2); --skeleton-pulse: 1.6s; --skeleton-line: 12px; --skeleton-delay: 200ms;
+  --accent: #3462e6; --accent-ink: #ffffff; --accent-soft: #ebf0ff;
+  /* 写字用的 Agent 蓝（链接、蓝字、chip）：品牌色 --accent 在页面底色上不到 4.5:1，同色相调深；logo、填充块、焦点环照旧用 --accent */
+  --accent-text: #2f5ee5;
+  /* 输入框、选择框、勾选框的边：对面板 ≥ 3:1（WCAG 1.4.11）。分隔线、卡片描边是装饰，照旧用 --rule / --rule-strong */
+  --control-edge: #888885;
+  /* 已并进 --muted：保留这个名字只为第三方插件的 CSS 不失效，新代码别再用 */
+  --faint: var(--muted);
+  --ok: #217946; --ok-soft: #e6f4ec;
+  --warn: #985c09; --warn-dot: #e09d36; --warn-soft: #fbf0dc;
+  --bad: #bb3e2b; --bad-soft: #fbe8e4;
+  --wait: #7351d2; --wait-soft: #f1ecfc;
+  --idle: #666663; --idle-soft: #f0f0ee;
+  --primary: #1b1b1a; --primary-ink: #ffffff;
+  /* 分镜大图（定稿原型）：媒体舞台固定暗底，不随正文面板翻成白底。 */
+  --media: #0f1115; --media-ink: #f2f4f7;
+  /* member avatars: five muted hues, picked by actor id; none of them is a status colour */
+  --av1: #3a7d5c; --av2: #b05a2a; --av3: #4b62b8; --av4: #8a4f9e; --av5: #2c7a8c;
+  --shadow-pop: 0 16px 40px -12px rgba(27, 27, 26, .22), 0 0 0 1px rgba(27, 27, 26, .07);
+  --shadow-card: 0 1px 2px rgba(27, 27, 26, .06), 0 0 0 1px rgba(27, 27, 26, .06);
+  /* 模态弹窗背后的遮罩 */
+  --scrim: rgba(10, 12, 18, .32);
+  /* 覆盖层级（z-index）：弹层（评论框、菜单）压过页面自己画的悬浮控件（文字查看器的查找层是 3、划选气泡是 4，
+     都在这里以下），壳子的指引卡、搜索浮层再往上。跨包比较的这几层用这里的名字，别在样式里另起数字 */
+  /* 查看器全屏挂载点与后置评论宿主：盖过页面背景浮动输入框，低于原地评论框和弹层。 */
+  --layer-viewer-full: 1;
+  --layer-pop: 30;
+  /* 弹层往上的层级，只补令牌、不回改已有组件：抽屉 < 对话框 < 提示 < Toast。
+     提示要盖住它所在的对话框，Toast 要盖住模态（Toast 挂进最上层模态）；都在 --layer-pop 之上 */
+  --layer-drawer: 40;
+  --layer-dialog: 50;
+  --layer-tooltip: 60;
+  --layer-toast: 70;
+  /* the composer: one ring + a soft drop; ring firms up on hover, doubles on focus */
+  --shadow-float: 0 4px 20px rgba(27, 27, 26, .045), inset 0 0 0 1px var(--rule);
+  --shadow-float-hover: 0 4px 24px rgba(27, 27, 26, .07), inset 0 0 0 1px var(--rule-strong);
+  --shadow-float-focus: 0 6px 28px rgba(27, 27, 26, .09), inset 0 0 0 1px var(--rule-strong), 0 0 0 1px var(--rule-strong);
+  --hairline: 1px;
+  /* 间距六档：4 / 8 / 12 / 16 / 24 / 32 */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  /* 焦点环：2px 面板色底 + 3.5px Agent 蓝；组合值，不拆两个 */
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+  /* 控件高度三档 */
+  --control-h-sm: 28px; --control-h-md: 32px; --control-h-lg: 40px;
+  /* 控件三档（控件尺寸）：每档的高、左右留白、字号、圆角、图标一起定；一行只用一档，页面默认 md。
+     分段的底槽就是控件高，里面每项 = 高 − 2×--control-inset，圆角 = 外圆角 − --control-inset；
+     只放图标的项宽比高多 4px（32×28），16px 图标左右各留 8，点区不太窄。
+     --control-icon-* 还没有类消费（Icon 缺省 16，正好是 sm / md），lg 档的按钮图标接上它记在 note 待办 */
+  --control-px-sm: 10px; --control-px-md: 12px; --control-px-lg: 16px;
+  --control-fs-sm: var(--fs-dense); --control-fs-md: var(--fs-ui); --control-fs-lg: var(--fs-body);
+  --control-r-sm: var(--r-sm); --control-r-md: var(--r); --control-r-lg: 10px;
+  --control-icon-sm: 16px; --control-icon-md: 16px; --control-icon-lg: 20px;
+  --control-inset: 2px;
+  /* 栅格与密度：舒展密度（应用页）的行高；紧凑沿用 --control-h-md。两种列宽：阅读列（表单、文档正文、长说明）、内容列（应用页） */
+  --row-roomy: 40px;
+  --col-read: 760px; --col-content: 1080px;
+  /* 标题与正文同一套系统无衬线，层级靠字号与字重（页面不加载网络字体，原衬线回落栈在 Mac 上落到宋体）；check:fonts 守 */
+  --font-display: var(--font);
+  --font-wordmark: "Fraunces", Georgia, serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-xl: 16px;
+  /* type scale: dense UI steps by half a pixel between 11 and 14, headings above */
+  --fs-badge: 11px; --fs-caption: 11.5px; --fs-meta: 12px; --fs-dense: 12.5px;
+  --fs-ui: 13px; --fs-row: 13.5px; --fs-body: 14px; --fs-lead: 15px;
+  --fs-title: 17px; --fs-h2: 22px; --fs-h1: 27px; --fs-display: 30px;
+  /* 文档正文字号档（Markdown 查看器 / 编辑器）：长文阅读与写作，比界面字大一档；只给文档正文用，界面文字仍走上面的 --fs-* */
+  --fs-doc: 18px; --fs-doc-h3: 21px; --fs-doc-h2: 26px; --fs-doc-h1: 34px;
+  /* 行高只有文档正文一档；界面文字的行高写在各组件里 */
+  --lh-doc: 1.85;
+  --side-w: 264px;
+  /* 栏宽的默认值（可拖的栏缝）：每人每浏览器记的值由外壳启动时写在根的行内样式上，盖过这里 */
+  --band-w-side: 248px; --band-w-flow: 260px; --band-w-chat: 352px;
+  /* motion runs on a tempo: ♩ = 120 */
+  --beat: 500ms; --eighth: 250ms; --sixteenth: 125ms; --bar: 2000ms;
+  /* 再细两档：悬停出现用 --thirtysecond；一组元素依次出现的间隔用 --sixtyfourth。不再加别的时长 */
+  --thirtysecond: 62.5ms; --sixtyfourth: 31.25ms;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  /* 带一次轻微过冲：滑块停住、按下回弹。过冲收在约 5%，高频的切换上不晃 */
+  --ease-spring: cubic-bezier(.3, 1.15, .45, 1);
+  /* 进场减速、退场加速；退场是温和的加速（不是猛地被吸走），而且比进场短一档 */
+  --ease-enter: var(--ease);
+  --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  /* 进场的位移与缩放：出现时从下面 --motion-rise 升上来、从 --motion-zoom 放到 1。减少动态效果时两者归零，只剩淡入淡出 */
+  --motion-rise: 6px;
+  --motion-zoom: .97;
+  /* 声明浅色：<img> 里的 SVG（工坊曲风 icon）按页面的 color-scheme 走 prefers-color-scheme，
+     系统深色、页面选了浅色时不写这句，icon 会画成深色版的浅线条，在白底上几乎看不见 */
+  color-scheme: light;
+}
+/* 减少动态效果：不位移、不缩放，透明度与颜色的过渡照旧（瞬间闪现反而丢上下文）。各组件仍在自己的 reduce 里停掉位移类动画 */
+@media (prefers-reduced-motion: reduce) { :root { --motion-rise: 0px; --motion-zoom: 1; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --media: #050608;
+  --bg: #171718; --glow-a: transparent; --glow-b: transparent;
+  --side: rgba(23, 23, 24, .72); --side-solid: #171718; --side-hover: rgba(255, 255, 255, .05);
+  --panel: #1e1e20; --sunk: #19191b; --ink: #ececee; --muted: #a8a9ae; --rule: rgba(255, 255, 255, .09); --rule-strong: rgba(255, 255, 255, .17);
+  --fill: rgba(255, 255, 255, .05); --fill-2: rgba(255, 255, 255, .08); --fill-3: rgba(255, 255, 255, .12);
+  --accent: #82a4ff; --accent-ink: #171718; --accent-soft: #1b2541;
+  --accent-text: #82a4ff; --control-edge: #69696e;
+  --ok: #5fcd8d; --ok-soft: #142d1e;
+  --warn: #f0b860; --warn-dot: #f0b05a; --warn-soft: #382a12;
+  --bad: #ff9985; --bad-soft: #3a1e19;
+  --wait: #b9a3f4; --wait-soft: #272043;
+  --idle: #a3a4a9; --idle-soft: #252527;
+  --primary: #ececee; --primary-ink: #171718;
+  --shadow-pop: 0 18px 44px -12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .07);
+  --scrim: rgba(0, 0, 0, .56);
+  --shadow-float: 0 4px 20px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  --shadow-float-hover: 0 4px 24px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .14);
+  --shadow-float-focus: 0 6px 28px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .18), 0 0 0 1px rgba(255, 255, 255, .1);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --media: #050608;
+  --bg: #171718; --glow-a: transparent; --glow-b: transparent;
+  --side: rgba(23, 23, 24, .72); --side-solid: #171718; --side-hover: rgba(255, 255, 255, .05);
+  --panel: #1e1e20; --sunk: #19191b; --ink: #ececee; --muted: #a8a9ae; --rule: rgba(255, 255, 255, .09); --rule-strong: rgba(255, 255, 255, .17);
+  --fill: rgba(255, 255, 255, .05); --fill-2: rgba(255, 255, 255, .08); --fill-3: rgba(255, 255, 255, .12);
+  --accent: #82a4ff; --accent-ink: #171718; --accent-soft: #1b2541;
+  --accent-text: #82a4ff; --control-edge: #69696e;
+  --ok: #5fcd8d; --ok-soft: #142d1e;
+  --warn: #f0b860; --warn-dot: #f0b05a; --warn-soft: #382a12;
+  --bad: #ff9985; --bad-soft: #3a1e19;
+  --wait: #b9a3f4; --wait-soft: #272043;
+  --idle: #a3a4a9; --idle-soft: #252527;
+  --primary: #ececee; --primary-ink: #171718;
+  --shadow-pop: 0 18px 44px -12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .07);
+  --scrim: rgba(0, 0, 0, .56);
+  --shadow-float: 0 4px 20px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  --shadow-float-hover: 0 4px 24px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .14);
+  --shadow-float-focus: 0 6px 28px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .18), 0 0 0 1px rgba(255, 255, 255, .1);
+  color-scheme: dark; }
+
+/* 代码高亮（Shiki css-variables 主题）：只在代码块里出现，不带状态含义。 */
+:root {
+  --shiki-foreground: var(--ink); --shiki-background: transparent;
+  --shiki-token-keyword: #cf222e; --shiki-token-string: #0a3069; --shiki-token-string-expression: #116329;
+  --shiki-token-constant: #0550ae; --shiki-token-function: #8250df; --shiki-token-parameter: #953800;
+  --shiki-token-comment: #6e7781; --shiki-token-punctuation: var(--muted); --shiki-token-link: #0550ae;
+  --shiki-token-inserted: #116329; --shiki-token-deleted: #82071e; --shiki-token-changed: #953800;
+  --shiki-diff-add: rgba(17, 99, 41, .045); --shiki-diff-del: rgba(130, 7, 30, .045);
+  --shiki-diff-function: #7845d2;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --shiki-token-keyword: #ff7b72; --shiki-token-string: #a5d6ff; --shiki-token-string-expression: #7ee787;
+  --shiki-token-constant: #79c0ff; --shiki-token-function: #d2a8ff; --shiki-token-parameter: #ffa657;
+  --shiki-token-comment: #8b949e; --shiki-token-link: #79c0ff;
+  --shiki-token-inserted: #7ee787; --shiki-token-deleted: #ffa198; --shiki-token-changed: #ffa657;
+  --shiki-diff-add: rgba(126, 231, 135, .08); --shiki-diff-del: rgba(255, 161, 152, .08);
+  --shiki-diff-function: var(--shiki-token-function); } }
+:root[data-theme="dark"] {
+  --shiki-token-keyword: #ff7b72; --shiki-token-string: #a5d6ff; --shiki-token-string-expression: #7ee787;
+  --shiki-token-constant: #79c0ff; --shiki-token-function: #d2a8ff; --shiki-token-parameter: #ffa657;
+  --shiki-token-comment: #8b949e; --shiki-token-link: #79c0ff;
+  --shiki-token-inserted: #7ee787; --shiki-token-deleted: #ffa198; --shiki-token-changed: #ffa657;
+  --shiki-diff-add: rgba(126, 231, 135, .08); --shiki-diff-del: rgba(255, 161, 152, .08);
+  --shiki-diff-function: var(--shiki-token-function); }
+
+/* 页面左右留白：全站页面的正文左右边距只读 --page-gutter，
+   不各写一套。四档跟「页面模式」的主区宽度档：宽 ≥960 / 中 720–959 / 窄 600–719 / 手机 <600，值 40 / 32 / 24 / 20。
+   --page-gutter 由外壳按主区宽度在 band-main 容器里换档（shell.css），自带容器的件（集合页 band-collection）
+   按自己的宽度读下面四个档位值。能点的底（行的悬停底、图标按钮的点按框）最多伸进留白 8px */
+:root {
+  --page-gutter-wide: 40px; --page-gutter-mid: 32px; --page-gutter-narrow: 24px; --page-gutter-phone: 20px;
+  --page-gutter: var(--page-gutter-wide);
+}
+
+/* 主区白纸：灰底到白纸四边只隔这一个数。只有 components.css 的 .band-ground 用它 */
+:root { --sheet-inset: 12px; }
+@media (max-width: 599px), (pointer: coarse) { :root { --sheet-inset: 8px; } }
+
+/* 0.5px hairlines on retina; 1px reads heavy at 2x */
+@media (min-resolution: 2dppx) { :root { --hairline: .5px; } }
+
+/* 触屏档：手指操作时控件高度与界面字号整体上调，
+   组件只用令牌，不各写一份触屏样式；文档正文 --fs-doc 本来就够大，不动。
+   可见高度只升半档 sm 30 / md 36 / lg 44：
+   原来 md 拉到 40，平板与折叠屏内屏上整排工具栏显得笨重；手指要的 44 由 components.css 的透明命中区补，不靠把控件画大。
+   字号收成五级：12 小注 / 13 辅助 / 15 正文 / 16 输入 / 17 强调，
+   半像素的相邻档在手机上分不出来，层级靠字号加字重拉开 */
+@media (pointer: coarse) {
+  :root {
+    --control-h-sm: 30px; --control-h-md: 36px; --control-h-lg: 44px;
+    --fs-badge: 12px; --fs-caption: 12px; --fs-meta: 13px; --fs-dense: 13px;
+    --fs-ui: 15px; --fs-row: 15px; --fs-body: 15px; --fs-lead: 16px; --fs-title: 17px;
+  }
+  /* 关掉文字自动放大：内置浏览器按一段字的长短放大长段落、不动短标签，同一种样式一大一小（折叠屏外屏、内屏截图）。
+     根与 body 都写（往 body 上注入自己的值的宿主，只写根上压不住）。缺省写 100%：Android 上的 Chromium 用它关掉自动放大，
+     同时仍照用户在系统或浏览器里调大的字号放大（写 none 会连无障碍字号一起关掉）。双指缩放不受影响 */
+  :root, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* iOS 的 WebKit（Safari 与 App 内置浏览器）：100% 在部分内置浏览器的放大模式里不算关掉，写 none；
+     iOS 的「更大字体」不经这条属性生效，写 none 不影响它 */
+  @supports (-webkit-touch-callout: none) {
+    :root, body { -webkit-text-size-adjust: none; text-size-adjust: none; }
+  }
+}
+/* 窄屏触屏的页标题收一档（≤860 与外壳的抽屉判据一致）：问候 26、应用页标题 24、节标题 20 */
+@media (pointer: coarse) and (max-width: 860px) {
+  :root { --fs-h2: 20px; --fs-h1: 24px; --fs-display: 26px; }
+}

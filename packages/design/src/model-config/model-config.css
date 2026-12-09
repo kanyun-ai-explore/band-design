@@ -1,0 +1,459 @@
+/*
+ * 模型配置（ModelConfig 与外壳）：只用 Band Design token；不画分割线，靠留白与 --sunk 区隔（界面稿 v3）。
+ * 一行 = 28 方的用途图标 + 三行字（步骤名 / 模型 / 来源与版本）；第二层按来源分组，组头写费用由谁承担。
+ */
+.band-mc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--fs-ui);
+  color: var(--ink);
+}
+.band-mc-pop {
+  padding: 0 4px 4px;
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* 第一层 */
+.band-mc-group {
+  display: grid;
+  gap: 2px;
+}
+.band-mc-group-h {
+  padding: 4px 8px 2px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-mc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-mc-row:hover {
+  background: var(--sunk);
+}
+.band-mc-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-mc-row:where([data-static]) {
+  cursor: default;
+}
+.band-mc-row:where([data-static]):hover {
+  background: transparent;
+}
+.band-mc-cap {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--muted);
+}
+.band-mc-cap svg {
+  width: 16px;
+  height: 16px;
+}
+.band-mc-row-t {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.band-mc-row-l {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-mc-row-n {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-mc-row-n:where([data-bad]) {
+  color: var(--warn);
+}
+.band-mc-row-m {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-mc-chev {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.band-mc-tag {
+  margin-left: 6px;
+  color: var(--accent-text);
+  font-weight: 400;
+}
+.band-mc-tag:where([data-muted]) {
+  color: var(--muted);
+}
+.band-mc-warn {
+  color: var(--warn);
+}
+.band-mc-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.band-mc-ver svg {
+  width: 12px;
+  height: 12px;
+}
+.band-mc-ver:where([data-tone="new"]) {
+  color: var(--accent-text);
+}
+.band-mc-ver:where([data-tone="warn"]) {
+  color: var(--warn);
+}
+.band-mc-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.band-mc-meter .progress {
+  width: 56px;
+  height: 4px;
+}
+.band-mc-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-inline: 8px;
+}
+
+/* 第二层：按来源分组 */
+.band-mc-pick,
+.band-mc-radios {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.band-mc-src,
+.band-mc-list {
+  display: grid;
+  gap: 2px;
+}
+.band-mc-src-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 4px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-mc-src-h b {
+  flex: none;
+  font-weight: 600;
+  color: var(--ink);
+}
+.band-mc-src-h span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-mc-src-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--r);
+  background: var(--sunk);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.band-mc-src-empty .band-mc-go {
+  margin: 0;
+  padding: 0;
+}
+.band-mc-opt {
+  display: grid;
+}
+.band-mc-opt-b {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-mc-opt-b:hover {
+  background: var(--sunk);
+}
+.band-mc-opt-b:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-mc-opt-b:where([data-disabled]) {
+  cursor: default;
+}
+.band-mc-opt-b:where([data-disabled]):hover {
+  background: none;
+}
+.band-mc-opt-t {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.band-mc-opt-n {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-mc-opt:where([data-off]) .band-mc-opt-n {
+  color: var(--muted);
+}
+.band-mc-opt-m {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  line-height: 1.45;
+}
+.band-mc-price {
+  flex: none;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.band-mc-opt-c {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--ink);
+}
+.band-mc-opt-c svg {
+  width: 16px;
+  height: 16px;
+}
+.band-mc-go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -2px 0 4px 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--accent-text);
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+.band-mc-go:hover,
+.band-mc-go:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.band-mc-go svg {
+  width: 12px;
+  height: 12px;
+}
+.band-mc-all {
+  padding: 4px 8px;
+  flex-wrap: wrap;
+}
+.band-mc-all-note {
+  color: var(--muted);
+}
+
+/* 底部说明与动作 */
+.band-mc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.band-mc-acts {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 4px 2px;
+}
+
+/* 工具栏按钮：沿用 prompt-ctl，前面一个图标、名字后一个付款方小标签、一个状态小点。
+   390 窄屏布局：付款标签完整（不收缩）；「交给 …」先缩到只剩勾选框（距模型按钮 8px，
+   读屏名照念）；模型名最后省略，全名留在读屏名与悬停提示里；发送键始终在屏内。手机不画前面的调节图标。
+   这个按钮由宿主直接放进底栏（不在 `.band-plugin-react-prompt-anchor` 里），收缩优先级写在下面。 */
+.band-plugin-react-prompt-ctl.band-mc-ctl {
+  max-width: none;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.band-plugin-react-prompt-ctl.band-mc-ctl .band-plugin-react-prompt-ctl-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+/* 「交给 …」先让：它的 flex-shrink 压过同一行里的模型按钮（原来的让位顺序是模型按钮先收）。
+   缩到只剩勾选框时，勾选框到模型按钮的距离 = 工具栏两段间距 4px + 4px（中间只隔着零宽的 grow）= 8px，
+   所以这一条不再给右内边距。 */
+.band-plugin-react-prompt-handoff:has(~ .band-mc-ctl) {
+  flex-shrink: 1000;
+  padding-inline-end: 0;
+}
+/* 「交给 …」收起后不再收缩，勾选框不会溢出到模型按钮上；文字由 Composer 加 `.sr-only`（读屏名照念，不放省略号） */
+.band-plugin-react-prompt-handoff[data-collapsed] {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.band-mc-ctl-i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.band-mc-ctl-tag {
+  flex: none;
+  margin-inline-start: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: var(--fs-badge);
+  line-height: 1.3;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+@media (pointer: coarse), (max-width: 599px) {
+  .band-mc-ctl .band-mc-ctl-i {
+    display: none;
+  }
+  .band-mc-ctl-tag {
+    margin-inline-start: 3px;
+    padding: 0 4px;
+  }
+}
+.band-mc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.band-mc-dot:where([data-tone="warn"]) {
+  background: var(--warn);
+}
+
+/* 手机底部抽屉：同项目页手机抽屉（上圆角 18、把手、44 页头带返回与关闭） */
+.band-mc-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-drawer);
+  background: var(--scrim);
+}
+.band-mc-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--layer-drawer);
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(100dvh - env(safe-area-inset-top, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  border-radius: 18px 18px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  outline: none;
+}
+.band-mc-grab {
+  justify-self: center;
+  width: 44px;
+  height: 20px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+}
+.band-mc-grab::before {
+  content: "";
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-3);
+}
+.band-mc-grab:focus-visible {
+  outline: none;
+  border-radius: var(--r-sm);
+  box-shadow: var(--focus-ring);
+}
+.band-mc-sheet-h {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px 4px 16px;
+}
+.band-mc-sheet-back {
+  margin-left: -8px;
+}
+.band-mc-sheet-t {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-mc-sheet-b {
+  min-height: 0;
+  padding: 4px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.band-mc-sheet .band-mc-opt-b,
+.band-mc-sheet .band-mc-row {
+  min-height: 44px;
+}
+.band-mc-sheet .band-mc-acts > .btn {
+  flex: 1;
+  justify-content: center;
+}

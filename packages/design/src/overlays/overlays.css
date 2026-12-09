@@ -1,0 +1,410 @@
+/*
+ * Tooltip、Menu、Dialog / ConfirmDialog 的样式（随模块注入）。类名以 `band-plugin-react-` 为前缀，颜色、圆角、
+ * 阴影、时长只用 Band Design token；不写 z-index 数字（这些弹层都在浏览器顶层里，层级由顶层栈管）；不用琥珀色。
+ *
+ * 行为（键盘、焦点、关闭方式、定位翻面）由 `@ui-sdk/react` 管，它只给 `data-*` 状态属性和几个定位变量
+ * （`--transform-origin`、`--available-height`），这里按属性画。ui-sdk 在 `@layer ui-sdk` 里把 popover 的浏览器默认样式
+ * 清掉了（内容在左上角、没有边框），Dialog 的居中要在这里自己写。
+ * 进出动画：开始 / 结束态走 `data-starting-style` / `data-ending-style`，减少动态时不位移、不缩放，只淡入淡出。
+ */
+
+/* ── HoverCard：浮在页面上的一张白卡，宽度固定，内容由调用方排（交付链稿：320 宽、14/16 内边距） ── */
+.band-plugin-react-hovercard {
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 16px));
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-ui);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+.band-plugin-react-hovercard:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+
+/* ── Tooltip：深底浅字一小条，不抢眼 ── */
+.band-plugin-react-tooltip {
+  box-sizing: border-box;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
+}
+.band-plugin-react-tooltip:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+/* 接着上一条打开（在一排按钮上移动）：不再重放进场 */
+.band-plugin-react-tooltip:where([data-instant]) {
+  transition: none;
+}
+.band-plugin-react-tooltip-keys {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+/* ── Popover：贴着一个元素的一小块（短列表、几个动作），非模态 ── */
+.band-plugin-react-popover {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(360px, calc(100vw - 24px));
+  max-height: var(--available-height, 70vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  /* 浏览器给 popover 的默认边框 ui-sdk 不清，自己去掉 */
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-row);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
+}
+.band-plugin-react-popover[data-size="lg"] {
+  width: min(440px, calc(100vw - 24px));
+}
+.band-plugin-react-popover:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+.band-plugin-react-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 6px 8px;
+}
+.band-plugin-react-popover-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-design-popover-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-drawer);
+  background: var(--scrim);
+}
+.band-plugin-react-popover.band-design-popover-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--layer-drawer);
+  width: 100%;
+  height: min(76dvh, calc(100dvh - env(safe-area-inset-top, 0px)));
+  max-height: none;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+
+/* ── Menu：一列动作 ── */
+.band-plugin-react-menu {
+  box-sizing: border-box;
+  min-width: 168px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: var(--available-height, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  /* 浏览器给 popover 的默认边框（3px 实线）ui-sdk 对菜单不清，要自己去掉 */
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-row);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease);
+}
+/* 鼠标打开后焦点落在菜单容器上，按一个不是快捷键的字母会让浏览器画默认的粗焦点框把整张菜单框住；
+   换成一圈细线：仍看得出焦点在菜单上（这时还没有高亮项），又不像整张菜单被选中 */
+.band-plugin-react-menu:focus-visible {
+  outline: 1px solid var(--rule-strong);
+  outline-offset: -1px;
+}
+.band-plugin-react-menu:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+.band-plugin-react-menu-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 6px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+/* 触屏档：菜单项也是触控目标，至少 lg 高 */
+@media (pointer: coarse) {
+  .band-plugin-react-menu-item {
+    min-height: var(--control-h-lg);
+    align-content: center;
+  }
+}
+.band-plugin-react-menu-item:where([data-highlighted]) {
+  background: var(--fill-2);
+}
+.band-plugin-react-menu-item:where([data-disabled]) {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+/* 危险动作：只改字色，不改底（高亮时底色与别的项一致） */
+.band-plugin-react-menu-item:where([data-destructive]) {
+  color: var(--bad);
+}
+.band-plugin-react-menu-check {
+  grid-column: 1;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  align-self: center;
+}
+.band-plugin-react-menu-check:where(:not([data-checked], .band-plugin-react-menu-icon)) {
+  visibility: hidden;
+}
+/* 动作图标复用勾选位，但不是勾选状态。 */
+.band-plugin-react-menu-item:where(.band-plugin-react-menu-has-icon) {
+  column-gap: 10px;
+}
+.band-plugin-react-menu-icon {
+  color: var(--muted);
+}
+.band-plugin-react-menu-item:where([data-highlighted]) .band-plugin-react-menu-icon {
+  color: var(--ink);
+}
+.band-plugin-react-menu-item:where([data-destructive]) .band-plugin-react-menu-icon {
+  color: var(--bad);
+}
+@media (pointer: coarse) {
+  .band-plugin-react-menu-item:where(.band-plugin-react-menu-has-icon) {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+  .band-plugin-react-menu-icon,
+  .band-plugin-react-menu-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+.band-plugin-react-menu-label {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 没有勾选位的项：文字顶到左边，不空出 16px */
+.band-plugin-react-menu-item:where(:not(.band-plugin-react-menu-has-check)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.band-plugin-react-menu-item:where(:not(.band-plugin-react-menu-has-check))
+  .band-plugin-react-menu-label,
+.band-plugin-react-menu-item:where(:not(.band-plugin-react-menu-has-check))
+  .band-plugin-react-menu-hint {
+  grid-column: 1;
+}
+/* 快捷键画成小键帽：系统字体，竖向居中，与项名同一行 */
+.band-plugin-react-menu-keys {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  align-self: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-family: var(--font);
+  font-size: var(--fs-caption);
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.band-plugin-react-menu-hint {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--rule);
+}
+.band-plugin-react-menu-group {
+  display: block;
+}
+.band-plugin-react-menu-group-label {
+  padding: 6px 8px 2px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+/* ── Dialog / ConfirmDialog ── */
+.band-plugin-react-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(var(--band-plugin-react-dialog-w, 460px), calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 24px;
+  border: 0;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+  gap: 14px;
+  outline: none;
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+.band-plugin-react-dialog:where([data-size="sm"]) {
+  --band-plugin-react-dialog-w: 380px;
+}
+.band-plugin-react-dialog:where([data-size="lg"]) {
+  --band-plugin-react-dialog-w: 640px;
+}
+/* 遮罩画在内容自己的 ::backdrop 上（ui-sdk 的 popover 也有，点遮罩算「点外面」） */
+.band-plugin-react-dialog[data-placement="end"] {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(520px, 100%);
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.band-plugin-react-dialog[data-placement="end"] .band-plugin-react-dialog-body {
+  grid-row: 3;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.band-plugin-react-dialog[data-placement="end"] .band-plugin-react-dialog-actions {
+  grid-row: 4;
+}
+.band-plugin-react-dialog::backdrop {
+  background: var(--scrim);
+  transition: opacity var(--eighth) var(--ease);
+}
+.band-plugin-react-dialog:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateY(var(--motion-rise));
+}
+.band-plugin-react-dialog:where([data-starting-style], [data-ending-style])::backdrop {
+  opacity: 0;
+}
+.band-plugin-react-dialog-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-dialog-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-row);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-dialog-body {
+  min-width: 0;
+}
+/* 动作区：右下，主按钮在最右 */
+.band-plugin-react-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* 收不回的动作：确认键用危险色；底用 --bad，字用面板色（深浅两套主题下都和底色反差）。
+   选择器带上 .primary：确认键同时是 .btn.primary，只写两个类时与 components.css 的 .btn.primary 同特异性，
+   后注入的那份赢，会被主按钮的墨色盖掉 */
+.btn.primary.band-plugin-react-dialog-danger {
+  background: var(--bad);
+  color: var(--panel);
+}
+.btn.primary.band-plugin-react-dialog-danger:hover {
+  background: var(--bad);
+  opacity: 0.88;
+}
+/* 进行中：确认键前面转一个小圈，字由调用方换成进行中的说法 */
+.band-plugin-react-dialog-busy::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.6px solid currentColor;
+  border-top-color: transparent;
+  animation: band-plugin-react-dialog-spin calc(var(--beat) * 2) linear infinite;
+}
+@keyframes band-plugin-react-dialog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * 退场比进场短一档、走 --ease-exit：关掉是用户已经做完的事，不该让人等。
+ * 弹窗进场 --eighth、退场 --sixteenth；浮层进场本来就是 --sixteenth，退场同档只换曲线。
+ */
+.band-plugin-react-hovercard:where([data-ending-style]),
+.band-plugin-react-tooltip:where([data-ending-style]),
+.band-plugin-react-menu:where([data-ending-style]),
+.band-plugin-react-popover:where([data-ending-style]),
+.band-plugin-react-dialog:where([data-ending-style]),
+.band-plugin-react-dialog:where([data-ending-style])::backdrop {
+  transition-duration: var(--sixteenth);
+  transition-timing-function: var(--ease-exit);
+}
+
+/* 减少动态效果：位移、缩放由 --motion-rise / --motion-zoom 归零，只留淡入淡出 */
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-hovercard,
+  .band-plugin-react-tooltip,
+  .band-plugin-react-menu,
+  .band-plugin-react-popover,
+  .band-plugin-react-dialog,
+  .band-plugin-react-dialog::backdrop {
+    transition-property: opacity;
+  }
+  .band-plugin-react-dialog-busy::before {
+    animation: none;
+  }
+}

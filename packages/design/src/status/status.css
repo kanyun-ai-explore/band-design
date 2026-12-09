@@ -1,0 +1,175 @@
+/* Rondo 的状态消息：Agent 蓝的头一行，正文一句话，当前动作用等宽字 */
+.band-plugin-react-status {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px 0 4px;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+.band-plugin-react-status-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--accent-text);
+}
+.band-plugin-react-status-who {
+  font-weight: 600;
+}
+.band-plugin-react-status-context {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 比 tokens 的 `.glyph.working`（--c: ink）多一个类：状态消息里的电平条是 Agent 蓝 */
+.band-plugin-react-status .band-plugin-react-status-glyph.glyph {
+  --c: var(--accent);
+  margin-left: 2px;
+}
+.band-plugin-react-status-spacer {
+  flex: 1;
+}
+.band-plugin-react-status-elapsed {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.band-plugin-react-status-note {
+  padding-left: 22px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-status-action {
+  padding-left: 22px;
+  font-family: var(--mono);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 「已 N 分钟没有新进展」（长回合提示 note 决定 3）：琥珀字说「该看一眼了」，和回合栏那句同一档，不是失败 */
+.band-plugin-react-status-stall {
+  padding-left: 22px;
+  color: var(--warn);
+}
+/*
+ * 这一回合的步骤：一张简单清单（轨迹稿 v7「类似 plan 进度清单，简单直观」）。
+ * 做完的实心勾、字划掉变灰；正在做的转圈、字是墨色，下面一行小字写在做什么；还没到的虚线圈。
+ */
+.band-plugin-react-status-steps {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0 22px;
+  padding: 8px 10px;
+  list-style: none;
+  border-radius: var(--r);
+  background: var(--fill);
+  font-size: var(--fs-dense);
+  color: var(--ink);
+}
+.band-plugin-react-status-steps > li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.band-plugin-react-status-mark {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.band-plugin-react-status-mark svg {
+  width: 10px;
+  height: 10px;
+}
+.band-plugin-react-status-step {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-status-steps > :where([data-state="done"]) .band-plugin-react-status-mark {
+  background: var(--muted);
+  color: var(--panel);
+}
+.band-plugin-react-status-steps > :where([data-state="done"]) .band-plugin-react-status-step {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.band-plugin-react-status-steps > :where([data-state="now"]) .band-plugin-react-status-mark {
+  border: 1.5px solid var(--control-edge);
+  border-top-color: var(--accent);
+  animation: band-spin calc(var(--beat) * 2) linear infinite;
+}
+.band-plugin-react-status-steps > :where([data-state="now"]) .band-plugin-react-status-step {
+  font-weight: 500;
+}
+.band-plugin-react-status-steps > :where([data-state="next"]) .band-plugin-react-status-mark {
+  border: 1.5px dashed var(--control-edge);
+}
+/* 在做什么那一句：窄栏里折行，最多三行（全文另在「执行过程」里） */
+.band-plugin-react-status-now {
+  grid-column: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-status-steps > :where([data-state="now"]) .band-plugin-react-status-mark {
+    animation: none;
+  }
+}
+/* 「一般约 3 分钟 · 可以先离开…」：清单下面一行小字，和正文同一缩进 */
+.band-plugin-react-status-wait {
+  padding-left: 22px;
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* 卡片最下面的入口（「执行过程」）：和正文同一缩进 */
+.band-plugin-react-status-foot {
+  display: flex;
+  padding-left: 22px;
+}
+/* 「停止」与确认那句话：在消息下面，和正文同一缩进，窄屏折行 */
+.band-plugin-react-status-stop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-left: 26px;
+  font-size: var(--fs-dense);
+}
+.band-plugin-react-status-stop-note {
+  color: var(--muted);
+}
+/* 有人停下的回合留在线程里的那一行（TurnStopped）：和回执同一块位置，成员头像，灰字一行 */
+.band-plugin-react-stopped {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px 0 4px;
+  font-size: var(--fs-row);
+  color: var(--muted);
+}
+.band-plugin-react-stopped-text b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.band-plugin-react-stopped-took {
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,222 @@
+/* 加载骨架：颜色、呼吸时长、行高都来自 Band Design token（tokens.css 的 --skeleton-*）。 */
+.band-skel {
+  display: block;
+  background: var(--skeleton-fill);
+  border-radius: var(--r-sm);
+  animation: band-skel-pulse var(--skeleton-pulse) var(--ease) infinite alternate;
+}
+.band-skel-line {
+  height: var(--skeleton-line);
+}
+.band-skel-pill {
+  height: 26px;
+  border-radius: 999px;
+}
+.band-skel-block {
+  border-radius: var(--r-lg);
+}
+.band-skel-avatar {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+}
+.band-skel-lines {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.band-skel-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.band-skel-item > .band-skel-lines {
+  flex: 1;
+}
+/* 区域容器：读屏只听到一句「正在读取…」，里面的条都是装饰 */
+.band-skel-region {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+/*
+ * 等待的前 200ms：骨架不画，但位置占住（Pending）。只是看不见，版面与画出来时一样，
+ * 所以骨架出现、内容替换都不推动下面的东西。占位里的条不呼吸。
+ */
+.band-skel-hold {
+  display: contents;
+  /* 继承给占位里的每个元素（display: contents 照样传继承属性） */
+  visibility: hidden;
+}
+.band-skel-hold .band-skel {
+  animation: none;
+}
+/* 按占位形状画的区域（PlaceholderSkeleton）：`media` 撑满挂载点，最少一块 */
+.band-skel-media {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+}
+/* 没有 React 计时的地方：等满 --skeleton-delay 才出现，短于它的等待不闪 */
+.band-skel-placeholder.is-delayed {
+  opacity: 0;
+  animation: band-skel-in 0s linear var(--skeleton-delay) forwards;
+}
+/*
+ * 一个位置就绪前的占位（SlotPlaceholder）：布局在条目上盖着画、
+ * 外壳的等待层在同一位置画，两边同一个组件同一个起点，撤等待层、条目就绪都不位移。从位置左上角起，内边距 12 16。
+ */
+.band-skel-slot {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 12px 16px;
+}
+.band-skel-slot.is-stretch {
+  flex: 1;
+}
+.band-skel-slot.is-media {
+  align-content: stretch;
+}
+/* 项目页页头一行（band-project 的 .band-project-head：48 高，内边距 0 12 0 16） */
+.band-skel-phead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 12px 0 16px;
+}
+.band-skel-phead-id,
+.band-skel-phead-end {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.band-skel-phead-end {
+  gap: 20px;
+  padding-right: 4px;
+}
+/*
+ * 版面骨架（LayoutSkeleton）：与 band-layouts 同一套数（1440 实测对齐）：
+ * - 三栏左右各 12、底 10，栏缝 12；内容盒窄过 944（流程最窄 220 + 缝 + 产物最少 400 + 缝 + 对话最窄 300）时右栏收成 44 宽竖条；
+ * - 左栏宽 --band-w-flow（最窄 220；chat 布局的对话栏同右栏），右栏宽 --band-w-chat（最窄 300、压缩权重 8）；
+ * - 区域里条目间隔 8；标签行 40 高（页签 44×28 从 8、6 起）；贴底那一摞左右 14，框上 6 下 5、圆角 20；
+ * - 中栏凹底卡片 flex: 1、最窄 400、圆角 12；纸里工具栏那一行从 12、12 起，正文左右再缩 16。
+ */
+.band-skel-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 12px 10px;
+  container-type: inline-size;
+}
+.band-skel-layout-cols {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  min-height: 0;
+}
+.band-skel-layout-col {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.band-skel-layout-col[data-pane="flow"] {
+  width: var(--band-w-flow, 260px);
+  min-width: 220px;
+}
+.band-skel-layout-col[data-pane="chat"] {
+  flex-shrink: 8;
+  width: var(--band-w-chat, 352px);
+  min-width: 300px;
+}
+.band-skel-layout-tabbed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.band-skel-layout-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+}
+.band-skel-layout-footer {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  padding: 6px 14px 5px;
+}
+.band-skel-layout-footer > .band-skel {
+  flex: 1;
+  border-radius: 20px;
+}
+.band-skel-layout-center {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 400px;
+  min-height: 0;
+  box-sizing: border-box;
+  border-radius: 12px;
+}
+.band-skel-layout-top {
+  flex: none;
+}
+.band-skel-layout-paper {
+  gap: 14px;
+  padding: 12px;
+}
+.band-skel-layout-toolbar {
+  display: flex;
+  gap: 8px;
+}
+.band-skel-layout-text {
+  display: grid;
+  gap: 14px;
+  padding-inline: 16px;
+}
+@container (width < 944px) {
+  .band-skel-layout-col.is-right.is-tabbed {
+    flex-shrink: 0;
+    width: 44px;
+    min-width: 44px;
+  }
+  .band-skel-layout-col.is-right.is-tabbed > * {
+    display: none;
+  }
+}
+@keyframes band-skel-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes band-skel-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-skel {
+    animation: none;
+  }
+}

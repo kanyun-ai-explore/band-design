@@ -69,7 +69,6 @@ import {
   markdownPlainText,
   useMarkdownPreview,
 } from "band-design";
-import type { TurnState } from "@kanyun-ai-infra/band-plugin-sdk";
 // 与本文件手画的 Plus、Search 撞名，按页面上说的规矩给图标起别名
 import { Check, Copy, Plus as PlusIcon, Search as SearchIcon, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -1237,7 +1236,7 @@ function Menus() {
   );
 }
 
-/** AgentTrace 的夹具（形状同 `TurnState`，数据全是虚构的）：名字解析、阶段名与门禁也一并给出。 */
+/** AgentTrace 的夹具（数据全是虚构的）：名字解析、阶段名与门禁也一并给出。 */
 const TRACE_AT = "2026-11-15T10:04:00.000Z";
 const traceOpts = {
   elapsed: 96_000,

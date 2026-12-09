@@ -1,0 +1,546 @@
+/*
+ * 人员选择器。类名前缀 `band-plugin-react-pp-`，基础规则用单类，行与路径的关联可组合选择器，状态写进 :where()；
+ * 颜色只用 Band Design token。输入宿主的焦点圈归 `.field-host`，这里不重复画；
+ * :focus-within 可用来展开路径，独立按钮保留自己的键盘焦点样式。
+ * 没有过渡：减少动态效果时本来就不动；加载的五线谱跟 `.tuning` 一起被减少动态停住。
+ */
+
+.band-plugin-react-pp-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 名单：行不画框、不画分隔线（最多一圈边界）。限高滚动：最多露出 6 行（--pp-rows 可改），行高 36；
+   超出在名单内滚，底部渐隐表示还有；「展开全部」把上限放到半屏。新加的人在最上面，短暂高亮。 */
+.band-plugin-react-pp-people {
+  --pp-rows: 6;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  max-height: calc(var(--pp-rows) * 36px + (var(--pp-rows) - 1) * 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.band-plugin-react-pp-people:where(.is-open) {
+  max-height: min(60vh, 480px);
+}
+.band-plugin-react-pp-scroll {
+  position: relative;
+}
+.band-plugin-react-pp-scroll::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 10px;
+  bottom: 0;
+  height: 22px;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--panel), transparent);
+  opacity: 0;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+.band-plugin-react-pp-scroll:where([data-more="true"])::after {
+  opacity: 1;
+}
+.band-plugin-react-pp-person {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 3px 4px 3px 6px;
+  line-height: 1.35;
+  border-radius: var(--r-sm);
+}
+.band-plugin-react-pp-person:where(:hover) {
+  background: var(--fill);
+}
+.band-plugin-react-pp-person:where(.is-new) {
+  animation: band-pp-new var(--bar) var(--ease) 1;
+}
+@keyframes band-pp-new {
+  from {
+    background: var(--accent-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-pp-person:where(.is-new) {
+    animation: none;
+    background: var(--accent-soft);
+  }
+}
+/* 一行里姓名与部门同排，部门让位省略；移出按钮平时淡、悬停或聚焦才实 */
+.band-plugin-react-pp-person > .band-plugin-react-pp-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.band-plugin-react-pp-person .band-plugin-react-pp-name {
+  flex: 0 1 auto;
+}
+.band-plugin-react-pp-person .band-plugin-react-pp-sub {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.band-plugin-react-pp-x {
+  opacity: 0;
+}
+.band-plugin-react-pp-person:where(:hover, :focus-within) .band-plugin-react-pp-x {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .band-plugin-react-pp-x {
+    opacity: 1;
+  }
+}
+/* 已选标题行：数量在左，清空在右 */
+.band-plugin-react-pp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: var(--fs-ui);
+}
+.band-plugin-react-pp-head > b {
+  font-weight: 500;
+}
+.band-plugin-react-pp-head-count {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  font-variant-numeric: tabular-nums;
+}
+.band-plugin-react-pp-head-gap {
+  flex: 1;
+}
+.band-plugin-react-pp-undo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+.band-plugin-react-pp-more {
+  justify-self: start;
+  margin-left: -4px;
+}
+.band-plugin-react-pp-empty {
+  padding: 10px 6px;
+  color: var(--muted);
+  font-size: var(--fs-row);
+}
+.band-plugin-react-pp-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-dense);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 搜索框：一圈，焦点圈归 .field-host */
+.band-plugin-react-pp {
+  position: relative;
+  min-width: 0;
+}
+.band-plugin-react-pp-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+.band-plugin-react-pp-field > :where(.field) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.band-plugin-react-pp-icon {
+  flex: none;
+  color: var(--muted);
+}
+.band-plugin-react-pp-notice {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+/* 弹层：贴着输入框正下方、同宽；自己里面滚 */
+.band-plugin-react-pp-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: var(--layer-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.band-plugin-react-pp-list {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.band-plugin-react-pp-pop-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 1px 1px 8px;
+  box-shadow: inset 0 1px 0 var(--rule);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-pp-pop-count {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 输入框下常驻的批量加人提示 */
+.band-plugin-react-pp-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.band-plugin-react-pp-hint > :where(svg) {
+  flex: none;
+  margin-top: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+/* 粘贴识别中：五线谱盖在输入框上，输入框只读 */
+.band-plugin-react-pp-field:where(.is-pasting) {
+  position: relative;
+  background: var(--sunk);
+}
+.band-plugin-react-pp-pasting {
+  position: absolute;
+  inset: 0 12px 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  pointer-events: none;
+}
+.band-plugin-react-pp-pasting .tuning svg {
+  width: 28px;
+  height: 19px;
+}
+
+/* 粘贴回执：手动关闭，按类分组 */
+.band-plugin-react-pp-report {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--sunk);
+  font-size: var(--fs-ui);
+}
+.band-plugin-react-pp-report-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.band-plugin-react-pp-report-head > b {
+  font-weight: 600;
+}
+.band-plugin-react-pp-report-ok {
+  display: inline-flex;
+  color: var(--ok);
+}
+.band-plugin-react-pp-report-miss {
+  flex: 1;
+  color: var(--muted);
+}
+.band-plugin-react-pp-report-group {
+  display: grid;
+  gap: 6px;
+}
+.band-plugin-react-pp-report-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-pp-report-label > b {
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  color: var(--ink);
+}
+.band-plugin-react-pp-report-warn {
+  display: inline-flex;
+  color: var(--warn);
+}
+.band-plugin-react-pp-report-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.band-plugin-react-pp-report-items > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 20px;
+}
+.band-plugin-react-pp-report-items > button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-meta);
+  line-height: 20px;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.band-plugin-react-pp-report-items > button:where(:hover) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.band-plugin-react-pp-fallback {
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.band-plugin-react-pp-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  padding: 4px 6px 2px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-pp-trail > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.band-plugin-react-pp-trail button {
+  border: 0;
+  background: none;
+  padding: 1px 3px;
+  border-radius: 5px;
+  font: inherit;
+  color: var(--muted);
+}
+.band-plugin-react-pp-trail button:where(:hover) {
+  background: var(--fill);
+  color: var(--ink);
+}
+.band-plugin-react-pp-trail button:where([aria-current]) {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.band-plugin-react-pp-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-row);
+  cursor: pointer;
+}
+.band-plugin-react-pp-row:where(.is-active) {
+  background: var(--fill-2);
+}
+.band-plugin-react-pp-row:where(.is-off) {
+  cursor: default;
+}
+.band-plugin-react-pp-row:where(.is-off) > :where(:not(.band-plugin-react-pp-main)) {
+  opacity: 0.42;
+}
+.band-plugin-react-pp-main {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.band-plugin-react-pp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-plugin-react-pp-name > :where(mark),
+.band-plugin-react-pp-id > :where(mark) {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: 2px;
+}
+.band-plugin-react-pp-id {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-pp-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+/* 鼠标悬停、输入框通过 aria-activedescendant 高亮候选，或已选行内聚焦时展开全路径；窄屏可折行。 */
+.band-plugin-react-pp-row:where(:hover, .is-active) .band-plugin-react-pp-path,
+.band-plugin-react-pp-person:where(:hover, :focus-within) .band-plugin-react-pp-path {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-pp-meta {
+  flex: none;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-pp-chev {
+  flex: none;
+  display: inline-flex;
+  color: var(--muted);
+}
+.band-plugin-react-pp-dept,
+.band-plugin-react-pp-all {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.band-plugin-react-pp-dept > svg {
+  display: block;
+}
+.band-plugin-react-pp-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 8px;
+  color: var(--muted);
+  font-size: var(--fs-row);
+  text-align: center;
+}
+.band-plugin-react-pp-tuning > svg {
+  width: 40px;
+  height: 28px;
+}
+.band-plugin-react-pp-foot {
+  padding: 4px 8px 2px;
+}
+.band-plugin-react-pp-manual {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏：名单行的确认按钮换到下一行，候选列表多给一点高度 */
+@media (pointer: coarse), (max-width: 599px) {
+  .band-plugin-react-pp-person {
+    flex-wrap: wrap;
+  }
+  .band-plugin-react-pp-list {
+    max-height: min(56vh, 420px);
+  }
+}
+
+/* 不能选的行：名字也淡一档，原因那行照常可读 */
+.band-plugin-react-pp-row:where(.is-off) .band-plugin-react-pp-name {
+  color: var(--muted);
+}
+
+/* 单选：选中的人留在输入框里，× 换人 */
+.band-plugin-react-pp-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  max-width: 70%;
+  height: 24px;
+  padding: 0 4px 0 4px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  font-size: var(--fs-dense);
+  white-space: nowrap;
+}
+.band-plugin-react-pp-chosen > button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  line-height: 1;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+.band-plugin-react-pp-chosen > button:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+
+/* 手机：多选的输入框是个触发器，点开底部面板；面板里搜索框在顶部、候选列表自己滚 */
+.band-plugin-react-pp-trigger {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-h-md);
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--muted);
+  cursor: text;
+}
+.band-plugin-react-pp-trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-plugin-react-pp-sheet .band-plugin-react-pp-field {
+  position: relative;
+}
+.band-plugin-react-pp-sheet .band-sheet-body {
+  gap: 4px;
+  padding: 0 7px 8px;
+}
+.band-plugin-react-pp-sheet .band-plugin-react-pp-list {
+  overflow: visible;
+}
+.band-plugin-react-pp-sheet .band-plugin-react-pp-row {
+  min-height: 44px;
+}

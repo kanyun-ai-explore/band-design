@@ -1,0 +1,115 @@
+/*
+ * Toast 样式（随模块注入）：类名以 band-plugin-react 为前缀，颜色只用 Band Design token。
+ * 位置在右下角，层级用 --layer-toast（token 的约定：盖住抽屉与模态）。窄屏侧栏抽屉开着时在抽屉里做了动作（置顶、归档），
+ * 提示和「撤销」要露在抽屉与遮罩之上才点得到。底边让出壳子反馈按钮（14 + 32 + 14），两者不叠。
+ */
+.band-plugin-react-toast-stack {
+  position: fixed;
+  right: 20px;
+  /* 底边让开壳子的反馈按钮（14 + 32 + 14），再加手机底部安全区 */
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--layer-toast);
+  width: min(340px, calc(100vw - 40px));
+  display: grid;
+  gap: 8px;
+}
+.band-plugin-react-toast {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-row);
+  color: var(--ink);
+  animation: band-plugin-react-toast-in var(--eighth) var(--ease);
+}
+@keyframes band-plugin-react-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* 收掉的那条原地淡出、往下沉一点，比进场短一档；走完由 ToastHost 卸载 */
+.band-plugin-react-toast.is-leaving {
+  animation: band-plugin-react-toast-out var(--sixteenth) var(--ease-exit) forwards;
+  pointer-events: none;
+}
+@keyframes band-plugin-react-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+/* 已经进过场的那一条在容器换位置（模态开 / 关）时重挂：不再重放滑入 */
+.band-plugin-react-toast-again {
+  animation: none;
+}
+.band-plugin-react-toast-icon {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+/* 成功、失败用 band-icons 的实心圆标（DoneDisc / FailedDisc），颜色走 currentColor */
+.band-plugin-react-toast-icon:where(.ok) {
+  color: var(--ok);
+}
+.band-plugin-react-toast-icon:where(.bad) {
+  color: var(--bad);
+}
+.band-plugin-react-toast-icon:where(.busy) {
+  border: 1.6px solid var(--accent);
+  border-top-color: transparent;
+  color: transparent;
+  background: none;
+  animation: band-plugin-react-toast-spin calc(var(--beat) * 2) linear infinite;
+}
+@keyframes band-plugin-react-toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.band-plugin-react-toast-text {
+  min-width: 0;
+  /* 插件传进来的话里可能有超长 URL、文件路径、一串哈希：断在任意位置，别让它溢出卡片 */
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-toast-detail {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-toast-act {
+  font-size: var(--fs-meta);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  font-family: inherit;
+  text-decoration: underline;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.band-plugin-react-toast-act:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+/* F6 把焦点放到整条上（tabindex=-1，不进 Tab 顺序）：给一圈同动作按钮一样的焦点环 */
+.band-plugin-react-toast:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-pop), 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+/* 减少动态效果：进出只淡入淡出（位移由 --motion-rise 归零），转圈不转（那一圈还在） */
+@media (prefers-reduced-motion: reduce) {
+  .band-plugin-react-toast-icon:where(.busy) {
+    animation: none;
+  }
+}

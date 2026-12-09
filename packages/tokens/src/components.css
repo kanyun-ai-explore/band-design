@@ -1,0 +1,599 @@
+/*
+ * Band Design — Band 设计系统的 token 与基础组件样式。
+ * 含基础组件、表单控件与输入状态样式，全部读取 tokens.css 的变量。
+ */
+/* ===== Band Design · components ===== */
+.ground { background: var(--bg); }
+
+/* buttons — three variants, none outlined: a panel already draws the one border */
+/* 按钮高度用 min-height：单行恰好是档高，多行的调用点（回执里的选项、长名字的依据）照内容撑高，不用再拿 height: auto 跟双类比特异性 */
+/* 按钮是 `a` 的时候（「添加成员」这类要能新标签页打开的入口）不要链接的下划线：它长得要像按钮（走查 C7） */
+.btn { box-sizing: border-box; min-height: var(--control-h-md); border: 0; background: var(--fill-2); color: var(--ink); border-radius: var(--control-r-md); padding: 4px var(--control-px-md); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: inherit; font-size: var(--control-fs-md); line-height: 1.4; text-decoration: none; transition: background var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease); }
+.btn:hover { background: var(--fill-3); }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, .iconbtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.btn.primary { background: var(--primary); color: var(--primary-ink); font-weight: 500; }
+.btn.primary:hover { opacity: .88; }
+.btn.ghost { background: none; color: var(--muted); }
+.btn.ghost:hover { background: var(--fill); color: var(--ink); }
+/* 删除这类收不回的动作：平时和同排按钮一样，悬停时字变红。写在 .btn.ghost:hover 之后，同等优先级靠后的赢 */
+.btn.danger:hover { color: var(--bad); }
+.btn.sm { min-height: var(--control-h-sm); padding: 4px var(--control-px-sm); font-size: var(--control-fs-sm); border-radius: var(--control-r-sm); }
+.btn.lg { min-height: var(--control-h-lg); padding: 4px var(--control-px-lg); font-size: var(--control-fs-lg); border-radius: var(--control-r-lg); gap: 8px; }
+/* 按钮里的图标跟档走（经 band-design 的 Icon 时尺寸由它给，这里兜住直接放的 svg） */
+.btn > svg { flex: none; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; }
+/* 按钮组 / 拆分按钮：一块底，段与段之间一道短竖线（控件高的一半），默认次要；悬停只亮那一段，两侧竖线隐去。
+   子按钮写普通 .btn（同档加 .sm / .lg，组上也加同一个档）。容器是普通 <span>，不挂 role="group"（Biome 的 useSemanticElements
+   会要求改成 <fieldset>）；读屏靠每一段自己的名字：下拉那段写 aria-label（如「更多添加方式」）和 aria-haspopup="menu"。
+   不用 gap 贴两颗按钮、不用 opacity 做悬停：缝里会透出页面底色。墨色只给一页唯一的关键动作（.btn-group.primary），
+   幽灵用在页头一排（.btn-group.ghost）。*/
+.btn-group { --btn-group-r: var(--control-r-md); position: relative; display: inline-flex; align-items: stretch; vertical-align: middle; border-radius: var(--btn-group-r); background: var(--fill-2); }
+.btn-group.sm { --btn-group-r: var(--control-r-sm); }
+.btn-group.lg { --btn-group-r: var(--control-r-lg); }
+.btn-group > .btn { position: relative; background: none; border-radius: 0; }
+.btn-group > .btn:first-child { border-start-start-radius: var(--btn-group-r); border-end-start-radius: var(--btn-group-r); }
+.btn-group > .btn:last-child { border-start-end-radius: var(--btn-group-r); border-end-end-radius: var(--btn-group-r); }
+.btn-group > .btn + .btn::before { content: ""; position: absolute; inset-inline-start: -.5px; top: 25%; bottom: 25%; width: 1px; background: var(--rule-strong); transition: opacity var(--sixteenth) var(--ease); pointer-events: none; }
+.btn-group > .btn:hover, .btn-group > .btn[aria-expanded="true"] { background: var(--fill-2); }
+.btn-group > .btn:not([disabled], [aria-disabled="true"]):is(:hover, :focus-visible, [aria-expanded="true"])::before, .btn-group > .btn:not([disabled], [aria-disabled="true"]):is(:hover, :focus-visible, [aria-expanded="true"]) + .btn::before { opacity: 0; }
+.btn-group > .btn:active { transform: none; }
+.btn-group > .btn.more { padding-inline: 8px; color: var(--muted); }
+.btn-group > .btn.more:is(:hover, [aria-expanded="true"]) { color: var(--ink); }
+.btn-group.ghost { background: none; }
+.btn-group.ghost > .btn { color: var(--muted); }
+.btn-group.ghost > .btn:is(:hover, [aria-expanded="true"]) { background: var(--fill); color: var(--ink); }
+.btn-group.primary { background: var(--primary); }
+.btn-group.primary > .btn { color: var(--primary-ink); font-weight: 500; }
+.btn-group.primary > .btn + .btn::before { background: color-mix(in srgb, var(--primary-ink) 30%, transparent); }
+.btn-group.primary > .btn:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--primary-ink) 14%, transparent); }
+.btn-group.primary > .btn.more { color: color-mix(in srgb, var(--primary-ink) 80%, transparent); }
+/* 禁用的一段：沿用 .btn 的 .42 透明度，悬停或开着下拉都不亮、不改字色、不藏分隔线（写在各变体的悬停之后，同特异性靠后的赢） */
+.btn-group > .btn:is([disabled], [aria-disabled="true"]):is(:hover, [aria-expanded="true"]) { background: none; }
+.btn-group:not(.primary) > .btn.more:is([disabled], [aria-disabled="true"]):is(:hover, [aria-expanded="true"]),
+.btn-group.ghost > .btn:is([disabled], [aria-disabled="true"]):is(:hover, [aria-expanded="true"]) { color: var(--muted); }
+
+/* chips: a dot + word; colour = meaning */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-meta); padding: 1px 8px; border-radius: 999px; white-space: nowrap; background: var(--idle-soft); color: var(--idle); line-height: 1.6; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.plain::before { display: none; }
+.s-approved, .s-resolved, .s-done { background: var(--ok-soft); color: var(--ok); }
+.s-in_review, .s-open, .s-stale { background: var(--warn-soft); color: var(--warn); }
+.s-ready, .s-queued, .s-running { background: var(--accent-soft); color: var(--accent-text); }
+.s-running::before { animation: band-pulse var(--beat) ease-in-out infinite alternate; }
+.s-awaiting { background: var(--wait-soft); color: var(--wait); }
+.s-failed { background: var(--bad-soft); color: var(--bad); }
+.s-blocked { background: var(--idle-soft); color: var(--idle); }
+
+/* avatars */
+/* member hue comes from --av1..5 (Avatar picks one); the fallback keeps an unset avatar readable in both themes */
+.av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--av3); color: #fff; font-size: 11.5px; font-weight: 600; line-height: 1; flex: none; user-select: none; }
+.av.sm { width: 20px; height: 20px; font-size: 10.5px; }
+.av.xs { width: 16px; height: 16px; font-size: 9.5px; }
+/* the agent is the blue note head from the mark (Rondo), never a face */
+.av.bot { background: var(--accent-soft); color: var(--accent-text); }
+.av.bot > svg { width: 72%; height: 72%; fill: currentColor; }
+
+/* icons (Icon wrapper → lucide or Band icons): never shrink in a flex row; inside running text sit on the text's centre, not its baseline */
+:where(svg.lucide) { flex: none; vertical-align: -.2em; }
+/* status glyphs: 16px, the first thing an eye reads on a row.
+   Shapes are the Band icons (24 grid, lucide standard), the same paths as packages/design band-icons.ts, except .seen (lucide check) and .queued (lucide circle-dashed), which are the lucide paths verbatim (ISC, see THIRD_PARTY_NOTICES.md) —
+   drawn as a mask on ::after so the state colour comes from a token and ::before stays free for the bgwork dot. */
+.glyph { position: relative; display: inline-block; width: 16px; height: 16px; flex: none; }
+/* working = meter: three solid bars on the 24 grid (x 2 / 9.7 / 17.4, width 4.6, rows 2–22), rising with the bar */
+.glyph.working { --c: var(--ink); box-sizing: border-box; padding: 1.333px;
+  background: linear-gradient(var(--c), var(--c)) 0 100% / 3.067px 45% no-repeat content-box, linear-gradient(var(--c), var(--c)) 5.133px 100% / 3.067px 90% no-repeat content-box, linear-gradient(var(--c), var(--c)) 10.267px 100% / 3.067px 60% no-repeat content-box;
+  animation: band-meter-glyph var(--bar) ease-in-out infinite; }
+.ev.run > i { --c: var(--ink);
+  background: linear-gradient(var(--c), var(--c)) 1.5px 100% / 3px 45% no-repeat, linear-gradient(var(--c), var(--c)) 6.5px 100% / 3px 90% no-repeat, linear-gradient(var(--c), var(--c)) 11.5px 100% / 3px 60% no-repeat;
+  animation: band-meter var(--bar) ease-in-out infinite; }
+.glyph:is(.needs, .new, .done, .seen, .waiting, .queued, .failed)::after { content: ""; position: absolute; inset: 0; background: var(--glyph-c); -webkit-mask: var(--glyph-m) center / 100% 100% no-repeat; mask: var(--glyph-m) center / 100% 100% no-repeat; }
+.glyph.needs { --glyph-c: var(--warn); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M1.5 16.5C1.5 9.6 6.2 4.5 12 4.5s10.5 5.1 10.5 12c-1.4-4.6-5.4-8.6-10.5-8.6S2.9 11.9 1.5 16.5Z' fill='%23000' stroke='none'/><circle cx='12' cy='15.6' r='2.7' fill='%23000' stroke='none'/></svg>"); } /* fermata: hold here until you give the cue */
+.glyph.new { --glyph-c: var(--accent); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='5' fill='%23000' stroke='none'/></svg>"); }
+.glyph.done { --glyph-c: var(--ink); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><mask id='k'><circle cx='12' cy='12' r='10' fill='%23fff' stroke='none'/><path d='m7.8 12.4 2.9 2.9 5.6-6' stroke='%23000'/></mask><circle cx='12' cy='12' r='10' fill='%23000' stroke='none' mask='url(%23k)'/></svg>"); } /* terminal: solid disc, check knocked out */
+.glyph.seen { --glyph-c: var(--muted); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>"); }
+.glyph.waiting { --glyph-c: var(--wait); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='3.6' fill='%23000' stroke='none'/></svg>"); }
+.glyph.queued { --glyph-c: var(--muted); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><path d='M10.1 2.182a10 10 0 0 1 3.8 0'/><path d='M13.9 21.818a10 10 0 0 1-3.8 0'/><path d='M17.609 3.721a10 10 0 0 1 2.69 2.7'/><path d='M2.182 13.9a10 10 0 0 1 0-3.8'/><path d='M20.279 17.609a10 10 0 0 1-2.7 2.69'/><path d='M21.818 10.1a10 10 0 0 1 0 3.8'/><path d='M3.721 6.391a10 10 0 0 1 2.7-2.69'/><path d='M6.391 20.279a10 10 0 0 1-2.69-2.7'/></svg>"); }
+.glyph.failed { --glyph-c: var(--bad); --glyph-m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'><mask id='k'><circle cx='12' cy='12' r='10' fill='%23fff' stroke='none'/><path d='M12 7v6.2M12 17h.01' stroke='%23000'/></mask><circle cx='12' cy='12' r='10' fill='%23000' stroke='none' mask='url(%23k)'/></svg>"); } /* terminal: solid disc, mark knocked out */
+.glyph.bgwork::before { content: ""; position: absolute; top: -3px; right: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 1.5px var(--side-solid); }
+@keyframes band-spin { to { transform: rotate(360deg); } }
+@keyframes band-pulse { to { opacity: .25; } }
+@keyframes band-meter-glyph { 0%, 100% { background-size: 3.067px 45%, 3.067px 90%, 3.067px 60%; } 25% { background-size: 3.067px 90%, 3.067px 40%, 3.067px 80%; } 50% { background-size: 3.067px 60%, 3.067px 75%, 3.067px 35%; } 75% { background-size: 3.067px 80%, 3.067px 50%, 3.067px 95%; } }
+@keyframes band-meter { 0%, 100% { background-size: 3px 45%, 3px 90%, 3px 60%; } 25% { background-size: 3px 90%, 3px 40%, 3px 80%; } 50% { background-size: 3px 60%, 3px 75%, 3px 35%; } 75% { background-size: 3px 80%, 3px 50%, 3px 95%; } }
+@media (prefers-reduced-motion: reduce) { .glyph.working, .ev.run > i, .s-running::before, .tuning circle, .rehearsal .head { animation: none !important; } }
+
+/* shell: the sidebar has no fill of its own — it sits on the same ground that frames the main panel,
+   so the rounded main panel is the only shape on the page (a filled sidebar leaves square wedges at its corners) */
+.shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 0; }
+.side { background: none; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.side-top { display: flex; align-items: center; gap: 8px; padding: 14px 14px 8px 18px; }
+.side-top .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: var(--fs-lead); letter-spacing: .01em; background: none; border: 0; padding: 0; color: var(--ink); }
+.side-top .brand svg { width: auto; height: 21px; }
+.side-top .brand .sub { font-weight: 500; color: var(--muted); }
+/* logo: a bar of score — three beamed notes rising by thirds; middle head = Agent */
+.logo { color: var(--ink); }
+.logo .staff line { stroke: currentColor; stroke-width: 1; opacity: .32; }
+.logo path { fill: currentColor; }
+.logo path.st { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: butt; }
+.logo.compact path.st { stroke-width: 1.75; }
+.logo ellipse { fill: currentColor; }
+.logo ellipse.ag { fill: var(--accent); }
+.logo.inv { color: var(--panel); }
+.logo text.wm { fill: currentColor; font-family: var(--font-wordmark); font-weight: 600; font-size: 25.7px; letter-spacing: -.2px; font-variation-settings: "opsz" 72; }
+.logo text.wm.sans { font-family: var(--font); font-weight: 650; letter-spacing: -.4px; }
+.iconbtn { width: var(--control-h-sm); height: var(--control-h-sm); display: inline-grid; place-items: center; border-radius: var(--control-r-sm); border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; transition: background var(--sixteenth) var(--ease); }
+.iconbtn:hover { background: var(--side-hover); color: var(--ink); }
+/* 图标按钮跟档：缺省 sm；与 md 控件同一行时（弹窗、抽屉页头的关闭）写 .iconbtn.md，一行只用一档 */
+.iconbtn.md { width: var(--control-h-md); height: var(--control-h-md); border-radius: var(--control-r-md); }
+.iconbtn.lg { width: var(--control-h-lg); height: var(--control-h-lg); border-radius: var(--control-r-lg); }
+.iconbtn.lg > svg { width: var(--control-icon-lg); height: var(--control-icon-lg); }
+/* 触屏点击区：可见尺寸跟档走，手指的 44 靠透明命中区补。
+   只往上下扩：左右扩会盖住紧挨着的按钮（拆分按钮的两段、版本翻页旁的历史键只隔 4px），后画的那颗抢走点按。
+   全用 :where（特异度 0）：组件自己写的 position 照旧赢；组件给这些控件另写 ::after 时，要自己重置 inset、min-height、transform
+   （项目页文件夹页签的外凹角就是这样写的），否则触屏下会被拉成 44 高、上移半截。
+   横向滚动的条（overflow-x: auto）要同时写 overflow-y: hidden，否则命中区会让它能上下滚几像素。
+   .tabs 不在内：文件页签这类标签条会折成两行、行距只有 2px，上下扩会让第二行盖住第一行的下沿 */
+@media (pointer: coarse) {
+  :where(.btn, .iconbtn, .seg button) { position: relative; }
+  :where(.btn, .iconbtn, .seg button)::after { content: ""; position: absolute; inset: 50% 0 auto; min-height: 44px; transform: translateY(-50%); }
+}
+.side-scroll { overflow: auto; overscroll-behavior: contain; padding: 4px 10px 12px; display: grid; gap: 14px; align-content: start; }
+.sgroup { display: grid; gap: 1px; }
+.sgroup-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 10px 4px; font-size: var(--fs-meta); color: var(--muted); font-weight: 600; }
+.sgroup-h .n { margin-left: 5px; font-weight: 400; }
+.sgroup-h .needs { color: var(--warn); font-weight: 400; }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; border: 0; background: none; width: 100%; text-align: left; color: var(--ink); font-size: var(--fs-body); text-decoration: none; transition: background var(--sixteenth) var(--ease), box-shadow var(--sixteenth) var(--ease); }
+.srow:hover { background: var(--side-hover); }
+/* 当前项是一层浅填充，不是浮起的白卡：侧栏与内容区之间只差一档明度，白卡在近白的侧栏上分不出层次 */
+.srow[aria-current="page"] { background: var(--fill-2); }
+.srow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srow.unread .nm { font-weight: 650; }
+.srow .tm { font-size: var(--fs-dense); color: var(--muted); font-variant-numeric: tabular-nums; }
+.side-nav { display: grid; gap: 1px; }
+.side-nav .srow { grid-template-columns: 18px minmax(0, 1fr) auto; color: var(--muted); font-size: var(--fs-row); }
+.side-nav .srow .ic { color: var(--muted); text-align: center; font-size: var(--fs-body); }
+.side-nav .srow .count { font-variant-numeric: tabular-nums; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn); color: var(--panel); font-size: var(--fs-badge); line-height: 18px; text-align: center; font-weight: 600; }
+.side-foot { padding: 10px 18px 14px; font-size: var(--fs-meta); color: var(--muted); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.side-foot .k { display: inline-flex; align-items: center; gap: 6px; }
+.side-foot .k .glyph { transform: scale(.8); }
+.main { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow-card); margin: 10px 10px 10px 0; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.main-h { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px; flex-wrap: wrap; }
+.main-h .t { font-weight: 650; font-size: var(--fs-lead); }
+.main-h .path { font-size: var(--fs-ui); color: var(--muted); font-family: var(--mono); }
+.main-h .state { margin-left: auto; font-size: var(--fs-dense); color: var(--muted); }
+
+/* agent stream: monospace, one event per line, a dot says how it went */
+.stream { font-family: var(--mono); font-size: var(--fs-ui); line-height: 1.65; display: grid; gap: 10px; color: var(--ink); }
+.ev { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: start; min-width: 0; }
+.ev > i { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--ok); justify-self: center; }
+.ev.run > i { width: 14px; height: 12px; margin-top: 5px; border-radius: 0; background-size: 2.5px 45%, 2.5px 90%, 2.5px 60%; background-position: 1px 100%, 5.75px 100%, 10.5px 100%; justify-self: start; }
+.ev.todo > i { background: none; border: 1.5px solid var(--rule); }
+.ev.ask > i { background: var(--warn); }
+.ev.fail > i { background: var(--bad); }
+.ev.note > i, .ev.prompt > i { background: none; width: auto; height: auto; margin: 0; color: var(--muted); font-style: normal; }
+.ev.note > i::before { content: "✻"; }
+.ev.prompt > i::before { content: "›"; color: var(--ink); }
+.ev.note, .ev.todo { color: var(--muted); }
+.ev b { font-weight: 600; }
+.ev .arg { color: var(--muted); }
+.ev .sub { color: var(--muted); padding-left: 2px; overflow-wrap: anywhere; }
+.ev .sub::before { content: "└ "; }
+.ev .say { font-family: var(--font); font-size: var(--fs-row); color: var(--ink); line-height: 1.6; }
+.ev .who { color: var(--muted); font-weight: 400; }
+
+/* popover (comment composer / thread on an element) */
+.pop { background: var(--panel); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: 12px; display: grid; gap: 9px; width: min(340px, calc(100vw - 16px)); }
+.pop-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--fs-dense); color: var(--muted); }
+.pop .x { background: none; border: 0; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 4px; border-radius: 5px; }
+.pop .x:hover { background: var(--sunk); color: var(--ink); }
+.pop textarea { width: 100%; background: none; border: 0; padding: 2px 0; resize: none; font: inherit; font-size: var(--fs-body); line-height: 1.55; color: var(--ink); min-height: 3.2em; field-sizing: content; max-height: 200px; }
+.pop textarea:focus { outline: none; }
+.pop textarea::placeholder { color: var(--muted); }
+/* a standalone field (not inside a bordered container) gets the ring */
+.field { box-sizing: border-box; width: 100%; background: var(--panel); border: 0; box-shadow: inset 0 0 0 1px var(--control-edge); border-radius: var(--control-r-md); padding: 8px var(--control-px-md); font: inherit; font-size: var(--control-fs-md); color: var(--ink); transition: box-shadow var(--sixteenth) var(--ease); }
+.field:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.field:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+/* 输入框的状态：占位、不可编辑、取值被拒；用那一圈区分，文字保持可读 */
+.field::placeholder { color: var(--muted); }
+/* 只读（readonly）：能聚焦、能选中复制，字保持 --ink；浅沉底加 --rule 圈，与禁用的淡字区分。
+   焦点给回蓝圈：只读没有光标，焦点不能只靠静止那一圈。写在禁用之前：同时带 readonly 与 disabled 时按禁用画。 */
+.field[readonly] { background-color: var(--sunk); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); cursor: default; }
+.field[readonly]:hover { box-shadow: inset 0 0 0 1px var(--rule); }
+.field[readonly]:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+.field:disabled, .field[aria-disabled="true"] { background-color: var(--sunk); color: var(--muted); box-shadow: inset 0 0 0 1px var(--rule); cursor: not-allowed; }
+.field[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--bad); }
+.field[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 3px var(--bad-soft); }
+/* 只读又出错：出错的红圈压过只读的浅圈（只读的 :hover 比这一条特异性高，单独写一遍） */
+.field[readonly][aria-invalid="true"], .field[readonly][aria-invalid="true"]:hover { box-shadow: inset 0 0 0 1px var(--bad); }
+.field[readonly][aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 3px var(--bad-soft); }
+/* 单行输入与下拉定高 md；多行（textarea）照内容长，.bare 跟着所在的容器 */
+:where(input, select:not([multiple], [size])).field:not(.bare) { height: var(--control-h-md); padding-block: 0; }
+textarea.field { resize: vertical; line-height: 1.55; min-height: 4.2em; }
+/* 支持按内容长高的浏览器里随输入长高，不再给拖拽手柄 */
+@supports (field-sizing: content) { textarea.field { field-sizing: content; max-height: 240px; resize: none; } }
+input.field[type="number"] { font-variant-numeric: tabular-nums; }
+/* 容器专为输入存在（评论弹层、发送框、回复框、下拉里的搜索框）：圈归容器，输入不画；出错是一条红底线 */
+.field.bare { background: none; box-shadow: none; border-radius: 0; padding: 2px 0; }
+.field.bare:hover, .field.bare:focus { background: none; box-shadow: none; }
+.field.bare:disabled, .field.bare[aria-disabled="true"] { background-color: var(--sunk); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.field.bare[aria-invalid="true"], .field.bare[aria-invalid="true"]:focus { box-shadow: inset 0 -2px 0 var(--bad); }
+/* 组合输入的宿主：容器挂 .field-host，键盘焦点由它表示一次（里面的输入自己不画圈）。
+   只管文本类输入：复选框、单选、文件、滑杆、颜色、按钮型 input 与按钮 / 链接聚焦不亮整块。
+   插件样式不另写焦点圈 */
+.field-host:has(:is(input:where(:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="image"], [type="button"], [type="submit"], [type="reset"])), textarea, select):focus-visible) { outline: 1px solid var(--rule-strong); outline-offset: -1px; }
+/* 多字段容器（卡片、对话框里的表单）：浅底加底线，不闭合；底线用 --muted，--control-edge 对浅底不到 3:1 */
+.field.fill { background-color: var(--fill); box-shadow: inset 0 -1px 0 var(--muted); border-radius: var(--r) var(--r) 0 0; }
+.field.fill:hover { background-color: var(--fill-2); box-shadow: inset 0 -1px 0 var(--ink); }
+.field.fill:focus { box-shadow: inset 0 -2px 0 var(--accent); }
+.field.fill:disabled { background-color: var(--fill); box-shadow: none; }
+.field.fill[aria-invalid="true"], .field.fill[aria-invalid="true"]:focus { box-shadow: inset 0 -2px 0 var(--bad); }
+/* 只读的卡内表单：浅沉底 + --rule 底线，和可编辑的那格分得开；禁用与出错按下面前几条压过它。
+   .field.bare 的只读不用另写：它本来就不画圈，字色与 cursor 走 .field[readonly] 的默认；插件自己写了
+   只读规则的以插件为准（memory 的只读编辑器就是一例），禁用与出错由 bare 那几条盖。
+   之后所有组合都排在这里，顺序即优先级（同类规则里后写的赢）。 */
+.field.fill[readonly] { background-color: var(--sunk); color: var(--ink); box-shadow: inset 0 -1px 0 var(--rule); }
+.field.fill[readonly]:hover { background-color: var(--sunk); box-shadow: inset 0 -1px 0 var(--rule); }
+.field.fill[readonly]:focus { box-shadow: inset 0 -2px 0 var(--accent), 0 0 0 3px var(--accent-soft); }
+.field.fill[readonly]:disabled, .field.fill[readonly][aria-disabled="true"],
+.field.fill[readonly]:disabled:hover, .field.fill[readonly][aria-disabled="true"]:hover { background-color: var(--fill); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.field.fill[readonly][aria-invalid="true"], .field.fill[readonly][aria-invalid="true"]:focus { box-shadow: inset 0 -2px 0 var(--bad); }
+/* 前后缀的组合输入：容器同时挂 .field-group 与 .field-host（焦点归它一次），圈画在容器上，里面的输入用 .field.bare；
+   前缀 / 后缀是 .field-affix。出错时红圈归容器：容器写 data-invalid="true"，或者里面的输入按全站一贯写法写
+   aria-invalid="true"（两种都认出红圈，后者免得调用方漏写容器那半）；红圈在容器上，里面的 .bare 不再画自己的底线 */
+.field-group { box-sizing: border-box; min-height: var(--control-h-md); display: flex; align-items: center; gap: 6px; background: var(--panel); border-radius: var(--control-r-md); box-shadow: inset 0 0 0 1px var(--control-edge); transition: box-shadow var(--sixteenth) var(--ease); }
+.field-group:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.field-group.field-host:focus-within { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+.field-group[data-invalid="true"], .field-group:has(> .field[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--bad); }
+.field-group[data-invalid="true"].field-host:focus-within, .field-group:has(> .field[aria-invalid="true"]).field-host:focus-within { outline: none; box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 3px var(--bad-soft); }
+.field-group > .field { flex: 1; min-width: 0; }
+.field-group > .field.bare { padding: 6px 2px; }
+.field-group > .field-affix { color: var(--muted); font-family: var(--mono); font-size: var(--fs-meta); white-space: nowrap; }
+.field-group > .field-affix:first-child { padding-left: 10px; }
+.field-group > .field-affix:last-child { padding-right: 10px; }
+.field-group .field.bare[aria-invalid="true"], .field-group .field.bare[aria-invalid="true"]:focus { box-shadow: none; }
+/* 内嵌动作（清除、复制、显示密码）：包在 .field-inline 里，按钮浮在输入框右内侧；输入自己留着 .field 的圈与焦点。
+   预留宽度按 --fs-meta 12px 实测：「×」约 18px、「复制」「显示」这类两个汉字约 34px，默认 40px 够；两个动作 84px。
+   四个汉字（「显示密码」）约 58px 放不下：在 .field-inline 自己或它的外层写 --field-acts-w（64px 起）。
+   自己的缺省值放另一个变量，别写 --field-acts-w 本身——自定义属性一旦在元素上声明，祖先传下来的就进不来 */
+.field-inline { --field-acts-default: 40px; position: relative; display: flex; align-items: center; }
+.field-inline:has(.field-act + .field-act) { --field-acts-default: 84px; }
+.field-inline > .field { padding-right: var(--field-acts-w, var(--field-acts-default)); }
+.field-acts { position: absolute; right: 5px; display: flex; gap: 1px; }
+.field-act { border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-meta); border-radius: 5px; padding: 2px 5px; line-height: 1.5; }
+.field-act:hover { background: var(--fill); color: var(--ink); }
+.field-act:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* 输入框下面一行：提示、出错、计数。计数靠右，超了写 .over */
+.field-note { display: flex; align-items: center; gap: 6px; margin: 0; min-height: 16px; font-size: var(--fs-badge); color: var(--muted); }
+.field-note.err { color: var(--bad); }
+.field-count { font-family: var(--mono); white-space: nowrap; }
+.field-note > .field-count { margin-left: auto; }
+.field-count.over { color: var(--bad); }
+
+/* composer — the one closed shape on the home page */
+.composer { background: var(--panel); border-radius: 20px; box-shadow: var(--shadow-float); display: grid; transition: box-shadow var(--sixteenth) var(--ease); }
+.composer:hover { box-shadow: var(--shadow-float-hover); }
+.composer:focus-within { box-shadow: var(--shadow-float-focus); }
+/* 例外只有一个：底栏弹出的浮层里有挂了 `.field-host` 的输入（首页工坊菜单的搜索框），焦点进了浮层时归它
+   （`.field-host` 那条 `--rule-strong` 描边），发送框回到静止那一档、不亮蓝圈，避免两处同时高亮。
+   一条就够：下拉一打开焦点就在它的搜索框里（blur 即关），指针停在下拉上时也必定是这个状态，所以不用再给
+   `:hover` 写第二条让位规则。
+   条件写在 `:where()` 里：整条保持 (0,2,0)，排在基础规则之后靠顺序赢；仍低于插件用两个类写的 `.composer`
+   规则（评论弹层的 `box-shadow: none` 是 (0,3,0)；把条件写死会抬到 (0,4,0) 把它盖掉） */
+/* 同一条「最里面那一处亮」：焦点在底栏的按钮上（去向、模型、「+」、发送，键盘 Tab 过去），按钮自己亮焦点环，
+   框不跟着亮——框的焦点圈只表示「正在这里打字」。 */
+.composer:focus-within:where(:has(.field-host:focus-within), :not(:has(:is(textarea, input):focus))) { box-shadow: var(--shadow-float); }
+.composer textarea { border: 0; outline: none; background: none; resize: none; font: inherit; font-size: var(--fs-lead); line-height: 1.6; color: var(--ink); padding: 14px 18px 2px; min-height: 3.4em; max-height: 240px; field-sizing: content; }
+.composer textarea::placeholder { color: var(--muted); }
+/* 发送框放进一张挂了 .field-host 的卡（评论框、反馈面板这类浮起的卡）：卡是唯一一圈（DESIGN「边界：最多一圈」），
+   框不画自己的投影圈与底，焦点由卡的 .field-host 表示；官方插件与工坊插件同一条规则，不各自覆盖 */
+.field-host .composer, .field-host .composer:hover, .field-host .composer:focus-within { box-shadow: none; background: none; }
+.composer-bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px 8px 10px; flex-wrap: wrap; }
+.composer-bar .grow { flex: 1; }
+.composer-bar .btn.ghost { padding: 4px 8px; font-size: var(--fs-ui); }
+.send { width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--primary); color: var(--primary-ink); font-size: 16px; line-height: 1; transition: background var(--sixteenth) var(--ease), opacity var(--sixteenth) var(--ease); }
+.send:disabled { background: var(--fill-3); color: var(--muted); }
+
+/* list rows: grouped by a heading and spacing, never by lines or boxes */
+.inbox { display: grid; gap: 2px; margin: 0 -10px; }
+.ib { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; transition: background var(--sixteenth) var(--ease); }
+.ib:hover { background: var(--fill); }
+.ib-m { min-width: 0; display: grid; gap: 2px; }
+.ib-t { font-weight: 600; font-size: var(--fs-body); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ib-d { font-size: var(--fs-ui); color: var(--muted); }
+.ib .tm { font-size: var(--fs-meta); color: var(--muted); }
+.inbox.quiet .ib-t { font-weight: 500; }
+.tag { font-size: var(--fs-caption); font-weight: 500; color: var(--muted); background: var(--fill-2); border-radius: 5px; padding: 0 6px; line-height: 1.6; }
+@media (max-width: 640px) { .ib { grid-template-columns: 16px minmax(0, 1fr) auto; } .ib .btn { grid-column: 2 / -1; justify-self: start; } }
+.qrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.qfor { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-ui); color: var(--muted); cursor: pointer; user-select: none; }
+.qfor input:where(:not(.checkbox)) { width: 15px; height: 15px; accent-color: var(--ink); margin: 0; }
+.qfor .ag { font-family: var(--mono); font-size: var(--fs-dense); color: var(--accent-text); }
+
+/* pins on the artifact */
+/* pins are rehearsal marks: boxed numbers you can point at ("from 3") */
+.pin { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; font-size: var(--fs-badge); font-weight: 700; display: inline-grid; place-items: center; border: 2px solid var(--panel); line-height: 1; font-family: var(--font); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); }
+.pin.draft { background: var(--ink); color: var(--panel); }
+.pin.open { background: var(--warn); color: var(--panel); }
+.pin.awaiting { background: var(--wait); color: var(--panel); }
+.pin.queued, .pin.running { background: var(--accent); color: var(--accent-ink); }
+.pin.resolved { background: var(--ok); color: var(--panel); }
+
+/* mentions */
+.mention { display: grid; border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-pop); overflow: hidden; padding: 4px; }
+.mention button { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 8px; background: none; border: 0; border-radius: 7px; text-align: left; font-size: var(--fs-ui); color: var(--ink); }
+.mention button[aria-selected="true"] { background: var(--sunk); }
+.mention button .d { color: var(--muted); font-size: var(--fs-meta); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mention .hint, .mention .sep { font-size: var(--fs-caption); color: var(--muted); padding: 4px 8px 2px; }
+.at { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px 0 2px; border-radius: 10px; background: var(--sunk); color: var(--ink); font-weight: 500; vertical-align: 1px; }
+.at .av { width: 16px; height: 16px; font-size: 9.5px; }
+.at.agent { padding: 0 6px; background: var(--accent-soft); color: var(--accent-text); font-family: var(--mono); font-size: .92em; font-weight: 500; }
+
+/* queue */
+.qlist { display: grid; gap: 2px; }
+.qitem { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--fs-dense); padding: 5px 8px; border-radius: 7px; }
+.qitem.now { background: var(--sunk); }
+.qitem .qn { font-family: var(--mono); color: var(--muted); text-align: center; display: grid; place-items: center; }
+.qitem .qt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* thread + receipt */
+.thread { border-radius: var(--r-lg); padding: 10px 12px; display: grid; gap: 7px; background: var(--panel); box-shadow: var(--shadow-card); }
+.thread .th { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-meta); }
+.thread .num { font-family: var(--mono); color: var(--muted); }
+.anchor-chip { font-size: var(--fs-caption); padding: 1px 7px; border-radius: 5px; background: var(--sunk); color: var(--muted); border: 0; }
+.receipt { font-size: var(--fs-ui); padding: 8px 10px; border-radius: var(--r); background: var(--sunk); display: grid; gap: 4px; }
+.receipt .rh { font-family: var(--mono); font-size: var(--fs-meta); color: var(--ok); }
+.receipt .files { font-family: var(--mono); font-size: var(--fs-caption); color: var(--muted); }
+
+/* tuning: the logo staff, notes stepping on the beat — page / sandbox start */
+.tuning { display: inline-grid; justify-items: center; gap: 10px; color: var(--muted); font-size: var(--fs-ui); }
+.tuning svg { width: 80px; height: 55px; overflow: visible; }
+.tuning line { stroke: var(--muted); stroke-opacity: .55; stroke-width: 1.2; }
+.tuning circle { transform-box: fill-box; transform-origin: center; animation: band-step var(--bar) ease-in-out infinite; }
+.tuning circle:nth-of-type(2) { animation-delay: var(--beat); }
+.tuning circle:nth-of-type(3) { animation-delay: calc(var(--beat) * 2); }
+@keyframes band-step { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-9px); } }
+
+/* rehearsal: first version on its way — Rondo's blue note head hops across four notes, one per beat, a bar a loop.
+   `data-still` (set from prefers-reduced-motion at render) or the media query below stops it */
+.rehearsal { width: 88px; height: 55px; overflow: visible; }
+.rehearsal line { stroke: var(--muted); stroke-opacity: .55; stroke-width: 1.2; }
+.rehearsal .note { fill: var(--rule-strong); }
+.rehearsal .head { fill: var(--accent); animation: band-rehearse var(--bar) var(--ease) infinite; }
+.rehearsal[data-still] .head { animation: none; }
+@keyframes band-rehearse {
+  0%, 15% { transform: translate(0, 0); } 20% { transform: translate(10px, -18px); }
+  25%, 40% { transform: translate(20px, -10px); } 45% { transform: translate(30px, -16px); }
+  50%, 65% { transform: translate(40px, -5px); } 70% { transform: translate(50px, -20px); }
+  75%, 90% { transform: translate(60px, -15px); } 95% { transform: translate(30px, -24px); } 100% { transform: translate(0, 0); } }
+
+/* rest: empty state — a whole rest hanging from the staff */
+.rest { display: grid; justify-items: center; gap: 10px; color: var(--muted); font-size: var(--fs-ui); text-align: center; }
+.rest i { width: 64px; height: 20px; position: relative; background: linear-gradient(var(--rule), var(--rule)) 0 4px / 100% 1px no-repeat, linear-gradient(var(--rule), var(--rule)) 0 11px / 100% 1px no-repeat, linear-gradient(var(--rule), var(--rule)) 0 18px / 100% 1px no-repeat; }
+.rest i::after { content: ""; position: absolute; left: 25px; top: 4px; width: 14px; height: 5px; background: var(--muted); }
+
+/* ===== 表单控件 =====
+   只用 token 画，深色模式与主题跟着变。一个尺寸（16px），焦点环与 .btn 同一圈。
+   「开」的颜色是 --control（缺省 --primary 墨色），外层可以换色，例如选项块里用 Agent 蓝。
+   直接写在元素上：<input type="checkbox" class="checkbox">、<input type="radio" class="radio">、
+   <input type="checkbox" role="switch" class="switch">、<select class="select">；控件加文字包在 <label class="choice"> 里。 */
+.checkbox, .radio, .switch { appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer; vertical-align: -3px; background-color: var(--panel); background-repeat: no-repeat; box-shadow: inset 0 0 0 1px var(--control-edge); transition: background-color var(--sixteenth) var(--ease), background-position var(--sixteenth) var(--ease), box-shadow var(--sixteenth) var(--ease); }
+/* 开关的圆钮是滑块：位置与大小走「位移与滑块」那一档（`--eighth` + `--ease-spring`），颜色走悬停那一档。
+   圆钮画在背景渐变里，渐变本身不能插值：半径与颜色注册成属性才过渡得了，不然拨一下圆钮一帧换大小 */
+@property --switch-r { syntax: "<length>"; inherits: false; initial-value: 4.25px; }
+@property --switch-thumb { syntax: "<color>"; inherits: false; initial-value: transparent; }
+.checkbox:hover:where(:not(:checked, :indeterminate, :disabled)), .radio:hover:where(:not(:checked, :disabled)) { box-shadow: inset 0 0 0 1px var(--muted); }
+.checkbox:focus-visible, .radio:focus-visible, .switch:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--control-edge), var(--focus-ring); }
+.checkbox:disabled, .radio:disabled, .switch:disabled { opacity: .42; cursor: not-allowed; }
+/* 复选框：圆角方块；勾是两段渐变画的笔画，颜色取 --control-ink */
+.checkbox { width: 16px; height: 16px; border-radius: 4.5px; }
+.checkbox:checked, .checkbox:indeterminate { background-color: var(--control, var(--primary)); box-shadow: none; }
+.checkbox:checked {
+  background-image: linear-gradient(45deg, transparent calc(50% - .9px), var(--control-ink, var(--primary-ink)) calc(50% - .9px) calc(50% + .9px), transparent calc(50% + .9px)), linear-gradient(135deg, transparent calc(50% - .9px), var(--control-ink, var(--primary-ink)) calc(50% - .9px) calc(50% + .9px), transparent calc(50% + .9px));
+  background-size: 4.6px 4.6px, 7px 7px; background-position: 3.4px 7.1px, 6.1px 4.7px; }
+.checkbox:indeterminate { background-image: linear-gradient(var(--control-ink, var(--primary-ink)), var(--control-ink, var(--primary-ink))); background-size: 8px 1.75px; background-position: center; }
+.checkbox:checked:focus-visible, .checkbox:indeterminate:focus-visible, .radio:checked:focus-visible, .switch:checked:focus-visible { box-shadow: var(--focus-ring); }
+/* 单选：一个圈；选中 = 填满，中间一个点 */
+.radio { width: 16px; height: 16px; border-radius: 50%; }
+.radio:checked { box-shadow: none; background-image: radial-gradient(circle, var(--control-ink, var(--primary-ink)) 0 2.6px, var(--control, var(--primary)) 3.1px); }
+/* 开关：拨了就生效的一项设置（「挑几项」用复选框）。
+   关 = 描边的轨道加灰色小圆钮；开 = 填色的轨道加满尺寸的圆钮：两种主题里「开」都显得更满 */
+.switch { width: 28px; height: 16px; border-radius: 999px; --switch-r: 4.25px; --switch-thumb: var(--muted);
+  background-image: radial-gradient(circle 8px, var(--switch-thumb) var(--switch-r), transparent calc(var(--switch-r) + 0.5px));
+  background-size: 16px 16px; background-position: 0 50%;
+  transition: background-color var(--sixteenth) var(--ease), background-position var(--eighth) var(--ease-spring), box-shadow var(--sixteenth) var(--ease), --switch-r var(--eighth) var(--ease-spring), --switch-thumb var(--sixteenth) var(--ease); }
+.switch:hover:where(:not(:checked, :disabled)) { box-shadow: inset 0 0 0 1px var(--muted); }
+.switch:checked { background-color: var(--control, var(--primary)); background-position: 12px 50%; box-shadow: none;
+  --switch-r: 5.75px; --switch-thumb: var(--control-ink, var(--primary-ink)); }
+.switch:checked:hover:where(:not(:disabled)) { opacity: .88; }
+/* 出错：放在选中规则之后，勾上了也看得见红圈 */
+.checkbox[aria-invalid="true"], .radio[aria-invalid="true"], .switch[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 1px var(--bad); }
+/* choice：控件加它的文字，整个标签都能点 */
+.choice { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-ui); color: var(--ink); cursor: pointer; user-select: none; line-height: 1.45; }
+.choice.sm { gap: 6px; font-size: var(--fs-meta); color: var(--muted); }
+.choice:has(> :disabled) { color: var(--muted); cursor: not-allowed; }
+/* 下拉：浅底、安静（工具栏、版本栏）；表单里改在 select 上用 .field */
+.select { box-sizing: border-box; height: var(--control-h-md); appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--control-r-md); padding: 0 28px 0 var(--control-px-md); font: inherit; font-size: var(--control-fs-md); line-height: 1; color: var(--ink); min-width: 0; max-width: 100%; cursor: pointer; text-overflow: ellipsis; background-color: var(--fill-2); transition: background-color var(--sixteenth) var(--ease); }
+.select, select.field { background-image: linear-gradient(45deg, transparent calc(50% - .75px), var(--muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)), linear-gradient(-45deg, transparent calc(50% - .75px), var(--muted) calc(50% - .75px) calc(50% + .75px), transparent calc(50% + .75px)); background-size: 5px 5px; background-position: right 14px center, right 9.5px center; background-repeat: no-repeat; }
+select.field { appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer; }
+.select:hover:not(:disabled) { background-color: var(--fill-3); }
+.select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.select:disabled { opacity: .55; cursor: not-allowed; }
+.select.sm { height: var(--control-h-sm); padding: 0 26px 0 var(--control-px-sm); font-size: var(--control-fs-sm); border-radius: var(--control-r-sm); }
+.select option, select.field option { color: var(--ink); background: var(--panel); }
+
+/* 分段控件（几个里选一个，aria-pressed）与标签页（aria-selected） */
+.seg, .tabs { box-sizing: border-box; height: var(--control-h-md); display: inline-flex; gap: 2px; padding: var(--control-inset); border-radius: var(--control-r-md); background: var(--fill-2); justify-self: start; }
+.seg button, .tabs button { height: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; padding: 0 var(--control-px-md); border-radius: calc(var(--control-r-md) - var(--control-inset)); font: inherit; font-size: var(--control-fs-md); line-height: 1; color: var(--muted); white-space: nowrap; cursor: pointer; transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease); }
+.seg button:hover:not(:disabled), .tabs button:hover:not(:disabled) { color: var(--ink); }
+.seg button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(27, 27, 26, .12); }
+.seg button:focus-visible, .tabs button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.seg button:disabled, .tabs button:disabled { opacity: .42; cursor: not-allowed; }
+/* 只有图标的分段：每项是方的 */
+.seg.icon button { width: calc(var(--control-h-md) - 2 * var(--control-inset) + 4px); padding: 0; }
+.seg.sm, .tabs.sm { height: var(--control-h-sm); border-radius: var(--control-r-sm); }
+.seg.sm button, .tabs.sm button { padding: 0 var(--control-px-sm); font-size: var(--control-fs-sm); border-radius: calc(var(--control-r-sm) - var(--control-inset)); }
+.seg.sm.icon button { width: calc(var(--control-h-sm) - 2 * var(--control-inset) + 4px); padding: 0; }
+/* 栏头的标签页（意见 / 动态）：不要底槽，选中的那个垫一块浅底 */
+.tabs.plain { background: none; padding: 0; height: var(--control-h-sm); }
+.tabs.plain button { padding: 0 9px; border-radius: var(--control-r-sm); }
+.tabs.plain button:hover:not(:disabled) { background: var(--fill); }
+.tabs.plain button[aria-selected="true"] { background: var(--fill-2); box-shadow: none; }
+.tabs.plain button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .checkbox, .radio, .switch, .select, .seg button, .tabs button, .field-group { transition: none; } .btn { transition: background var(--sixteenth) var(--ease); } .btn:active { transform: none; } }
+
+/* 只给读屏的文字。统一在这里写这种隐藏：钉在定位祖先或页面的左上角，
+   不写 top / left 会按静态位置落在内容流末尾，祖先都没定位时把整页撑高、能被滚走。 */
+.sr-only { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ===== 中文排版 =====
+ * 三个属性都是渐进增强：浏览器不认就整条丢掉，排版退回原样，不报错。
+ * 范围：Band 自己画的界面。text-autospace 是继承属性，挂 :root 就够——外壳、面板、Markdown 查看器都在同一个文档里，
+ * 不必给查看器单写一条。产物 HTML 在网页查看器的沙箱 iframe 里，是另一个文档，不继承，也不往里注入。 */
+:root { text-autospace: normal; }
+/* pretty 有额外的断行计算，只挂在正文块上，不挂 div / span；:where 不加优先级，各处自己的 text-wrap 照旧能覆盖 */
+:where(p, li, dd, blockquote, figcaption) { text-wrap: pretty; }
+:where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+/* 不拆开：产品名、版本号、「数字 + 单位」包一层 .nowrap，不在中间断行；两段以上的长串别包，会撑出横向滚动 */
+.nowrap { white-space: nowrap; }
+
+/* ===== 无行为组件：徽标、卡片、分隔线、按键、表格、定比例框、进度条、用量条、链接、面包屑 =====
+ * 全是类名组件，没有行为：只用令牌（间距 --space-*、控件高度 --control-h-*、焦点环 --focus-ring），不加 React 包装。 */
+
+/* 徽标：数字或一个点，挂在别的东西旁边（未读数、待办数）。琥珀只给「需要你」的那一种，其余用中性与 Agent 蓝 */
+.badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; box-sizing: border-box; background: var(--fill-3); color: var(--ink); font-size: var(--fs-badge); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge.accent { background: var(--accent-soft); color: var(--accent-text); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.warn { background: var(--warn); color: var(--panel); }
+.badge.dot { min-width: 0; width: 8px; height: 8px; padding: 0; background: var(--accent); }
+.badge.dot.warn { background: var(--warn); }
+.badge.dot.bad { background: var(--bad); }
+
+/* 卡片：一块有边的内容面，里面自己排版。可点的卡片写成 a 或 button 并加 .interactive */
+.surface { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-card); box-sizing: border-box; text-align: left; font: inherit; text-decoration: none; border: 0; }
+.surface.flat { box-shadow: inset 0 0 0 1px var(--rule); }
+.surface.sunk { background: var(--sunk); box-shadow: none; }
+.surface.tight { padding: var(--space-3); gap: var(--space-2); }
+.surface-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-row); font-weight: 600; }
+.surface-t { margin: 0; font-size: var(--fs-row); font-weight: 600; line-height: 1.4; }
+.surface-p { margin: 0; font-size: var(--fs-ui); color: var(--muted); line-height: 1.55; }
+.surface-f { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-meta); color: var(--muted); }
+.surface.interactive { cursor: pointer; transition: box-shadow var(--sixteenth) var(--ease), transform var(--sixteenth) var(--ease); }
+.surface.interactive:hover { box-shadow: var(--shadow-pop); }
+.surface.interactive:active { transform: scale(.995); }
+.surface.interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* 分隔线：横向 hr，或行内竖线；中间可以夹一句字 */
+.divider { display: block; height: var(--hairline); margin: var(--space-3) 0; border: 0; background: var(--rule); }
+.divider.strong { background: var(--rule-strong); }
+.divider.v { display: inline-block; width: var(--hairline); height: 1em; margin: 0 var(--space-2); vertical-align: -.15em; }
+.divider.label { display: flex; align-items: center; gap: var(--space-3); height: auto; background: none; color: var(--muted); font-size: var(--fs-meta); }
+.divider.label::before, .divider.label::after { content: ""; flex: 1; height: var(--hairline); background: var(--rule); }
+
+/* 等宽元素：浏览器给 kbd / pre / samp 的缺省是裸 monospace（Mac 上落到 Courier），放在这里让所有引 components.css 的宿主都接 --mono；组件只写字号 */
+kbd, pre, samp { font-family: var(--mono, monospace); }
+
+/* 按键：快捷键的一个键帽，写在句子里或菜单行尾；组合键并排写几个 */
+.kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; box-sizing: border-box; background: var(--fill-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule), inset 0 -1px 0 var(--rule-strong); font-family: var(--mono); font-size: var(--fs-caption); font-weight: 500; line-height: 1; white-space: nowrap; vertical-align: 1px; }
+
+/* 表格：只管版式。外面包 .tbl-wrap，窄屏横向滚动；数字列加 .num 右对齐等宽数字 */
+.tbl-wrap { overflow-x: auto; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--rule); }
+:where(table).tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-ui); color: var(--ink); }
+:where(table).tbl caption { padding: var(--space-3) var(--space-4) var(--space-2); text-align: left; font-size: var(--fs-meta); color: var(--muted); caption-side: top; }
+:where(table).tbl th, :where(table).tbl td { height: var(--control-h-md); padding: 0 var(--space-4); text-align: left; vertical-align: middle; box-sizing: border-box; }
+:where(table).tbl th { font-size: var(--fs-meta); font-weight: 500; color: var(--muted); white-space: nowrap; background: var(--sunk); }
+:where(table).tbl tbody tr + tr td, :where(table).tbl thead + tbody tr:first-child td { box-shadow: inset 0 var(--hairline) 0 var(--rule); }
+:where(table).tbl tbody tr:hover td { background: var(--fill); }
+:where(table).tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+:where(table).tbl.dense th, :where(table).tbl.dense td { height: var(--control-h-sm); padding: 0 var(--space-3); font-size: var(--fs-dense); }
+
+/* 定比例框：内容按固定宽高比铺满（缩略图、预览、视频占位）；比例用 --ratio 写，缺省 16 / 9 */
+.ratio { position: relative; aspect-ratio: var(--ratio, 16 / 9); overflow: hidden; border-radius: var(--r); background: var(--sunk); box-shadow: inset 0 0 0 1px var(--rule); }
+.ratio > :where(img, video, svg, iframe, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.ratio > :where(.ratio-fill) { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: var(--fs-meta); }
+
+/* 主区白纸：灰底 .band-ground 里只有一张白纸 .band-paper，四边都隔 --sheet-inset。
+   标题行、流程胶囊、提示行都放在纸里：灰底和纸之间不放任何东西，四边才不会被某一行撑得不一样。
+   纸的那圈线画在盒外 1px，落在灰底的内边距里 */
+.band-ground { padding: var(--sheet-inset); background: var(--sunk); }
+.band-paper { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: 10px; background: var(--panel); box-shadow: 0 0 0 1px var(--rule); }
+
+/* 进度条：写在 role="progressbar" 的元素上，值用 --p（0%–100%）；没有值时加 .busy 来回扫 */
+.progress { position: relative; display: block; height: 6px; border-radius: 999px; background: var(--fill-3); overflow: hidden; }
+.progress::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); border-radius: inherit; background: var(--accent); transition: width var(--eighth) var(--ease-enter); }
+.progress.ok::before { background: var(--ok); }
+.progress.warn::before { background: var(--warn); }
+.progress.bad::before { background: var(--bad); }
+.progress.thin { height: 3px; }
+.progress.busy::before { width: 36%; animation: band-progress-busy var(--bar) var(--ease) infinite; }
+@keyframes band-progress-busy { 0% { transform: translateX(-100%); } 100% { transform: translateX(280%); } }
+
+/* 用量条：一行标题与读数 + 进度条 + 一句说明。快满、超了由 .warn / .bad 换色，字同步写出来，不只靠颜色 */
+.usage { display: grid; gap: var(--space-2); font-size: var(--fs-ui); }
+.usage-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.usage-n { font-weight: 500; }
+.usage-v { color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.usage-f { margin: 0; font-size: var(--fs-meta); color: var(--muted); }
+.usage.warn .usage-f { color: var(--warn); }
+.usage.bad .usage-f { color: var(--bad); }
+.usage.warn .progress::before { background: var(--warn); }
+.usage.bad .progress::before { background: var(--bad); }
+
+/* 链接：正文里的跳转；去往站外加 .ext，末尾画一个小箭头。a 以外的元素不要用 */
+.link { color: var(--accent-text); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; border-radius: 3px; transition: text-decoration-color var(--sixteenth) var(--ease); }
+.link:hover { text-decoration-color: currentColor; }
+.link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.link.quiet { color: inherit; text-decoration-color: var(--rule-strong); }
+.link.quiet:hover { text-decoration-color: currentColor; }
+.link.ext::after { content: "↗"; content: "↗" / ""; margin-left: 2px; font-size: .85em; text-decoration: none; display: inline-block; }
+.link[aria-disabled="true"] { color: var(--muted); text-decoration: none; cursor: not-allowed; }
+
+/* 面包屑：<nav class="crumbs"><ol> 里每层一个 li，当前页是最后一项（aria-current="page"，不是链接） */
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-ui); color: var(--muted); }
+.crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.crumbs li + li::before { content: ""; width: 5px; height: 5px; border-top: 1.5px solid var(--rule-strong); border-right: 1.5px solid var(--rule-strong); transform: rotate(45deg); margin-right: 2px; }
+.crumbs a { color: inherit; text-decoration: none; border-radius: 4px; padding: 1px 3px; margin: 0 -3px; }
+.crumbs a:hover { color: var(--ink); background: var(--fill); }
+.crumbs a:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.crumbs [aria-current="page"] { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .surface.interactive, .link, .progress::before { transition: none; } .progress.busy::before { animation: none; width: 36%; } .surface.interactive:active { transform: none; } }
+
+/* 进场工具类：条件挂上的一块用 .band-enter（从下面升上来 + 淡入，--eighth），
+   原地换内容（切标签、切阶段）用 .band-swap（只淡入，--sixteenth，不位移，免得一排内容齐刷刷地跳）。
+   减少动态效果时位移由 --motion-rise 归零，只剩淡入 */
+@keyframes band-enter { from { opacity: 0; transform: translateY(var(--motion-rise)); } }
+@keyframes band-swap { from { opacity: 0; } }
+.band-enter { animation: band-enter var(--eighth) var(--ease) both; }
+.band-swap { animation: band-swap var(--sixteenth) var(--ease) both; }
+
+/* 自己挂载的小弹层（贴着按钮的菜单、评论框这类，没走 Band Design 的 Menu / Popover）：从触发点放大 + 淡入，--sixteenth，
+   和 Menu / Popover 同一档。触发点由各自的 transform-origin 给。减少动态效果时 --motion-zoom 归 1，只剩淡入 */
+@keyframes band-pop { from { opacity: 0; transform: scale(var(--motion-zoom)); } }
+@keyframes band-fade { from { opacity: 0; } }
+/* 原生模态 <dialog>（showModal）：和 Band Design 的 Dialog 同一种进场，纸从下面升上来 + 淡入、遮罩淡入，都是 --eighth。
+   一条规则管所有手写的模态弹窗（删除确认、交付、升级、资料库预览……），不用逐个补；:where 不加优先级，
+   自己写了进场的弹窗（指引谢幕）照它自己的。退场：这些弹窗关了多数随即卸载，要播退场得各自先留住再卸 */
+:where(dialog:modal) { animation: band-enter var(--eighth) var(--ease); }
+:where(dialog:modal)::backdrop { animation: band-fade var(--eighth) var(--ease); }
+
+/* 底部悬浮条：浮在内容区底部正中，放这块内容的主动作（审改动的「编辑」「批准」、
+   起草时的「放弃」「交出」）。浮着不占内容高度，切状态正文不跳。宿主给一个 position 不是 static 的容器（通常是正文卡片外的那层），
+   条就贴在它底边上；窄屏贴右下角。.content-dock-tip 是条上方冒出的一句提示（人想直接改只读的正文时），显隐用 hidden；
+   按钮挂 data-nudge 时亮一下，指给人看该点哪颗。提示多久收起由调用方定（2.5 秒） */
+.content-dock { position: absolute; z-index: 6; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow-pop); white-space: nowrap; animation: band-fade var(--eighth) var(--ease) both; }
+.content-dock > .btn[data-nudge] { background: var(--fill-2); color: var(--ink); }
+.content-dock-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); padding: 6px 10px; border-radius: var(--r); background: var(--primary); color: var(--primary-ink); box-shadow: var(--shadow-pop); font-size: var(--fs-meta); line-height: 1.4; white-space: nowrap; pointer-events: none; animation: band-fade var(--eighth) var(--ease); }
+.content-dock-tip::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--primary); }
+@media (max-width: 599px), (pointer: coarse) {
+  .content-dock { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: none; }
+  .content-dock-tip { left: auto; right: 0; transform: none; }
+  .content-dock-tip::after { left: auto; right: 24px; transform: none; }
+}
+
+/* 触屏档：输入的字不小于 16px，否则 iOS 聚焦时会把整页放大。
+   只往大里取，各组件自己更大的字号（文档正文 18）不受影响；!important 是为了盖过各组件给输入框写的字号 */
+@media (pointer: coarse) {
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select, [contenteditable="true"]) {
+    font-size: max(16px, 1em) !important;
+  }
+}
