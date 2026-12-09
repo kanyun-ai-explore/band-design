@@ -190,15 +190,26 @@ describe("buildReleaseNpmInvocation & registryArgs", () => {
     assert.ok(inv.args.includes(SCOPED_FLAG));
   });
 
-  it("oidc 模式透传 Actions OIDC 环境变量且不注入 authToken", () => {
+  it("oidc 模式透传 Actions OIDC 与 SLSA provenance 元数据，不注入 authToken 或 GITHUB_TOKEN", () => {
     const oidcEnv = {
       PATH: "/usr/bin",
       GITHUB_ACTIONS: "true",
       GITHUB_SERVER_URL: "https://github.com",
       GITHUB_REPOSITORY: "kanyun-ai-explore/band-design",
+      GITHUB_REPOSITORY_ID: "1477741583",
+      GITHUB_REPOSITORY_OWNER: "kanyun-ai-explore",
+      GITHUB_REPOSITORY_OWNER_ID: "327294813",
+      GITHUB_REF: "refs/heads/main",
+      GITHUB_SHA: "4eaa1cda81c4c3ccc0a9e026fecb7dd62619cc73",
+      GITHUB_EVENT_NAME: "workflow_dispatch",
       GITHUB_EVENT_PATH: "/tmp/event.json",
+      GITHUB_WORKFLOW_REF: "kanyun-ai-explore/band-design/.github/workflows/release.yml@refs/heads/main",
+      GITHUB_RUN_ID: "48289777528",
+      GITHUB_RUN_ATTEMPT: "1",
+      RUNNER_ENVIRONMENT: "github-hosted",
       ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.actions.githubusercontent.com",
       ACTIONS_ID_TOKEN_REQUEST_TOKEN: "oidc_req_tok",
+      GITHUB_TOKEN: "ghs_should_not_forward",
       NODE_AUTH_TOKEN: "ignored",
     };
     const inv = buildReleaseNpmInvocation(["publish", "a.tgz", "--provenance"], {
@@ -208,6 +219,13 @@ describe("buildReleaseNpmInvocation & registryArgs", () => {
       env: oidcEnv,
     });
     assert.equal(inv.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN, "oidc_req_tok");
+    assert.equal(inv.env.GITHUB_REF, "refs/heads/main");
+    assert.equal(inv.env.GITHUB_SHA, "4eaa1cda81c4c3ccc0a9e026fecb7dd62619cc73");
+    assert.equal(inv.env.GITHUB_WORKFLOW_REF, oidcEnv.GITHUB_WORKFLOW_REF);
+    assert.equal(inv.env.GITHUB_REPOSITORY_ID, "1477741583");
+    assert.equal(inv.env.GITHUB_RUN_ID, "48289777528");
+    assert.equal(inv.env.GITHUB_RUN_ATTEMPT, "1");
+    assert.equal(inv.env.GITHUB_TOKEN, undefined);
     assert.equal(inv.env["npm_config_//registry.npmjs.org/:_authToken"], undefined);
     assert.throws(
       () =>
