@@ -1,0 +1,172 @@
+/*
+ * Markdown 显示与输入的样式（随模块注入）。类名以 `band-plugin-react-` 为前缀，每条规则最多一个类，
+ * 状态与上下文写进 :where() 或属性选择器；颜色只用 Band Design token。
+ * 输入框的圈归容器：容器挂 `.field-host`（焦点圈在 tokens 里定义一次），里面的文本框写 `.field.bare`，这里不写 :focus。
+ */
+
+/* 显示：外层只挂疏密，不占盒子——宿主的 grid / flex 里孩子仍是宿主的直接孩子（README 与阶段参数回看的版式靠它不变） */
+.band-plugin-react-markdown {
+  display: contents;
+}
+/* 疏密：comment 段距小（评论、对话），document 段距大（说明、记忆）。选择器特异性压到零：宿主自己写的 margin 一律压过它 */
+:where(.band-plugin-react-markdown[data-density="comment"])
+  > :where(p, ul, ol, pre, blockquote, hr, h3, h4, h5, h6, .band-plugin-react-markdown-table) {
+  margin: 0 0 4px;
+}
+:where(.band-plugin-react-markdown[data-density="document"])
+  > :where(p, ul, ol, pre, blockquote, hr, h3, h4, h5, h6, .band-plugin-react-markdown-table) {
+  margin: 0 0 12px;
+}
+/* 最后一块不留下边距；故意比宿主的段距规则具体一级（它们的 margin 写在 p / ul 上，最后一块现在是这层外壳）：段距规则除这一条外特异性为零 */
+.band-plugin-react-markdown[data-density] > :where(:last-child) {
+  margin-bottom: 0;
+}
+.band-plugin-react-markdown :where(h3, h4, h5, h6) {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.band-plugin-react-markdown :where(ul, ol) {
+  padding-left: 1.4em;
+}
+.band-plugin-react-markdown :where(blockquote) {
+  padding-left: 12px;
+  color: var(--muted);
+}
+.band-plugin-react-markdown :where(code) {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+/* 超长代码块在自己的框里横向滚，不撑破宿主（窄屏不出整页横滚）。
+   只截横向的滚动链（overscroll-behavior-x）：写成 overscroll-behavior: contain 会连纵向一起截，
+   这个框纵向没东西可滚，Chrome 照样把滚轮停在它上面，指针落在代码块、表格上时对话滚不动 */
+.band-plugin-react-markdown :where(pre) {
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  background: var(--sunk);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+}
+.band-plugin-react-markdown :where(a) {
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-markdown :where(hr) {
+  border: 0;
+  border-top: var(--hairline) solid var(--rule);
+}
+/* 表格同样在自己的框里横向滚，同样只截横向 */
+.band-plugin-react-markdown-table {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.band-plugin-react-markdown-table :where(table) {
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--r-sm);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-dense);
+}
+.band-plugin-react-markdown-table :where(th, td) {
+  padding: var(--space-1) 10px;
+  border-bottom: var(--hairline) solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.band-plugin-react-markdown-table :where(th) {
+  background: var(--sunk);
+  color: var(--muted);
+  font-weight: 600;
+}
+.band-plugin-react-markdown-table :where(tbody tr:last-child td) {
+  border-bottom: 0;
+}
+
+/* 输入：容器一圈（焦点圈归 .field-host） */
+.band-plugin-react-mdinput {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--control-edge);
+}
+.band-plugin-react-mdinput[data-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+/* fill：卡片、对话框里的表单——与 .field.fill 同一组 token（浅底、底边一条 --muted），里面仍是 .field.bare */
+.band-plugin-react-mdinput[data-appearance="fill"] {
+  background-color: var(--fill);
+  box-shadow: inset 0 -1px 0 var(--muted);
+  border-radius: var(--r) var(--r) 0 0;
+}
+.band-plugin-react-mdinput[data-appearance="fill"][data-invalid="true"] {
+  box-shadow: inset 0 -2px 0 var(--bad);
+}
+.band-plugin-react-mdinput[data-disabled="true"] {
+  background-color: var(--sunk);
+  color: var(--muted);
+}
+/* 叠放：文本框与预览区在同一格里，高度由文本框定；预览态文本框看不见但仍占位（同宽同高）、仍挂着（选区与撤销历史不丢），
+   预览区绝对铺满、超出时自己滚。MarkdownInput 与自带输入框的宿主（useMarkdownPreview 的 stackProps）共用这一份 */
+.band-plugin-react-mdpreview-stack {
+  position: relative;
+  min-width: 0;
+}
+.band-plugin-react-mdpreview-stack[data-previewing="true"] > :where(textarea, input) {
+  visibility: hidden;
+}
+.band-plugin-react-mdpreview-stack > :where(.band-plugin-react-mdpreview) {
+  position: absolute;
+  inset: 0;
+}
+.band-plugin-react-mdinput .field.bare {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  max-height: 60vh;
+  padding: 8px 10px;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.band-plugin-react-mdinput-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 6px 6px;
+}
+
+/* 容器已经表示禁用与校验未过（底色、整圈 / 底边换色），里面的文本框不再自己画一份 */
+.band-plugin-react-mdinput .field.bare:disabled {
+  background: none;
+}
+.band-plugin-react-mdinput .field.bare[aria-invalid="true"] {
+  box-shadow: none;
+}
+
+/* 预览区：与文本框同样的内边距；读屏名字「预览」；焦点只在程序里转过来，不画圈 */
+.band-plugin-react-mdpreview {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* 预览跟文本框同号：宿主给文本框什么字号（.composer 的 fs-lead、表单的 fs-row），
+     预览就同号，切换不重排；行高同样继承，别在预览里另定 1.6 */
+  font-size: inherit;
+  line-height: inherit;
+  cursor: text;
+}
+.band-plugin-react-mdpreview:where(:focus) {
+  outline: none;
+}
+.band-plugin-react-mdpreview-empty {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  color: var(--muted);
+}

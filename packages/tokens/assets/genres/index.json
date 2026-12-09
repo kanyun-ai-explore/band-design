@@ -1,0 +1,66 @@
+[
+  {
+    "id": "classical",
+    "label": "CLASSICAL",
+    "zh": "古典",
+    "en": "Classical",
+    "means": "有规范、要严谨：课程与教研内容、教具、考试题",
+    "motif": "小提琴，琴弓是蓝的"
+  },
+  {
+    "id": "jazz",
+    "label": "JAZZ",
+    "zh": "爵士",
+    "en": "Jazz",
+    "means": "即兴、多轮来回：创意策划、文案、方案打磨",
+    "motif": "萨克斯，按键是蓝的"
+  },
+  {
+    "id": "pop",
+    "label": "POP",
+    "zh": "流行",
+    "en": "Pop",
+    "means": "面向大众、要传播：活动页与站点、海报、运营与社媒内容",
+    "motif": "手持麦克风，网罩是蓝的"
+  },
+  {
+    "id": "rock",
+    "label": "ROCK",
+    "zh": "摇滚",
+    "en": "Rock",
+    "means": "硬核、要能跑起来：工具、软件与工程开发",
+    "motif": "电吉他，拾音器是蓝的"
+  },
+  {
+    "id": "electronic",
+    "label": "ELECTRONIC",
+    "zh": "电子",
+    "en": "Electronic",
+    "means": "合成、批量、自动化：视频、音频与 AI 批量生成",
+    "motif": "合成器，波形是蓝的"
+  },
+  {
+    "id": "folk",
+    "label": "FOLK",
+    "zh": "民谣",
+    "en": "Folk",
+    "means": "讲一个故事：文档、长文、手册与讲稿",
+    "motif": "木吉他，音孔是蓝的"
+  },
+  {
+    "id": "hiphop",
+    "label": "HIP-HOP",
+    "zh": "嘻哈",
+    "en": "Hip-hop",
+    "means": "节奏、采样、混剪：短视频、剪辑与素材拼接",
+    "motif": "唱机，唱片标签是蓝的"
+  },
+  {
+    "id": "guoyue",
+    "label": "GUOYUE",
+    "zh": "国乐",
+    "en": "Guoyue",
+    "means": "传统与中文：国学、语文、传统文化内容",
+    "motif": "琵琶，覆手是蓝的"
+  }
+]

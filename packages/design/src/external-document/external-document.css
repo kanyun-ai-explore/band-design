@@ -1,0 +1,142 @@
+.band-extdoc-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.band-extdoc-sheet .band-extdoc-content {
+  padding-inline-start: max(12px, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(12px, env(safe-area-inset-right, 0px));
+}
+
+.band-extdoc-sheet {
+  --band-extdoc-viewport: var(--visual-viewport-height, 100dvh);
+  --band-extdoc-height: calc(var(--band-extdoc-viewport) - env(safe-area-inset-top, 0px));
+  height: var(--band-extdoc-height);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  /* Drawer 在 4/5 吸附点把完整的抽屉下移。用内边距扣掉移出视口的部分，测量和拖动仍由 Drawer 管。 */
+  padding-block-end: calc(
+    max(0px, var(--band-extdoc-height) - 0.8 * var(--band-extdoc-viewport)) *
+    (1 - var(--drawer-expand, 0))
+  );
+}
+
+.band-extdoc-sheet-foot {
+  min-width: 0;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.band-extdoc-content p,
+.band-extdoc-sheet-foot p {
+  margin: 0;
+}
+
+.band-extdoc-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.band-extdoc-field small,
+.band-extdoc-directory > p {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 400;
+}
+
+.band-extdoc-field small {
+  white-space: normal;
+}
+
+.band-extdoc-field .field {
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.band-extdoc-directory,
+.band-extdoc-details {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  font-weight: 400;
+}
+
+.band-extdoc-crumbs,
+.band-extdoc-crumbs > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.band-extdoc-crumbs .btn {
+  color: var(--accent-text);
+}
+
+.band-extdoc-entries {
+  max-height: 160px;
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.band-extdoc-entries li > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding-inline: 8px;
+  min-height: var(--control-h-md);
+  gap: 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.band-extdoc-entries button > span {
+  flex: 1;
+}
+
+.band-extdoc-entries svg {
+  flex: none;
+}
+
+.band-extdoc-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.band-extdoc-progress .glyph.working {
+  color: var(--muted);
+}
+
+.band-extdoc-details {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.band-extdoc-details > div {
+  display: grid;
+  grid-template-columns: minmax(4em, auto) 1fr;
+  gap: 8px;
+}
+
+.band-extdoc-details dt {
+  color: var(--muted);
+}
+
+.band-extdoc-details dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

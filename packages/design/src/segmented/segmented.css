@@ -1,0 +1,105 @@
+/*
+ * SegmentedControl 的样式。行为与滑块位置由 `@ui-sdk/react` 给：选项是 `role="radio"` 带 `aria-checked`，
+ * 滑块的位置与大小在 `--segmented-control-indicator-*`。这里只按属性画；颜色、圆角、时长用 Band Design token，
+ * 滑块的浅阴影与 `.seg` 选中项是同一个值（components.css 里也是字面量，等表面层级换阴影时一起换）。
+ * 滑块动宽度：两个选项字数不同，只动 transform 会拉伸圆角；范围、视图这类高频切换要快：`--eighth` + `--ease-spring`（一拍太慢，连点两下会拖）。
+ * 外形沿用 `.seg`：浅底一条，选中的是一块纸；不同处是选中底会滑过去，而不是原地换底。
+ */
+.band-seg {
+  --seg-h: var(--control-h-md);
+  --seg-px: var(--control-px-md);
+  --seg-fs: var(--control-fs-md);
+  --seg-r: var(--control-r-md);
+  position: relative;
+  box-sizing: border-box;
+  height: var(--seg-h);
+  display: inline-flex;
+  gap: 2px;
+  padding: var(--control-inset);
+  border-radius: var(--seg-r);
+  background: var(--fill-2);
+  flex: none;
+}
+/* 档位同 .btn / .seg：一行只用一档 */
+.band-seg.is-sm {
+  --seg-h: var(--control-h-sm);
+  --seg-px: var(--control-px-sm);
+  --seg-fs: var(--control-fs-sm);
+  --seg-r: var(--control-r-sm);
+}
+.band-seg-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  border: 0;
+  background: none;
+  padding: 0 var(--seg-px);
+  border-radius: calc(var(--seg-r) - var(--control-inset));
+  font: inherit;
+  font-size: var(--seg-fs);
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--sixteenth) var(--ease);
+}
+.band-seg.is-icon .band-seg-item {
+  width: calc(var(--seg-h) - 2 * var(--control-inset) + 4px);
+  padding: 0;
+}
+/* 触屏点击区：项只往上下扩到 44（左右挨着别的项，不扩），见 components.css 同名规则 */
+@media (pointer: coarse) {
+  :where(.band-seg-item)::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    min-height: 44px;
+    transform: translateY(-50%);
+  }
+}
+.band-seg-icon {
+  display: inline-flex;
+}
+.band-seg-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.band-seg-item:hover:not([aria-disabled="true"], [data-disabled]) {
+  color: var(--ink);
+}
+.band-seg-item[aria-checked="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.band-seg-item:where([aria-disabled="true"], [data-disabled]) {
+  opacity: 0.45;
+  cursor: default;
+}
+.band-seg-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.band-seg-thumb {
+  position: absolute;
+  top: var(--segmented-control-indicator-top, 2px);
+  left: 0;
+  width: var(--segmented-control-indicator-width, 0);
+  height: var(--segmented-control-indicator-height, auto);
+  transform: translateX(var(--segmented-control-indicator-left, 0));
+  border-radius: calc(var(--seg-r) - var(--control-inset));
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(27, 27, 26, 0.12);
+}
+.band-seg.is-ready .band-seg-thumb {
+  transition: transform var(--eighth) var(--ease-spring), width var(--eighth) var(--ease-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-seg.is-ready .band-seg-thumb,
+  .band-seg-item {
+    transition: none;
+  }
+}

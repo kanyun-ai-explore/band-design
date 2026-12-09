@@ -1,0 +1,179 @@
+/*
+ * 公共基础小件样式（随模块注入）。
+ * 类名以包名短名 `band-plugin-react` 为前缀；每条规则的优先级最多一个类。颜色只用 Band Design token。
+ */
+.band-plugin-react-error {
+  font-size: var(--fs-ui);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-family: var(--mono);
+}
+/* 说明，不是错误：中性底色 */
+.band-plugin-react-info {
+  font-size: var(--fs-ui);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+}
+/* 读失败：提示和「重试」一行，放不下就折行 */
+.band-plugin-react-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+/* 挂载面渲染期出错的那一块：和宿主画的错误卡（.band-surface-failed）同形，
+ * 主区里同样居中（margin: auto） */
+.band-plugin-react-failed {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin: auto;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: var(--fs-ui);
+}
+.band-plugin-react-failed p {
+  margin: 0;
+}
+.band-plugin-react-failed-title {
+  font-weight: 600;
+}
+.band-plugin-react-failed-reason {
+  overflow-wrap: anywhere;
+}
+/* 面板头：左边标题，右边可放筛选、按钮 */
+.band-plugin-react-pane-head {
+  padding: 6px 14px 6px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.band-plugin-react-pane-title {
+  margin: 0;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+/* 工坊 icon：曲风图或标志简版，不随行高拉伸 */
+.band-plugin-react-wsicon {
+  flex: none;
+  display: block;
+}
+/* 工坊 icon 的方底板：宿主画底板，icon 自己不带底色和边框 */
+.band-plugin-react-wstile {
+  --band-wstile: 16px;
+  width: var(--band-wstile);
+  height: var(--band-wstile);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: calc(var(--band-wstile) * 0.26);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.band-plugin-react-wstile > :where(.band-plugin-react-wsicon) {
+  width: 82%;
+  height: 82%;
+}
+.band-plugin-react-wstile:where(.is-large) {
+  border-radius: var(--r-xl);
+}
+.band-plugin-react-wstile:where(.is-large) > :where(.band-plugin-react-wsicon) {
+  width: 76%;
+  height: 76%;
+}
+/* 工坊 Agent 的乐器：24 网格线稿当遮罩，颜色跟 .av.bot 的 currentColor（--accent） */
+.band-plugin-react-instrument {
+  width: 72%;
+  height: 72%;
+  background: currentColor;
+  -webkit-mask: var(--band-instrument) center / contain no-repeat;
+  mask: var(--band-instrument) center / contain no-repeat;
+}
+/* 建项目表单目标仓库下面那几句（TargetRepoNote）：紧贴输入框，灰字；服务端拒了这一格时那句红字在上面 */
+.band-plugin-react-model-hint {
+  margin: 0;
+}
+.band-plugin-react-target-repo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.band-plugin-react-target-repo code {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+.band-plugin-react-target-repo a {
+  color: var(--accent-text);
+}
+.band-plugin-react-target-repo-request {
+  align-self: flex-start;
+}
+.band-plugin-react-target-repo-err {
+  color: var(--bad);
+}
+.band-plugin-react-first-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-basis: 100%;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  margin: 0;
+  min-width: 0;
+}
+.band-plugin-react-first-delivery-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-meta);
+}
+.band-plugin-react-first-delivery-pick,
+.band-plugin-react-first-delivery-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.band-plugin-react-first-delivery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.band-plugin-react-first-delivery-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.band-plugin-react-first-delivery-size {
+  color: var(--muted);
+}
+.band-plugin-react-first-delivery-missing {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+.band-plugin-react-first-delivery .btn {
+  align-self: flex-start;
+}
+
+/* 建项目被「要用自己的模型配置」拦住的提示（no-key.tsx）：一句话加一个按钮 */
+.band-plugin-react-no-key {
+  margin: 0;
+  font-size: var(--fs-ui);
+  color: var(--bad);
+}

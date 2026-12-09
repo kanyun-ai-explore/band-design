@@ -3,7 +3,7 @@
  * 中文输入法组字时的回车、方向键归输入法（`withImeGuard`）；高亮项滚进列表可见区只动列表自己的 scrollTop，
  * 不用 scrollIntoView（它会连整页一起滚）。
  */
-import { withImeGuard } from "@kanyun-ai-infra/band-plugin-sdk/keys";
+import { withImeGuard } from "band-design";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LISTED, matches } from "./docs";
 import { href } from "./routes";

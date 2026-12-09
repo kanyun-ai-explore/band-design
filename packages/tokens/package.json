@@ -1,0 +1,22 @@
+{
+  "name": "@kanyun-ai-infra/band-tokens",
+  "version": "0.1.11",
+  "description": "Band Design 的 CSS token、基础组件与表单控件样式、标志与图形资源",
+  "license": "Apache-2.0",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./components.css": "./src/components.css",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "assets", "THIRD_PARTY_NOTICES.md"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kanyun-ai-explore/band-design.git"
+  },
+  "homepage": "https://github.com/kanyun-ai-explore/band-design"
+}

@@ -1,0 +1,140 @@
+/*
+ * 手机全屏播放层的翻页层（PagerLayer）。宽屏是两侧圆形按钮；窄屏（.is-narrow，由 plugin-sdk 的 NARROW_QUERY 给出，
+ * 不写 @media 宽度）把按钮铺成透明点按区。只用 Band Design token：焦点圈 --focus-ring，时长与缓动用节拍 token。
+ * 颜色取使用方在播放层上设的 --fg（缺省白）。
+ */
+.band-pager {
+  --pager-fg: var(--fg, #fff);
+  position: absolute;
+  inset: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.band-pager-body {
+  position: absolute;
+  inset: 0;
+}
+.band-pager-zone {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--pager-fg);
+  cursor: pointer;
+  transition: background-color var(--sixteenth) var(--ease);
+}
+.band-pager-zone:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.band-pager-zone.is-off {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* 宽屏：两侧圆形翻页按钮 */
+.band-pager:not(.is-narrow) .band-pager-zone {
+  top: 50%;
+  translate: 0 -50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--pager-fg) 40%, transparent);
+}
+.band-pager:not(.is-narrow) .band-pager-zone:hover:not(.is-off) {
+  background: color-mix(in srgb, var(--pager-fg) 12%, transparent);
+}
+.band-pager:not(.is-narrow) .is-prev {
+  left: 20px;
+}
+.band-pager:not(.is-narrow) .is-next {
+  right: 20px;
+}
+
+/* 窄屏：透明点按区，顶栏以下、页脚以上；左 34%、右 66% */
+.band-pager.is-narrow {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.band-pager.is-narrow .band-pager-body {
+  pointer-events: none;
+  /* 屏内容自带动画，会形成自己的层叠上下文：整块放在点按区之上，里面的按钮与链接才不会被盖住。
+     只在窄屏：这里整块不接点按（只有 a / button 接），不会盖住播放层的顶栏；宽屏不抬，顶栏按钮照常能点 */
+  z-index: 3;
+}
+.band-pager.is-narrow .band-pager-body :where(a, button) {
+  pointer-events: auto;
+}
+.band-pager.is-narrow .band-pager-zone {
+  top: var(--pager-top, 72px);
+  bottom: var(--pager-foot, 56px);
+  z-index: 2;
+}
+.band-pager.is-narrow .band-pager-zone > * {
+  display: none;
+}
+/* 窄屏：不可用的点按区不接点按（点到它下面的空白不翻页），但仍在原处，焦点不丢 */
+.band-pager.is-narrow .band-pager-zone.is-off {
+  pointer-events: none;
+}
+.band-pager.is-narrow .is-prev {
+  left: 0;
+  width: 34%;
+}
+.band-pager.is-narrow .is-next {
+  right: 0;
+  width: 66%;
+}
+.band-pager.is-narrow.is-end .is-prev {
+  width: 24px;
+}
+.band-pager.is-narrow .band-pager-zone:focus-visible {
+  box-shadow: inset var(--focus-ring);
+}
+
+/* 按住暂停：画面略微压暗 */
+.band-pager.is-narrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(0, 0, 0, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+.band-pager.is-narrow.is-holding::after {
+  opacity: 1;
+}
+
+.band-pager-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 24px max(16px, env(safe-area-inset-bottom, 0px));
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--pager-fg) 72%, transparent);
+  pointer-events: none;
+}
+.band-pager-hint {
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-pager.is-narrow::after {
+    display: none;
+  }
+  .band-pager-zone {
+    transition: none;
+  }
+}

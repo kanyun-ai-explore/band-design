@@ -25,6 +25,8 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: pnpm test:packages
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:behavior
@@ -33,3 +35,5 @@ jobs:
         run: node scripts/check-design-dist.mjs dist
       - name: 产物里的 import 只从 band-design 根入口引
         run: node scripts/check-imports.mjs dist
+      - name: 发包自检（dry-run）
+        run: node scripts/release-packages.mjs --dry-run

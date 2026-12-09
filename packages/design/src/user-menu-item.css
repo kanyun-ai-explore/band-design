@@ -1,0 +1,41 @@
+.btn.ghost.band-user-menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px;
+  font-weight: 400;
+}
+.band-user-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
+}
+.band-user-menu-trail,
+.band-user-menu-keys {
+  color: var(--muted);
+  font-size: var(--fs-meta);
+}
+.band-user-menu-trail {
+  font-variant-numeric: tabular-nums;
+}
+.band-user-menu-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+@media (pointer: coarse) {
+  .btn.ghost.band-user-menu-item {
+    min-height: var(--control-h-lg);
+  }
+  .band-user-menu-item > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .band-user-menu-keys {
+    display: none;
+  }
+}

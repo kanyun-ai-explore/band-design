@@ -1,0 +1,29 @@
+/* 线程里 agent 说的话（流式态与落下的评论同一版式，头同回执头：Agent 蓝等宽小字） */
+.band-say {
+  min-width: 0;
+  padding: 0 2px 0 4px;
+  font-size: var(--fs-row);
+  display: grid;
+  gap: 4px;
+}
+.band-say-head {
+  white-space: nowrap;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--accent-text);
+}
+.band-say-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 2px;
+}
+.band-say-pending,
+.band-say-redacted {
+  margin: 0;
+  color: var(--muted);
+}

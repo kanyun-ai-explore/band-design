@@ -1,0 +1,264 @@
+/*
+ * ProjectCard：纸沿用 FileCard 的几何、圈与选中态（file-card.css），这里只加题卡、纸底一条、纸下两行。
+ * 颜色只用 token，项目色是 --av1…--av5。
+ */
+.band-pc {
+  min-width: 0;
+}
+.band-pc .band-fc span[class*="band-pc-"],
+.band-pc-cap {
+  display: block;
+}
+.band-pc-cap {
+  display: grid !important;
+  gap: 4px;
+  padding: 10px 2px 0;
+  min-width: 0;
+}
+.band-pc-t {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.band-pc-t b {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-pc-t .glyph {
+  flex: none;
+}
+.band-pc-m {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+.band-pc-where {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-pc-when {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.band-pc-track {
+  flex: 0 1 54px;
+  min-width: 0;
+}
+.band-pc-stages {
+  flex: none;
+  display: inline-flex !important;
+  gap: 2px;
+}
+.band-pc-stages i {
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill-3);
+}
+.band-pc-stages i.done {
+  background: var(--ok);
+}
+.band-pc-stages i.gate {
+  background: var(--warn);
+}
+.band-pc-stages i.run {
+  background: var(--accent);
+  animation: band-pulse var(--beat) ease-in-out infinite alternate;
+}
+.band-pc-stages i.bad {
+  background: var(--bad);
+}
+.band-pc-act {
+  padding-top: 4px;
+}
+
+/* 题卡：还没有产物时，纸上就是这个项目的题目 */
+.band-fc-sheet.band-pc-sheet-brief {
+  --pc-tone: var(--muted);
+  background: color-mix(in srgb, var(--pc-tone) 12%, var(--panel));
+  box-shadow: 0 0 0 var(--hairline) color-mix(in srgb, var(--pc-tone) 22%, transparent);
+}
+.band-pc-sheet-brief::before {
+  content: "";
+  position: absolute;
+  inset: auto -30% 45% auto;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--pc-tone) 20%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.band-pc-mono {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid !important;
+  place-items: center;
+  background: var(--pc-tone);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+  margin-bottom: 6px;
+}
+.has-badge .band-pc-mono {
+  display: none !important;
+}
+.band-pc-brief {
+  position: absolute;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 14px;
+  text-align: left;
+}
+.band-pc-brief .band-pc-k {
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--pc-tone) 80%, var(--ink));
+}
+.band-pc-brief b {
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: -2px;
+}
+.band-pc-rows {
+  margin-top: auto;
+  display: grid !important;
+  gap: 3px;
+  font-size: var(--fs-badge);
+  color: var(--ink);
+}
+.band-pc-rows > span {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.band-pc-rows i {
+  flex: none;
+  min-width: 3.2em;
+  /* 给长字段名按内容留宽，同时给值和间距保留空间，不增加固定纸面的行高。 */
+  max-width: calc(100% - 3.5em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-style: normal;
+  color: color-mix(in srgb, var(--pc-tone) 55%, var(--muted));
+}
+.band-pc-rows u {
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.has-strip .band-pc-brief {
+  padding-bottom: 40px;
+}
+.has-badge .band-pc-brief {
+  padding-top: 40px;
+}
+.band-pc-brief.is-prompt q {
+  quotes: "“" "”";
+  font-size: var(--fs-ui);
+  line-height: 1.55;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.band-pc-brief.is-prompt .band-pc-who {
+  margin-top: auto;
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+
+/* 纸底一条：在跑时是 agent 此刻在干什么，失败时是原因 */
+.band-pc-live {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 var(--hairline) var(--rule);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 一条放不下时截成省略号（flex 容器自己的 text-overflow 管不到里面的文字，所以文字单独一格）；全文在 title 里 */
+.band-pc-live-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.band-pc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: band-pulse var(--beat) ease-in-out infinite alternate;
+}
+.band-pc-live.is-bad {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad-soft) 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-pc-stages i.run,
+  .band-pc-dot {
+    animation: none;
+  }
+}
+
+/* 纸面上的一句话：没有缩略图和题卡时说这个项目现在怎样，小字两行，不当标题 */
+.band-pc-note {
+  position: absolute;
+  inset: 0;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  padding: 16px 16px 14px;
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--pc-tone) 55%, var(--ink));
+  text-align: left;
+}
+.has-strip .band-pc-note {
+  bottom: 44px;
+}

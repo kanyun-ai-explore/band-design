@@ -1,0 +1,155 @@
+/*
+ * 手机底部面板的外形（Sheet）：80dvh、顶部把手、可拖到全屏，
+ * 那边同一套外形后续并进来。只用 Band Design token；把手与手势见 ./gesture.ts。
+ */
+.band-sheet {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 80dvh;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  margin: auto 0 0;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  outline: none;
+  transition: height var(--eighth) var(--ease), border-radius var(--eighth) var(--ease);
+}
+.band-sheet:focus,
+.band-sheet:focus-visible {
+  outline: none;
+}
+.band-sheet:where([open]) {
+  display: flex;
+  flex-direction: column;
+  animation: band-sheet-up var(--eighth) var(--ease);
+}
+.band-sheet::backdrop {
+  background: var(--scrim);
+}
+.band-sheet:where([data-sheet="full"]) {
+  height: calc(100dvh - env(safe-area-inset-top, 0px));
+  border-radius: 12px 12px 0 0;
+}
+.band-sheet:where([data-dragging]) {
+  transition: none;
+}
+.band-sheet:where([data-closing]) {
+  transition: height var(--sixteenth) var(--ease-exit);
+}
+@keyframes band-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-sheet:where([open]) {
+    animation: none;
+  }
+  .band-sheet,
+  .band-sheet:where([data-closing]) {
+    transition: none;
+  }
+}
+.band-sheet-grab {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 64px;
+  height: 20px;
+  margin-left: -32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.band-sheet-grab::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 999px;
+  background: var(--rule-strong);
+  transition: background var(--thirtysecond) var(--ease), width var(--sixteenth) var(--ease-spring),
+    margin var(--sixteenth) var(--ease-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .band-sheet-grab::after {
+    transition: none;
+  }
+}
+.band-sheet-grab[data-active]::after {
+  width: 44px;
+  margin-left: -22px;
+  background: var(--muted);
+}
+.band-sheet-grab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+/* 页头：标题加动作加关闭；整条能拖（把手的位置让出 20） */
+.band-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 20px 8px 4px 16px;
+  touch-action: none;
+}
+.band-sheet-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-sheet-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-dense);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.band-sheet-spacer {
+  flex: 1 0 0;
+  min-width: 0;
+}
+.band-sheet-top {
+  flex: none;
+  padding: 4px 12px 6px;
+}
+.band-sheet-body {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 4px 12px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.band-sheet-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  box-shadow: inset 0 1px 0 var(--rule);
+}
