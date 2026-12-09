@@ -573,6 +573,7 @@ export function buildReleaseNpmInvocation(args, { mode, registry = NPMJS, env = 
       if (!env.NODE_AUTH_TOKEN) throw new Error("npm-publish 缺少发布 secret（NODE_AUTH_TOKEN）");
       npmEnv["npm_config_//registry.npmjs.org/:_authToken"] = env.NODE_AUTH_TOKEN;
     } else if (mode === "oidc") {
+      // OIDC Trusted Publishing 必需凭据上下文
       for (const key of [
         "GITHUB_ACTIONS",
         "GITHUB_SERVER_URL",
@@ -583,6 +584,23 @@ export function buildReleaseNpmInvocation(args, { mode, registry = NPMJS, env = 
       ]) {
         if (!env[key]) throw new Error(`GitHub Actions 缺少 OIDC 发布上下文（${key}）`);
         npmEnv[key] = env[key];
+      }
+      // SLSA v1 provenance predicate 所需的 GitHub Actions 元数据（明确白名单，绝不透传 GITHUB_TOKEN / NODE_AUTH_TOKEN）
+      for (const key of [
+        "GITHUB_REF",
+        "GITHUB_SHA",
+        "GITHUB_EVENT_NAME",
+        "GITHUB_WORKFLOW_REF",
+        "GITHUB_WORKFLOW",
+        "GITHUB_REPOSITORY_ID",
+        "GITHUB_REPOSITORY_OWNER",
+        "GITHUB_REPOSITORY_OWNER_ID",
+        "GITHUB_RUN_ID",
+        "GITHUB_RUN_ATTEMPT",
+        "GITHUB_RUN_NUMBER",
+        "RUNNER_ENVIRONMENT",
+      ]) {
+        if (env[key] !== undefined) npmEnv[key] = env[key];
       }
     } else {
       throw new Error(`未知发布模式：${mode}`);
