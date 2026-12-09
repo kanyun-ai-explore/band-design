@@ -331,13 +331,13 @@
 }
 /* 「交给 …」先让：它的 flex-shrink 压过同一行里的模型按钮（原来的让位顺序是模型按钮先收）。
    缩到只剩勾选框时，勾选框到模型按钮的距离 = 工具栏两段间距 4px + 4px（中间只隔着零宽的 grow）= 8px，
-   所以这一条不再给右内边距。 */
-.band-plugin-react-prompt-handoff:has(~ .band-mc-ctl) {
+   所以这一条不再给右内边距。带 .choice 抬到 (0,3,0)，压过 prompt.css 的 .band-plugin-react-prompt-handoff.choice (0,2,0)，不依赖打包顺序。 */
+.band-plugin-react-prompt-handoff.choice:has(~ .band-mc-ctl) {
   flex-shrink: 1000;
   padding-inline-end: 0;
 }
 /* 「交给 …」收起后不再收缩，勾选框不会溢出到模型按钮上；文字由 Composer 加 `.sr-only`（读屏名照念，不放省略号） */
-.band-plugin-react-prompt-handoff[data-collapsed] {
+.band-plugin-react-prompt-handoff.choice[data-collapsed] {
   min-width: 0;
   flex-shrink: 0;
 }
