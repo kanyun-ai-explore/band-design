@@ -74,6 +74,7 @@ describe("不误报", () => {
     "latests/x",
     "\"@kanyun-ai-infra/band-plugin-react/components\"",
     "import { Icon } from \"band-design\"",
+    'import("./credit-card-2BsOyeD6.js")',
   ])
     it(JSON.stringify(text), () => assert.deepEqual(hits(text), []));
 });

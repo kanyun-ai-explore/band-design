@@ -60,7 +60,8 @@ const P = "(?<![A-Za-z0-9-])(?<![A-Za-z0-9-]/)(?<!(?:^|[^.])\\./)";
 // 路径前缀后面跟名字、模板变量或字符串引号（JSX 编译后 `"examples/",d` 的斜杠后是引号）
 const NEXT = "[A-Za-z0-9._@$\\{\"'`<]";
 export const TERMS = [
-  { name: "card-<数字>", re: /card-[0-9]/g },
+  // 卡号形态：前后不能连着字母或连字符，免得误报 Vite 给 credit-card 图标生成的 chunk 哈希（如 ./credit-card-2BsOyeD6.js）
+  { name: "card-<数字>", re: /(?<![A-Za-z0-9-])card-[0-9]+(?![A-Za-z])/g },
   { name: j("band", "/lead"), re: new RegExp(j("band", "\\/lead"), "g") },
   ...REPO_DIRS.map((d) => ({
     name: `${d}/`,
