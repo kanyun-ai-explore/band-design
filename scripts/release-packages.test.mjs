@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   INTERNAL_REF,
+  PUBLISH_VERIFY_TIMEOUT_MS,
   buildReleaseNpmInvocation,
   forbiddenImports,
   isNpmVersionAtLeast,
@@ -239,7 +240,8 @@ describe("buildReleaseNpmInvocation & registryArgs", () => {
     );
   });
 
-  it("isNpmVersionAtLeast 校验 OIDC 所需的 npm >= 11.5.1", () => {
+  it("isNpmVersionAtLeast 校验 OIDC 所需的 npm >= 11.5.1，读回时限为 10 分钟", () => {
+    assert.equal(PUBLISH_VERIFY_TIMEOUT_MS, 600_000);
     assert.equal(isNpmVersionAtLeast("10.9.2"), false);
     assert.equal(isNpmVersionAtLeast("11.5.0"), false);
     assert.equal(isNpmVersionAtLeast("11.5.1"), true);
