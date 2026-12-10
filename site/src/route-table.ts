@@ -43,6 +43,9 @@ export const PREVIEW_DEMOS = [
   "settings-detail",
   "settings-new",
   "agent-traces",
+  "activity-logs",
+  "inline-diffs",
+  "decision-cards",
 ] as const satisfies readonly DemoName[];
 
 export type PreviewDemo = (typeof PREVIEW_DEMOS)[number];

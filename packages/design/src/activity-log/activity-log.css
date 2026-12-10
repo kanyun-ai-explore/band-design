@@ -1,0 +1,409 @@
+/*
+ * ActivityLog（叙事化活动流）样式。
+ * 遵循 Band Design「最多一圈边框」规范：组件落进面板或主区白纸里，自身不画外框与分隔线；
+ * 实体 chip、运行载体与引用卡只靠表面层次（--fill / --sunk）与留白区分，不套小边框。
+ * 色彩严守 Band token（蓝=Agent/进展，琥珀=需要确认，绿=完成，红=失败）；
+ * 动效只用 Band 节拍 token，支持 prefers-reduced-motion 与站点暂停动效；
+ * 容器查询适配窄栏与 390px 移动端，不出现横向滚动。
+ */
+.band-alog {
+  container: band-alog / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-alog-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+}
+
+.band-alog-title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+  flex: none;
+}
+
+.band-alog-task {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+.band-alog-summary {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-alog-summary:where([data-running]) {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.band-alog-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: band-alog-pulse var(--beat) ease-in-out infinite alternate;
+}
+
+.band-alog-body {
+  position: relative;
+}
+
+.band-alog-rail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.band-alog-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.32;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.band-alog-edge:where([data-tone="active"]) {
+  stroke-opacity: 0.72;
+}
+
+.band-alog-edge:where([data-tone="failed"]) {
+  stroke: var(--bad);
+  stroke-opacity: 0.45;
+}
+
+.band-alog-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.band-alog-group {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  padding-left: calc(var(--band-alog-rail-w, 24px) + var(--space-4));
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.band-alog-group:where(:first-child) {
+  padding-top: var(--space-1);
+}
+
+.band-alog-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--band-alog-rail-w, 24px) minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
+  align-items: start;
+  padding: 5px var(--space-2);
+  border-radius: var(--r);
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-alog-row:where([data-tone="running"]) {
+  background: var(--fill);
+}
+
+/* 轨道节点定位槽：列号由 --lane 决定 */
+.band-alog-node-col {
+  position: relative;
+  height: 20px;
+}
+
+.band-alog-node {
+  position: absolute;
+  top: 50%;
+  left: calc(6px + var(--lane, 0) * 14px);
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.48;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.band-alog-row:where([data-tone="running"]) .band-alog-node {
+  opacity: 1;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent-soft);
+  animation: band-alog-pulse var(--beat) ease-in-out infinite alternate;
+}
+
+.band-alog-row:where([data-tone="failed"]) .band-alog-node {
+  opacity: 1;
+  background: var(--bad);
+}
+
+.band-alog-row:where([data-tone="warn"]) .band-alog-node {
+  opacity: 1;
+  background: var(--warn);
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--warn-soft);
+}
+
+.band-alog-row:where([data-tone="ok"]) .band-alog-node {
+  opacity: 1;
+  background: var(--ok);
+}
+
+/* 行正文区 */
+.band-alog-main {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.band-alog-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-alog-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.band-alog-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 3px);
+  grid-template-rows: repeat(3, 3px);
+  gap: 1px;
+  flex: none;
+}
+
+.band-alog-mark > i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 0.5px;
+  background: transparent;
+}
+
+.band-alog-mark > i:where([data-on]) {
+  background: var(--mark-color, var(--accent));
+}
+
+.band-alog-action {
+  color: var(--ink);
+}
+
+.band-alog-row:where([data-kind="read"]) .band-alog-action,
+.band-alog-row:where([data-kind="tool"]) .band-alog-action {
+  color: var(--muted);
+}
+
+/* 实体标签：无边框，靠浅底 --fill 与悬停 --fill-2 分开 */
+.band-alog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.45;
+  vertical-align: baseline;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-alog-chip-btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.band-alog-chip:where(a, button):hover {
+  background: var(--fill-2);
+}
+
+.band-alog-chip:where(a, button):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-alog-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  flex: none;
+}
+
+.band-alog-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-alog-after {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 运行载体短标：无边框胶囊，低噪辅助色 */
+.band-alog-runtime {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-alog-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.band-alog-badge:where([data-tone="ok"]) {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.band-alog-badge:where([data-tone="bad"]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.band-alog-badge:where([data-tone="warn"]) {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.band-alog-badge:where([data-tone="accent"]) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* 行内引用：无边框，只用下沉底 --sunk（待确认用 --warn-soft） */
+.band-alog-quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r);
+  background: var(--sunk);
+  font-size: var(--fs-dense);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.band-alog-row:where([data-tone="warn"]) .band-alog-quote {
+  background: var(--warn-soft);
+}
+
+.band-alog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-alog-answer {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-alog-time {
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-alog-empty {
+  margin: 0;
+  padding: var(--space-5) var(--space-2);
+  text-align: center;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+@keyframes band-alog-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 窄栏与 390px 移动端：时刻折到正文下方，避免挤压内容导致横向滚动 */
+@container band-alog (max-width: 420px) {
+  .band-alog-row {
+    grid-template-columns: var(--band-alog-rail-w, 24px) minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .band-alog-time {
+    grid-column: 2;
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-alog-live-dot,
+  .band-alog-row .band-alog-node {
+    animation: none !important;
+  }
+}
+
+:root[data-motion="paused"] .band-alog-live-dot,
+:root[data-motion="paused"] .band-alog-row .band-alog-node {
+  animation: none !important;
+}
