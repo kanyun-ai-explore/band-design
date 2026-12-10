@@ -115,4 +115,5 @@ export * from "./decision-card";
 export * from "./approval-inbox";
 export * from "./action-ledger";
 export * from "./away-summary";
+export * from "./citation";
 

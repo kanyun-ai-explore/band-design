@@ -115,6 +115,7 @@ export const GROUPS: readonly Group[] = [
         name: "Markdown",
         exports: ["Markdown", "markdownPlainText", "MarkdownInput", "useMarkdownPreview"],
       },
+      { slug: "citation", name: "Citation", exports: ["Citation", "SourceList"] },
     ],
   },
   {

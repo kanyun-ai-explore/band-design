@@ -23,10 +23,13 @@ import {
   BandMark,
   ChangeSummary,
   type ChangeSummaryItem,
+  Citation,
+  type CitationSource,
   CollectionPage,
   Combobox,
   type ComboboxItem,
   type LedgerEntry,
+  SourceList,
   Composer,
   type ComposerModel,
   type ComposerModelValue,
@@ -4129,6 +4132,69 @@ function AwaySummaries() {
   );
 }
 
+/** 溯源引用与来源列表：演示正文角标与下方来源列表双向联动，以及「原文未提及」警示。 */
+const DEMO_SOURCES: CitationSource[] = [
+  {
+    id: "src-1",
+    title: "退款与续费规则.md",
+    location: "第 3.2 条",
+    excerpt: "年付订单开通 14 天内支持全额退款，逾期按剩余整月折算退还。",
+    match: "14 天内支持全额退款",
+  },
+  {
+    id: "src-2",
+    title: "定价页需求.md",
+    location: "套餐对比",
+    excerpt: "专业版与团队版均提供 14 天完整功能试用，到期前三天邮件提醒。",
+    match: "14 天完整功能试用",
+  },
+  {
+    id: "src-3",
+    title: "价格页草稿.md",
+    location: "备注栏",
+    excerpt: "未查到关于企业定制版折扣上限的明确约定，请人工复核。",
+    status: "missing",
+  },
+];
+
+function Citations() {
+  const [activeId, setActiveId] = useState<string | null>("src-1");
+  return (
+    <div className="rd-stack rd-form">
+      <p style={{ margin: 0, lineHeight: 1.75 }}>
+        新版定价方案为所有套餐提供 14 天完整功能试用
+        <Citation
+          label="2"
+          sourceTitle="定价页需求.md"
+          active={activeId === "src-2"}
+          onClick={() => setActiveId("src-2")}
+        />
+        ；年付订单开通 14 天内支持全额退款
+        <Citation
+          label="1"
+          sourceTitle="退款与续费规则.md"
+          active={activeId === "src-1"}
+          onClick={() => setActiveId("src-1")}
+        />
+        ；企业定制版可提供最高 7 折年付优惠
+        <Citation
+          label="3"
+          sourceTitle="价格页草稿.md"
+          missing
+          active={activeId === "src-3"}
+          onClick={() => setActiveId("src-3")}
+        />
+        。
+      </p>
+      <SourceList
+        sources={DEMO_SOURCES}
+        activeId={activeId}
+        onSelect={(s) => setActiveId(s.id)}
+      />
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -4187,6 +4253,7 @@ export const DEMOS = {
   "approval-inboxes": ApprovalInboxes,
   "action-ledgers": ActionLedgers,
   "away-summaries": AwaySummaries,
+  citations: Citations,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

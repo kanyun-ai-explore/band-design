@@ -81,6 +81,7 @@ const componentsGroups: DocGroup[] = [
       { text: "审批与任务收件箱", link: "/components/approval-inbox" },
       { text: "变更账本", link: "/components/action-ledger" },
       { text: "离席汇总", link: "/components/away-summary" },
+      { text: "溯源引用与来源列表", link: "/components/citation" },
       { text: "Toast", link: "/components/toast" },
       { text: "React 组件", link: "/components/react" },
     ],

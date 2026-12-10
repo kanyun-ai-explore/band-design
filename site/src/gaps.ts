@@ -100,7 +100,7 @@ export const GAPS: readonly GapRow[] = [
   // 回答与富文本
   { name: "MarkdownEditor", group: "rich", status: "skip" },
   { name: "Carousel", group: "rich", status: "skip" },
-  { name: "Citation", group: "rich", status: "planned", batch: "P2" },
+  { name: "Citation", group: "rich", status: "planned", batch: "P2", page: "citation" },
   { name: "Markdown", group: "rich", status: "planned", batch: "P0", page: "markdown" },
   { name: "AnswerCard", group: "rich", status: "skip" },
   { name: "Text", group: "rich", status: "planned", batch: "P2" },

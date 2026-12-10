@@ -641,6 +641,50 @@
       "description": ""
     }
   ],
+  "Citation": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "角标文字（如 `1`、`3.2`）。"
+    },
+    {
+      "name": "sourceTitle",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "对应的来源名称（用于无障碍可读名与悬停提示）。"
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "当前是否处于联动高亮态。"
+    },
+    {
+      "name": "missing",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否为「原文未找到依据」的警示引用。"
+    },
+    {
+      "name": "onClick",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "CollectionPage": [
     {
       "name": "title",
@@ -5809,6 +5853,50 @@
     {
       "name": "stretch",
       "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SourceList": [
+    {
+      "name": "sources",
+      "type": "readonly CitationSource[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "activeId",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "当前高亮的来源 id（与正文里的 `Citation` 联动）。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "标题，默认「引用来源」。"
+    },
+    {
+      "name": "onSelect",
+      "type": "((source: CitationSource) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击某条来源时触发（例如选中或滚动到文档锚点）。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
       "optional": true,
       "default": null,
       "description": ""
