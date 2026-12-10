@@ -1,0 +1,72 @@
+/*
+ * DateTimeInput：分段式日期与时间输入框（行为由 `@ui-sdk/react/date-input` 与 `@ui-sdk/react/time-input` 提供）。
+ * 遵循 shape.md / color.md：最外层唯一一圈输入框细边 --rule，聚焦段用 --accent-soft + --accent-text，数字 tabular-nums。
+ */
+.band-dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--control-h-md, 32px);
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  transition: box-shadow var(--sixteenth) var(--ease), border-color var(--sixteenth) var(--ease);
+}
+
+.band-dt:focus-within {
+  border-color: transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dt:where([data-disabled]) {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-dt-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.band-dt-group [data-slot="date-input-segment"],
+.band-dt-group [data-slot="time-input-segment"] {
+  padding: 1px 2px;
+  border-radius: 4px;
+  outline: none;
+  color: var(--ink);
+}
+
+.band-dt-group [data-slot="date-input-segment"][data-placeholder],
+.band-dt-group [data-slot="time-input-segment"][data-placeholder] {
+  color: var(--muted);
+}
+
+.band-dt-group [data-slot="date-input-segment"][data-literal],
+.band-dt-group [data-slot="time-input-segment"][data-literal] {
+  padding: 0 1px;
+  color: var(--muted);
+}
+
+.band-dt-group [data-slot="date-input-segment"]:focus,
+.band-dt-group [data-slot="time-input-segment"]:focus {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.band-dt-sep {
+  margin: 0 4px;
+  color: var(--muted);
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  .band-dt {
+    height: 36px;
+  }
+}

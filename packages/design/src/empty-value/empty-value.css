@@ -1,0 +1,8 @@
+/*
+ * EmptyValue：空值占位符（表格单元、属性表或详情页缺省项）。
+ * 遵循 color.md：用 --muted 弱化而非 opacity，保证深浅模式对比度。
+ */
+.band-eval {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

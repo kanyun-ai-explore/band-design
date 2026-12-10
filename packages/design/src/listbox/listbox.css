@@ -1,0 +1,79 @@
+/*
+ * Listbox：常显单选/多选选项列表（行为由 `@ui-sdk/react/listbox` 提供方向键、前缀搜索与范围多选）。
+ * 遵循 shape.md / color.md：无外框、无行间分隔线；悬停 --fill，选中 --accent-soft + --accent-text。
+ */
+.band-lbox {
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  outline: none;
+}
+
+.band-lbox-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 5px var(--space-2);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-lbox-item:hover:not([data-disabled]),
+.band-lbox-item[data-highlighted]:not([data-selected]) {
+  background: var(--fill);
+}
+
+.band-lbox-item:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.band-lbox-item[data-selected] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.band-lbox-item[data-disabled] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-lbox-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-lbox-item[data-selected] .band-lbox-label {
+  font-weight: 500;
+}
+
+.band-lbox-meta {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-lbox-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
+}
+
+@media (pointer: coarse) {
+  .band-lbox-item {
+    min-height: 38px;
+  }
+}

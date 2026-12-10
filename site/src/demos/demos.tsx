@@ -179,6 +179,22 @@ import {
   ToggleGroup,
   Tree,
   UsageForecast,
+  Calendar,
+  CommandPalette,
+  DataTable,
+  DateInput,
+  DatePicker,
+  DateTimeInput,
+  EmptyValue,
+  Listbox,
+  NavMenu,
+  Questionnaire,
+  ScrollArea,
+  TimeInput,
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarSeparator,
 } from "band-design";
 import {
   Markdown,
@@ -4957,6 +4973,287 @@ function AsyncStates() {
   );
 }
 
+function CommandPalettes() {
+  const [last, setLast] = useState("点击或按 Enter 执行一条命令。");
+  return (
+    <div className="rd-stack rd-form">
+      <CommandPalette
+        onSelect={(item) => setLast(`已执行命令：${item.label}（${item.id}）。`)}
+        items={[
+          { id: "new-doc", label: "新建发布说明", group: "文档", shortcut: "⌘N", icon: <Icon icon={FileText} size={16} /> },
+          { id: "review-diff", label: "查看待审变更", group: "文档", shortcut: "G D", icon: <Icon icon={GitPullRequest} size={16} /> },
+          { id: "project-settings", label: "打开项目设置", group: "导航", keywords: "config", shortcut: "⌘,", icon: <Icon icon={SlidersHorizontal} size={16} /> },
+          { id: "archived", label: "清空历史归档", group: "导航", disabled: true },
+        ]}
+      />
+      <span className="rd-note">{last}</span>
+    </div>
+  );
+}
+
+function DatePickers() {
+  const [date, setDate] = useState<string | null>("2026-10-16");
+  return (
+    <div className="rd-stack rd-form">
+      <DatePicker value={date} onChange={setDate} ariaLabel="截止日期" />
+      <Calendar value={date} onChange={setDate} />
+      <span className="rd-note">已选 ISO 日期：{date ?? "未选择"}</span>
+    </div>
+  );
+}
+
+function ScrollAreas() {
+  const rows = Array.from({ length: 18 }, (_, i) => `修订记录 #${18 - i} · 调整组件动效节拍与焦点环`);
+  return (
+    <div className="rd-stack rd-form">
+      <ScrollArea maxHeight="168px" ariaLabel="修订记录列表">
+        <div style={{ display: "grid", gap: 6, paddingRight: 12 }}>
+          {rows.map((text) => (
+            <div key={text} className="rd-note" style={{ color: "var(--ink)" }}>
+              {text}
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+function Listboxes() {
+  const [selected, setSelected] = useState<string[]>(["comment", "mention"]);
+  return (
+    <div className="rd-stack rd-form">
+      <Listbox
+        multiple
+        ariaLabel="通知订阅事件"
+        value={selected}
+        onChange={setSelected}
+        options={[
+          { value: "comment", label: "新增评审意见", meta: "实时" },
+          { value: "mention", label: "提及我时提醒", meta: "实时" },
+          { value: "approve", label: "文档批准通过", meta: "汇总" },
+          { value: "archive", label: "项目归档通知", disabled: true },
+        ]}
+      />
+      <span className="rd-note">已选：{selected.join("、") || "无"}</span>
+    </div>
+  );
+}
+
+function EmptyValues() {
+  return (
+    <div className="rd-stack rd-form">
+      <PropertyList
+        items={[
+          { id: "owner", label: "负责人", value: "王敏" },
+          { id: "due", label: "截止日期", value: <EmptyValue label="未设置截止日期" /> },
+          { id: "milestone", label: "关联里程碑", value: <EmptyValue label="暂无关联里程碑" /> },
+        ]}
+      />
+    </div>
+  );
+}
+
+function DateTimeInputs() {
+  const [date, setDate] = useState<string | null>("2026-10-16");
+  const [time, setTime] = useState<string | null>("14:30");
+  return (
+    <div className="rd-stack rd-form">
+      <div className="rd-row">
+        <DateInput value={date} onChange={setDate} ariaLabel="发布日期" />
+        <TimeInput value={time} onChange={setTime} ariaLabel="发布时刻" />
+      </div>
+      <DateTimeInput
+        date={date}
+        onDateChange={setDate}
+        time={time}
+        onTimeChange={setTime}
+        ariaLabel="定时发布时间"
+      />
+      <span className="rd-note">
+        当前值：{date ?? "未填日期"} {time ?? "未填时刻"}
+      </span>
+    </div>
+  );
+}
+
+function Toolbars() {
+  const [note, setNote] = useState("使用 ← / → 方向键在工具栏按钮间移动。");
+  return (
+    <div className="rd-stack rd-form">
+      <Toolbar ariaLabel="文档操作工具栏" surface="sunk">
+        <ToolbarGroup ariaLabel="常用编辑">
+          <ToolbarButton onClick={() => setNote("已复制正文内容。")}>
+            <Icon icon={Copy} size={16} />
+            复制
+          </ToolbarButton>
+          <ToolbarButton onClick={() => setNote("已打开审校记录。")}>
+            <Icon icon={FileText} size={16} />
+            审校
+          </ToolbarButton>
+        </ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup ariaLabel="状态与清理">
+          <ToolbarButton variant="primary" onClick={() => setNote("已提交当前版本。")}>
+            <Icon icon={Check} size={16} />
+            提交
+          </ToolbarButton>
+          <ToolbarButton ariaLabel="删除草稿" onClick={() => setNote("已请求删除草稿。")}>
+            <Icon icon={Trash2} size={16} />
+          </ToolbarButton>
+        </ToolbarGroup>
+      </Toolbar>
+      <span className="rd-note">{note}</span>
+    </div>
+  );
+}
+
+function NavMenus() {
+  const [picked, setPicked] = useState("悬停或按回车展开分级导航面板。");
+  return (
+    <div className="rd-stack rd-form">
+      <NavMenu
+        ariaLabel="示例顶栏导航"
+        items={[
+          {
+            id: "guide",
+            label: "规范",
+            links: [
+              {
+                label: "颜色与表面",
+                href: "#color",
+                description: "白页、浅灰托底与单层边界的配比。",
+                onSelect: () => setPicked("已前往「颜色与表面」"),
+              },
+              {
+                label: "动效节拍",
+                href: "#motion",
+                description: "基于 120 BPM 的十六分音符与八分音符时长。",
+                onSelect: () => setPicked("已前往「动效节拍」"),
+              },
+            ],
+          },
+          {
+            id: "plugins",
+            label: "插件指南",
+            links: [
+              {
+                label: "视图与面板",
+                href: "#panels",
+                description: "三栏排布、栏缝拖拽与窄屏折叠约定。",
+                onSelect: () => setPicked("已前往「视图与面板」"),
+              },
+              {
+                label: "浮层与层级",
+                href: "#layers",
+                description: "顶层弹窗、焦点回归与 Esc 收起顺序。",
+                onSelect: () => setPicked("已前往「浮层与层级」"),
+              },
+            ],
+          },
+          {
+            id: "changelog",
+            label: "更新日志",
+            href: "#changelog",
+            onSelect: () => setPicked("已直达「更新日志」"),
+          },
+        ]}
+      />
+      <span className="rd-note">{picked}</span>
+    </div>
+  );
+}
+
+function Questionnaires() {
+  const [result, setResult] = useState("尚未提交回答。");
+  return (
+    <div className="rd-stack rd-form">
+      <Questionnaire
+        title="动手前确认两件事"
+        description="确认发布范围与验证项后，将自动生成修改方案。"
+        questions={[
+          {
+            id: "scope",
+            prompt: "本次重构覆盖哪些模块？",
+            kind: "single",
+            required: true,
+            options: [
+              { value: "design", label: "仅组件库与样式令牌", note: "不影响现有文档站路由" },
+              { value: "all", label: "组件库与文档站同步更新" },
+            ],
+          },
+          {
+            id: "checks",
+            prompt: "提交前自动执行哪些检查？",
+            kind: "multiple",
+            options: [
+              { value: "type", label: "类型检查与单元测试" },
+              { value: "dist", label: "构建产物与泄露扫描" },
+            ],
+          },
+          {
+            id: "note",
+            prompt: "补充约束（可选）",
+            kind: "text",
+            placeholder: "例如：保持旧版导出名不变",
+          },
+        ]}
+        defaultAnswers={{ scope: "design", checks: ["type"] }}
+        onSubmit={(ans) => setResult(`已提交：${JSON.stringify(ans)}`)}
+        onSkip={() => setResult("已跳过，按默认配置继续。")}
+      />
+      <span className="rd-note">{result}</span>
+    </div>
+  );
+}
+
+interface DemoReleaseRow {
+  id: string;
+  pkg: string;
+  version: string;
+  sizeKb: number;
+  owner: string | null;
+}
+
+const DEMO_TABLE_ROWS: DemoReleaseRow[] = [
+  { id: "r1", pkg: "band-tokens", version: "0.1.12", sizeKb: 18, owner: "王敏" },
+  { id: "r2", pkg: "band-design", version: "0.1.10", sizeKb: 142, owner: "陈一" },
+  { id: "r3", pkg: "band-cli", version: "0.4.2", sizeKb: 64, owner: null },
+];
+
+function DataTables() {
+  const [selected, setSelected] = useState<string[]>(["r2"]);
+  const [clicked, setClicked] = useState("点击列头可按升序 / 降序 / 默认排序。");
+  return (
+    <div className="rd-stack rd-form">
+      <DataTable
+        caption="发布包清单"
+        rows={DEMO_TABLE_ROWS}
+        getRowKey={(r) => r.id}
+        selectedKeys={selected}
+        onSelectedKeysChange={setSelected}
+        onRowClick={(r) => setClicked(`已选中行：${r.pkg}@${r.version}`)}
+        columns={[
+          { key: "pkg", header: "包名", cell: (r) => r.pkg, sortValue: (r) => r.pkg, mono: true },
+          { key: "version", header: "版本", cell: (r) => r.version, sortValue: (r) => r.version, mono: true },
+          {
+            key: "size",
+            header: "体积 (KB)",
+            cell: (r) => `${r.sizeKb}`,
+            sortValue: (r) => r.sizeKb,
+            align: "end",
+            mono: true,
+          },
+          { key: "owner", header: "维护者", cell: (r) => r.owner, sortValue: (r) => r.owner },
+        ]}
+      />
+      <span className="rd-note">
+        已勾选 {selected.length} 项 · {clicked}
+      </span>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -5046,6 +5343,16 @@ export const DEMOS = {
   "usage-forecasts": UsageForecasts,
   blockquotes: Blockquotes,
   "async-states": AsyncStates,
+  "command-palettes": CommandPalettes,
+  "date-pickers": DatePickers,
+  "scroll-areas": ScrollAreas,
+  listboxes: Listboxes,
+  "empty-values": EmptyValues,
+  "date-time-inputs": DateTimeInputs,
+  toolbars: Toolbars,
+  "nav-menus": NavMenus,
+  questionnaires: Questionnaires,
+  "data-tables": DataTables,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

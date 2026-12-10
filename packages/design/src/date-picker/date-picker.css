@@ -1,0 +1,162 @@
+/*
+ * Calendar & DatePicker：月历网格与日期选择输入框（行为由 `@ui-sdk/react/calendar` 与 `@ui-sdk/react/date-picker` 提供）。
+ * 遵循 shape.md / color.md：日历本身零多余边框，浮层仅最外层一圈细边 + --shadow-pop；数字 tabular-nums。
+ */
+.band-cal {
+  display: grid;
+  gap: var(--space-2);
+  width: 268px;
+  max-width: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.band-cal-heading {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-cal-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.band-cal-wday {
+  padding: 4px 0;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+
+.band-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-cal-day:hover:not([data-disabled]):not([data-unavailable]) {
+  background: var(--fill);
+}
+
+.band-cal-day:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-cal-day[data-outside],
+.band-cal-day[data-outside-month] {
+  color: var(--muted);
+}
+
+.band-cal-day[data-today] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.band-cal-day[data-selected] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.band-cal-day[data-disabled],
+.band-cal-day[data-unavailable] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* DatePicker 输入框与顶层日历浮层 */
+.band-dp {
+  display: inline-grid;
+  gap: 4px;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.band-dp-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--control-h-md, 32px);
+  padding: 0 2px 0 var(--space-2);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--r);
+  background: var(--panel);
+  transition: box-shadow var(--sixteenth) var(--ease), border-color var(--sixteenth) var(--ease);
+}
+
+.band-dp-row:focus-within {
+  border-color: transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dp-input {
+  width: 124px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.band-dp-input::placeholder {
+  color: var(--muted);
+  font-family: var(--font);
+}
+
+.band-dp-pop {
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+
+.band-dp-pop:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+
+@media (pointer: coarse) {
+  .band-dp-row {
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-dp-pop {
+    transition: none;
+  }
+}
