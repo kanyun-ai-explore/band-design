@@ -1,0 +1,117 @@
+/*
+ * CommandBlock：命令执行与终端输出块。
+ * 遵循 shape.md：代码块作为单层浅底面（--sunk），输出直接落在同一块面内，不再套内层白块。
+ */
+.band-cmd {
+  container: band-cmd / inline-size;
+  display: grid;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-cmd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.band-cmd-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 180px;
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+}
+
+.band-cmd-prompt {
+  flex: none;
+  color: var(--muted);
+  user-select: none;
+}
+
+.band-cmd-text {
+  min-width: 0;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.band-cmd-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+
+.band-cmd-cwd {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-cmd-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-cmd-exit:where([data-tone="ok"]) {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.band-cmd-exit:where([data-tone="bad"]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.band-cmd-out-wrap {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.band-cmd-out {
+  margin: 0;
+  padding: 2px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+}
+
+.band-cmd-out:where([data-stderr]) {
+  color: var(--bad);
+}
+
+@container band-cmd (max-width: 420px) {
+  .band-cmd-meta {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

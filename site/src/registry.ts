@@ -37,6 +37,7 @@ export const GROUPS: readonly Group[] = [
       { slug: "message", name: "Message", exports: ["Message", "SayMessage", "AttachmentList"] },
       { slug: "thread", name: "Thread", classes: ".thread .receipt" },
       { slug: "away-summary", name: "AwaySummary", exports: ["AwaySummary"] },
+      { slug: "prompt-suggestions", name: "PromptSuggestions", exports: ["PromptSuggestions"] },
     ],
   },
   {
@@ -71,6 +72,8 @@ export const GROUPS: readonly Group[] = [
       { slug: "agent-run", name: "AgentRun", exports: ["AgentRun", "LiveStatus"] },
       { slug: "agent-trace", name: "AgentTrace", exports: ["AgentTrace"] },
       { slug: "activity-log", name: "ActivityLog", exports: ["ActivityLog"] },
+      { slug: "tool-call", name: "ToolCall", exports: ["ToolCall"] },
+      { slug: "command-block", name: "CommandBlock", exports: ["CommandBlock"] },
       { slug: "decision-card", name: "DecisionCard", exports: ["DecisionCard"] },
       { slug: "approval-inbox", name: "ApprovalInbox", exports: ["ApprovalInbox"] },
       { slug: "action-ledger", name: "ActionLedger", exports: ["ActionLedger"] },
@@ -80,6 +83,7 @@ export const GROUPS: readonly Group[] = [
     id: "context",
     zh: "上下文与用量",
     items: [
+      { slug: "connection-banner", name: "ConnectionBanner", exports: ["ConnectionBanner"] },
       { slug: "usage", name: "Usage meter", classes: ".usage" },
     ],
   },
@@ -88,6 +92,8 @@ export const GROUPS: readonly Group[] = [
     zh: "文件与代码",
     items: [
       { slug: "file-card", name: "FileCard", exports: ["FileCard", "FolderCard", "ProjectCard"] },
+      { slug: "file-reference", name: "FileReference", exports: ["FileReference"] },
+      { slug: "code-block", name: "CodeBlock", exports: ["CodeBlock"] },
       {
         slug: "external-document",
         name: "ExternalDocument",
@@ -116,6 +122,7 @@ export const GROUPS: readonly Group[] = [
         exports: ["Markdown", "markdownPlainText", "MarkdownInput", "useMarkdownPreview"],
       },
       { slug: "citation", name: "Citation", exports: ["Citation", "SourceList"] },
+      { slug: "copy-button", name: "CopyButton", exports: ["CopyButton"] },
     ],
   },
   {
@@ -129,6 +136,8 @@ export const GROUPS: readonly Group[] = [
       },
       { slug: "stage-track", name: "StageTrack", exports: ["StageTrack", "StageWord"] },
       { slug: "filter-menu", name: "FilterMenu", exports: ["FilterMenu"] },
+      { slug: "selection-bar", name: "SelectionBar", exports: ["SelectionBar"] },
+      { slug: "property-list", name: "PropertyList", exports: ["PropertyList"] },
       { slug: "pin", name: "Pin", classes: ".pin" },
     ],
   },
@@ -244,6 +253,11 @@ export const GROUPS: readonly Group[] = [
         exports: ["WaitGame", "LazyWaitGame", "WaitGameEntry"],
       },
     ],
+  },
+  {
+    id: "charts",
+    zh: "图表",
+    items: [{ slug: "stat-tile", name: "StatTile", exports: ["StatTile", "StatGrid"] }],
   },
   {
     id: "layout",

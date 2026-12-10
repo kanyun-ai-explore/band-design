@@ -1,0 +1,66 @@
+/*
+ * SelectionBar：多选批量操作浮条。
+ * 遵循 shape.md 与 checklist.md：作为独立浮条仅外围一圈极淡描边与浮层影，内部按钮直接复用 `.btn sm ghost`。
+ */
+.band-sbar {
+  container: band-sbar / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-float);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.4;
+}
+
+.band-sbar-info {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.band-sbar-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-sbar-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+}
+
+.band-sbar-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+@container band-sbar (max-width: 420px) {
+  .band-sbar-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

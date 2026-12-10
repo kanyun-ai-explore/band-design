@@ -1,0 +1,174 @@
+/*
+ * ToolCall：折叠式工具调用行。
+ * 遵循 shape.md 与 glyphs.md：
+ * - 不画外框、不铺大块灰底套白块；透明行 + 悬停 --fill，展开后左侧留缩进竖线（同 AgentTrace 风格）；
+ * - 状态符号放在行尾并直接复用 Band Design 原生 <Glyph>（运行中用电平条，不自创彩色圆点）。
+ */
+.band-tcall {
+  container: band-tcall / inline-size;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-tcall-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--control-h-sm);
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-tcall-head:hover {
+  background: var(--fill);
+}
+
+.band-tcall-head:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-tcall-head:where([data-static]) {
+  cursor: default;
+}
+
+.band-tcall-head:where([data-static]):hover {
+  background: transparent;
+}
+
+.band-tcall-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+
+.band-tcall-head[aria-expanded="true"] .band-tcall-chev {
+  transform: rotate(90deg);
+}
+
+.band-tcall-chev-spacer {
+  width: 16px;
+  height: 16px;
+}
+
+.band-tcall-name {
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.band-tcall:where([data-status="error"]) .band-tcall-name {
+  color: var(--bad);
+}
+
+.band-tcall-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-tcall-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-tcall:where([data-status="error"]) .band-tcall-meta {
+  color: var(--bad);
+}
+
+.band-tcall-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.band-tcall-body {
+  display: grid;
+  gap: var(--space-2);
+  margin: 2px 0 var(--space-2) 15px;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: var(--hairline) solid var(--rule);
+}
+
+.band-tcall-section {
+  display: grid;
+  gap: 4px;
+}
+
+.band-tcall-label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-tcall-pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.band-tcall-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@container band-tcall (max-width: 400px) {
+  .band-tcall-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .band-tcall-summary {
+    grid-column: 2 / -1;
+  }
+  .band-tcall-meta {
+    grid-column: 2;
+  }
+  .band-tcall-glyph {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .band-tcall-head {
+    min-height: 36px;
+  }
+}
