@@ -20,6 +20,16 @@
     "reason": "Band Community 的反馈模板与私密漏洞报告入口（band-community 已公开）；导出词表把它当内部仓之前的临时放行"
   },
   {
+    "path": ".github/workflows/close-external-prs.yml",
+    "rule": "x-internal-repo-link",
+    "reason": "外部 PR 自动关闭提示中的 Band Community 公开 Issue 入口（band-community 已公开）；不进站点产物"
+  },
+  {
+    "path": ".github/workflows/close-external-prs.yml",
+    "rule": "x-internal-repo-path",
+    "reason": "外部 PR 自动关闭提示中的 Band Community 公开 Issue 入口（band-community 已公开）；不进站点产物"
+  },
+  {
     "path": "scripts/check-design-dist.test.mjs",
     "rule": "x-internal-repo-link",
     "reason": "Pages 源码扫描的自测夹具：故意写的内网仓链接与路径反例，用来确认扫描能拦下；不进站点产物"
