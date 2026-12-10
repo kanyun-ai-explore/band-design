@@ -5,6 +5,7 @@
  * 不是外观，留在本地宿主（`band dev`）与原型里。加组件时在这里加一个 demo，页面上加一节。
  */
 import {
+  ActionLedger,
   ActivityLog,
   type ActivityAgent,
   type ActivityEntry,
@@ -13,14 +14,22 @@ import {
   type AgentRunTurn,
   AgentTrace,
   AppHeader,
+  ApprovalInbox,
+  type ApprovalInboxItem,
   AttachmentList,
   Avatar,
+  AwaySummary,
+  type AwaySummaryItem,
   BandMark,
   ChangeSummary,
   type ChangeSummaryItem,
+  Citation,
+  type CitationSource,
   CollectionPage,
   Combobox,
   type ComboboxItem,
+  type LedgerEntry,
+  SourceList,
   Composer,
   type ComposerModel,
   type ComposerModelValue,
@@ -3909,6 +3918,283 @@ function DecisionCards() {
   );
 }
 
+/** 审批与任务收件箱：演示状态筛选、列表/看板切换、原地展开与宿主动作插槽。 */
+const INITIAL_INBOX: ApprovalInboxItem[] = [
+  {
+    id: "in-1",
+    title: "合并 PR #482 到 main",
+    description: "定价页年付切换与币种格式修复，12/12 回归检查全部通过。",
+    status: "waiting",
+    source: "PM · 定价页",
+    runtime: "Cloud · 4C8G",
+    risk: "high",
+    time: "2 分钟前",
+    metrics: ["4 个文件", "+190 -8"],
+    preview: "合并后将自动触发生产环境发布，建议核对年付折扣文案。",
+    steps: [
+      { label: "完成 checkout.ts 与定价说明修改", time: "09:16" },
+      { label: "修复币种格式并重跑回归测试 12/12 通过", time: "09:21" },
+    ],
+  },
+  {
+    id: "in-2",
+    title: "课件第 3 章合规核查",
+    description: "检测到 2 处数据引用未标明出处，已暂停进入终审。",
+    status: "failed",
+    source: "合规审",
+    risk: "medium",
+    time: "8 分钟前",
+    metrics: ["2 处待补来源"],
+    preview: "第 3.2 节引用的行业调研比例缺少原始出处链接，可重试自动溯源或转人工补录。",
+  },
+  {
+    id: "in-3",
+    title: "同步 SSH 节点依赖缓存",
+    description: "正在更新测试夹具与本地构建缓存。",
+    status: "running",
+    source: "执行者 · 依赖维护",
+    runtime: "SSH · node-2",
+    time: "已用 1m 20s",
+    steps: [{ label: "拉取最新锁文件并校验依赖树", time: "09:22" }],
+  },
+  {
+    id: "in-4",
+    title: "生成讲义 v4 修订版",
+    description: "已处理 3 条审校意见并附上逐条回执。",
+    status: "done",
+    source: "Rondo",
+    time: "25 分钟前",
+    metrics: ["3 条意见已解决"],
+  },
+];
+
+function ApprovalInboxes() {
+  const [items, setItems] = useState<ApprovalInboxItem[]>(INITIAL_INBOX);
+  const [note, setNote] = useState("点击任意一行展开步骤，再试试批准、重试或切换看板");
+
+  const updateStatus = (id: string, status: ApprovalInboxItem["status"], msg: string) => {
+    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, status } : x)));
+    setNote(msg);
+  };
+
+  return (
+    <div className="rd-stack">
+      <ApprovalInbox
+        items={items}
+        defaultExpandedId="in-1"
+        renderActions={(item) => {
+          if (item.status === "waiting") {
+            return (
+              <>
+                <button
+                  type="button"
+                  className="btn primary sm"
+                  onClick={() => updateStatus(item.id, "done", `已批准「${item.title}」`)}
+                >
+                  批准执行
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={() => updateStatus(item.id, "failed", `已退回「${item.title}」`)}
+                >
+                  驳回
+                </button>
+              </>
+            );
+          }
+          if (item.status === "failed") {
+            return (
+              <button
+                type="button"
+                className="btn primary sm"
+                onClick={() => updateStatus(item.id, "running", `已重新排队「${item.title}」`)}
+              >
+                重新执行
+              </button>
+            );
+          }
+          return (
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() => setNote(`查看「${item.title}」详情`)}
+            >
+              打开详情
+            </button>
+          );
+        }}
+      />
+      <div className="rd-row">
+        <span className="rd-note" aria-live="polite">
+          {note}
+        </span>
+        <button
+          type="button"
+          className="btn ghost sm"
+          onClick={() => {
+            setItems(INITIAL_INBOX);
+            setNote("已重置演示列表");
+          }}
+        >
+          重置
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 变更账本：演示点击撤销后的级联预演、外部不可逆标示与原地确认。 */
+const LEDGER_ENTRIES: LedgerEntry[] = [
+  {
+    id: "l-post",
+    action: "在 #发布通知 发送上线公告",
+    system: "通知",
+    at: "09:24",
+    detail: "已向 18 名团队成员推送消息",
+    reversible: false,
+    dependsOn: ["l-deploy"],
+  },
+  {
+    id: "l-deploy",
+    action: "部署预览环境",
+    target: "pricing-v2",
+    system: "Cloud",
+    at: "09:23",
+    change: ["v3.8", "v4.0-rc1"],
+    dependsOn: ["l-merge"],
+  },
+  {
+    id: "l-merge",
+    action: "合并 PR #482",
+    target: "年付切换与币种修复",
+    system: "Git",
+    at: "09:20",
+    change: ["pricing-v2", "main"],
+  },
+  {
+    id: "l-price",
+    action: "更新套餐说明草稿",
+    target: "定价说明.md",
+    system: "文档",
+    at: "09:16",
+    change: ["7 天试用", "14 天试用"],
+  },
+];
+
+function ActionLedgers() {
+  const [undone, setUndone] = useState<string[]>([]);
+  const [note, setNote] = useState("点「合并 PR #482」行的「撤销」，观察连带撤销与外部不可逆提示");
+
+  return (
+    <div className="rd-stack rd-form">
+      <ActionLedger
+        entries={LEDGER_ENTRIES}
+        agent="总控助手"
+        undoneIds={undone}
+        onUndo={(ids) => {
+          setUndone((prev) => [...new Set([...prev, ...ids])]);
+          setNote(`已撤销 ${ids.length} 项（${ids.join("、")}）`);
+        }}
+        onRedo={(id) => {
+          setUndone((prev) => prev.filter((x) => x !== id));
+          setNote(`已重做 ${id}`);
+        }}
+      />
+      <span className="rd-note" aria-live="polite">
+        {note}
+      </span>
+    </div>
+  );
+}
+
+/** 离席汇总：演示自动优先级排序（需要你 -> 失败 -> 已完成）与折成单行分隔线。 */
+const AWAY_ITEMS: AwaySummaryItem[] = [
+  { id: "a-done", kind: "done", text: "生成了定价页 v4 修订版", sub: "Rondo · 08:40", actionLabel: "查看" },
+  { id: "a-fail", kind: "failed", text: "测试环境部署超时，未完成预检", sub: "Cloud · 09:05", actionLabel: "重试" },
+  { id: "a-need", kind: "needs", text: "PR #482 已就绪，等你批准合并", sub: "总控助手 · 09:20", actionLabel: "去确认" },
+];
+
+function AwaySummaries() {
+  const [picked, setPicked] = useState("点击任意条目跳转到对应位置，或点「知道了」折成一行");
+  return (
+    <div className="rd-stack rd-form">
+      <AwaySummary
+        items={AWAY_ITEMS}
+        since="过去 3 小时"
+        onSelect={(item) => setPicked(`已定位到：「${item.text}」`)}
+        onDismissChange={(folded) => setPicked(folded ? "已折成单行分隔线，随时可再展开" : "已重新展开离席汇总")}
+      />
+      <span className="rd-note" aria-live="polite">
+        {picked}
+      </span>
+    </div>
+  );
+}
+
+/** 溯源引用与来源列表：演示正文角标与下方来源列表双向联动，以及「原文未提及」警示。 */
+const DEMO_SOURCES: CitationSource[] = [
+  {
+    id: "src-1",
+    title: "退款与续费规则.md",
+    location: "第 3.2 条",
+    excerpt: "年付订单开通 14 天内支持全额退款，逾期按剩余整月折算退还。",
+    match: "14 天内支持全额退款",
+  },
+  {
+    id: "src-2",
+    title: "定价页需求.md",
+    location: "套餐对比",
+    excerpt: "专业版与团队版均提供 14 天完整功能试用，到期前三天邮件提醒。",
+    match: "14 天完整功能试用",
+  },
+  {
+    id: "src-3",
+    title: "价格页草稿.md",
+    location: "备注栏",
+    excerpt: "未查到关于企业定制版折扣上限的明确约定，请人工复核。",
+    status: "missing",
+  },
+];
+
+function Citations() {
+  const [activeId, setActiveId] = useState<string | null>("src-1");
+  return (
+    <div className="rd-stack rd-form">
+      <p style={{ margin: 0, lineHeight: 1.75 }}>
+        新版定价方案为所有套餐提供 14 天完整功能试用
+        <Citation
+          label="2"
+          sourceTitle="定价页需求.md"
+          active={activeId === "src-2"}
+          onClick={() => setActiveId("src-2")}
+        />
+        ；年付订单开通 14 天内支持全额退款
+        <Citation
+          label="1"
+          sourceTitle="退款与续费规则.md"
+          active={activeId === "src-1"}
+          onClick={() => setActiveId("src-1")}
+        />
+        ；企业定制版可提供最高 7 折年付优惠
+        <Citation
+          label="3"
+          sourceTitle="价格页草稿.md"
+          missing
+          active={activeId === "src-3"}
+          onClick={() => setActiveId("src-3")}
+        />
+        。
+      </p>
+      <SourceList
+        sources={DEMO_SOURCES}
+        activeId={activeId}
+        onSelect={(s) => setActiveId(s.id)}
+      />
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -3964,6 +4250,10 @@ export const DEMOS = {
   "activity-logs": ActivityLogs,
   "inline-diffs": InlineDiffs,
   "decision-cards": DecisionCards,
+  "approval-inboxes": ApprovalInboxes,
+  "action-ledgers": ActionLedgers,
+  "away-summaries": AwaySummaries,
+  citations: Citations,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

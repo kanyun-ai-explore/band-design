@@ -1,0 +1,256 @@
+/*
+ * ActionLedger（写操作与可逆回滚账本）样式。
+ * 遵循 Band Design「最多一圈边框」规范：自身无外框、无内框，行靠间距与表面层次区分；
+ * 触屏友好：点击「撤销」在行内展开影响预演与确认条，不依赖 hover。
+ */
+.band-ledger {
+  container: band-ledger / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+}
+
+.band-ledger-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-ledger-agent {
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+.band-ledger-stats {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-ledger-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.band-ledger-item {
+  border-radius: var(--r);
+  transition: background var(--sixteenth) var(--ease), opacity var(--sixteenth) var(--ease);
+}
+
+.band-ledger-item:where([data-impact="undo"]) {
+  background: var(--accent-soft);
+}
+
+.band-ledger-item:where([data-impact="blocked"]) {
+  background: var(--warn-soft);
+}
+
+.band-ledger-item:where([data-undone]) {
+  opacity: 0.58;
+}
+
+.band-ledger-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.band-ledger-item:not([data-impact]) .band-ledger-row:hover {
+  background: var(--fill);
+  border-radius: var(--r);
+}
+
+.band-ledger-sys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-ledger-main {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.band-ledger-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  overflow-wrap: anywhere;
+}
+
+.band-ledger-action {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-ledger-item:where([data-undone]) .band-ledger-action {
+  text-decoration: line-through;
+}
+
+.band-ledger-target {
+  color: var(--muted);
+}
+
+.band-ledger-change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-ledger-after {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.band-ledger-detail {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-ledger-impact-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.band-ledger-impact-tag:where([data-kind="undo"]) {
+  background: var(--panel);
+  color: var(--accent-text);
+}
+
+.band-ledger-impact-tag:where([data-kind="blocked"]) {
+  background: var(--panel);
+  color: var(--warn);
+}
+
+.band-ledger-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.band-ledger-time {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-ledger-btn {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: var(--fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-ledger-btn:hover {
+  background: var(--fill-2);
+}
+
+.band-ledger-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-ledger-btn:where([data-primary]) {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.band-ledger-btn:where([data-primary]):hover {
+  opacity: 0.9;
+}
+
+.band-ledger-fixed {
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+
+/* 原地级联确认条（无边框，下沉底 --sunk） */
+.band-ledger-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r);
+  background: var(--panel);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-ledger-confirm-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-ledger-empty {
+  padding: var(--space-5) var(--space-2);
+  text-align: center;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+@container band-ledger (max-width: 440px) {
+  .band-ledger-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .band-ledger-right {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+  .band-ledger-confirm-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

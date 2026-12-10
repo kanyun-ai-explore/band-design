@@ -1,0 +1,227 @@
+/*
+ * Citation（溯源引用角标）与 SourceList（证据来源列表）样式。
+ * 遵循 Band Design「最多一圈边框」规范：角标与来源列表均不画外框与内框，
+ * 靠浅底表面层次（--fill / --sunk / --accent-soft / --warn-soft）与留白区分。
+ */
+.band-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-cite:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.band-cite:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-cite:where([data-active]) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.band-cite:where([data-missing]) {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.band-cite:where([data-missing]):hover,
+.band-cite:where([data-missing][data-active]) {
+  background: var(--warn);
+  color: var(--panel);
+}
+
+/* ===== SourceList（证据来源列表） ===== */
+.band-slist {
+  container: band-slist / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.55;
+}
+
+.band-slist-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+}
+
+.band-slist-title {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-slist-count {
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-slist-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.band-slist-item {
+  border-radius: var(--r);
+  background: var(--sunk);
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-slist-item:where([data-active]) {
+  background: var(--accent-soft);
+}
+
+.band-slist-item:where([data-status="missing"]) {
+  background: var(--warn-soft);
+}
+
+.band-slist-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.band-slist-row-btn {
+  cursor: pointer;
+}
+
+.band-slist-row-btn:hover {
+  background: var(--fill);
+}
+
+.band-slist-row-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-slist-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--accent-text);
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-slist-item:where([data-active]) .band-slist-idx {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.band-slist-item:where([data-status="missing"]) .band-slist-idx {
+  background: var(--warn);
+  color: var(--panel);
+}
+
+.band-slist-body {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.band-slist-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.band-slist-name {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.band-slist-loc {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-slist-missing {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--warn);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+}
+
+.band-slist-excerpt {
+  margin: 0;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-slist-mark {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 500;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.band-slist-link {
+  font-size: var(--fs-meta);
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+@container band-slist (max-width: 420px) {
+  .band-slist-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--space-2);
+  }
+  .band-slist-link {
+    grid-column: 2;
+  }
+}

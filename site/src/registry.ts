@@ -36,6 +36,7 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "message", name: "Message", exports: ["Message", "SayMessage", "AttachmentList"] },
       { slug: "thread", name: "Thread", classes: ".thread .receipt" },
+      { slug: "away-summary", name: "AwaySummary", exports: ["AwaySummary"] },
     ],
   },
   {
@@ -71,6 +72,8 @@ export const GROUPS: readonly Group[] = [
       { slug: "agent-trace", name: "AgentTrace", exports: ["AgentTrace"] },
       { slug: "activity-log", name: "ActivityLog", exports: ["ActivityLog"] },
       { slug: "decision-card", name: "DecisionCard", exports: ["DecisionCard"] },
+      { slug: "approval-inbox", name: "ApprovalInbox", exports: ["ApprovalInbox"] },
+      { slug: "action-ledger", name: "ActionLedger", exports: ["ActionLedger"] },
     ],
   },
   {
@@ -112,6 +115,7 @@ export const GROUPS: readonly Group[] = [
         name: "Markdown",
         exports: ["Markdown", "markdownPlainText", "MarkdownInput", "useMarkdownPreview"],
       },
+      { slug: "citation", name: "Citation", exports: ["Citation", "SourceList"] },
     ],
   },
   {
