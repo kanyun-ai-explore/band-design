@@ -4,6 +4,10 @@
 
 <Specimen set="pop" label="弹层：新意见" />
 
+React 场景直接使用 `band-design` 的 `Popover`：锚定到触发元素，自动处理视口翻边、Esc 收起与焦点归还；设置 `sheet` 后可在窄屏自动退回底部抽屉形态。
+
+<ReactStage demo="popovers" label="Popover：锚定浮层、对齐切换与底栏操作" />
+
 ## 构成
 
 - `.pop`：`--panel` 底，圆角 12（`--r-lg`），`--shadow-pop` 投影，内边距 12，里面各块间隔 9。
@@ -70,6 +74,46 @@
 | 内容多了改用弹窗或侧栏 | 弹层里滚动一长串 |
 
 ## 代码
+
+```tsx
+import { Popover } from "band-design";
+import { useRef, useState } from "react";
+
+function FilterPopover() {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        className="btn"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        显示选项
+      </button>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        anchor={anchorRef.current}
+        title="显示选项"
+        align="end"
+        size="md"
+        actions={
+          <button type="button" className="btn sm primary" onClick={() => setOpen(false)}>
+            应用
+          </button>
+        }
+      >
+        {/* 弹层内容 */}
+      </Popover>
+    </>
+  );
+}
+```
+
+静态样式 `.pop`：
 
 ```html
 <div class="pop" role="dialog" aria-label="新意见">

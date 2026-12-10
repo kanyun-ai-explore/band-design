@@ -39,7 +39,18 @@ describe("page 认领与 registry 一致", () => {
   // 同名组件同时出现「计划」和「有页面」两行（gap-table 只把未认领的当 Band 自有行加进去）。
   it("registry 的 slug 要么被认领、要么属于 Band 自有的那几个", () => {
     const claimed = new Set(GAPS.filter((g) => g.page).map((g) => g.page));
-    const bandOnly = ["thread", "pin", "queue", "agent-run", "agent-trace", "tag-input", "person-picker", "error-note", "workshop-emblem"];
+    const bandOnly = [
+      "thread",
+      "pin",
+      "queue",
+      "agent-run",
+      "agent-trace",
+      "tag-input",
+      "person-picker",
+      "error-note",
+      "notice-stack",
+      "workshop-emblem",
+    ];
     for (const slug of bandOnly) assert.ok(SLUGS.includes(slug), `Band 自有名单里的 ${slug} 不在 registry.ts`);
     assert.ok(REGISTRY.length > 1, "registry 没有分组");
     for (const slug of SLUGS)

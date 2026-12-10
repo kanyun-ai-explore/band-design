@@ -9,14 +9,19 @@ import {
   AgentRun,
   type AgentRunTurn,
   AgentTrace,
+  AppHeader,
+  AttachmentList,
   Avatar,
   BandMark,
+  CollectionPage,
   Combobox,
   type ComboboxItem,
   Composer,
   ConfirmDialog,
   type Draft,
   emptyDraft,
+  ExternalImportPanel,
+  type ExternalImportSource,
   Dialog,
   ErrorNote,
   type FilterGroup,
@@ -24,17 +29,32 @@ import {
   type FilterSelection,
   Glyph,
   type GlyphKind,
+  HoverCard,
   Icon,
   InfoNote,
+  LayoutSkeleton,
   LogoLockup,
   Menu,
   type MenuEntry,
   type MessageReaction,
+  NoticeStack,
+  type NoticeItem,
+  PageHeadSkeleton,
   PaneHeader,
+  Pending,
   type PersonDirectory,
   PersonPicker,
   type PickerPerson,
+  PlaceholderSkeleton,
+  type PlaceholderShape,
+  Popover,
+  PromptInput,
+  SayMessage,
+  type SayPart,
+  SearchField,
+  SegmentedControl,
   SettingsActions,
+  SettingsChoices,
   SettingsDanger,
   SettingsDangerRow,
   SettingsDialog,
@@ -46,21 +66,36 @@ import {
   SettingsHead,
   SettingsLayout,
   SettingsLoading,
+  SettingsLoadingRows,
+  SettingsLoadingStatic,
   SettingsNoAccess,
+  SettingsNotice,
+  SettingsPicks,
   SettingsReadError,
   SettingsRow,
   SettingsRows,
   SettingsSaveState,
+  SettingsSaved,
   SettingsSection,
+  SettingsSingle,
+  SettingsSwitch,
+  Sheet,
+  Skeleton,
+  SkeletonLines,
+  SkeletonListItem,
+  SkeletonRegion,
+  SlotPlaceholder,
   TagInput,
   ToastHost,
   Tooltip,
+  VersionPager,
   WorkshopEmblem,
   WorkshopIcon,
   dismissAllToasts,
   filterRows,
   memberOrder,
   Message,
+  presetLayoutSnapshot,
   toast,
 } from "band-design";
 import {
@@ -70,7 +105,17 @@ import {
   useMarkdownPreview,
 } from "band-design";
 // 与本文件手画的 Plus、Search 撞名，按页面上说的规矩给图标起别名
-import { Check, Copy, Plus as PlusIcon, Search as SearchIcon, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  FolderOpen,
+  LayoutGrid,
+  List,
+  Plus as PlusIcon,
+  Search as SearchIcon,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Root, createRoot } from "react-dom/client";
 
@@ -1679,6 +1724,828 @@ function Messages() {
   );
 }
 
+/** SegmentedControl：文字档、图标档、sm 紧凑档与禁用项，滑块随选中项移动。 */
+function SegmentedControls() {
+  const [scope, setScope] = useState<"all" | "mine" | "shared">("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [density, setDensity] = useState<"auto" | "compact" | "locked">("auto");
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <SegmentedControl
+          label="范围"
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: "all", label: "全部" },
+            { value: "mine", label: "我的" },
+            { value: "shared", label: "团队共享" },
+          ]}
+        />
+        <SegmentedControl
+          label="视图"
+          display="icon"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "grid", label: "卡片视图", icon: <Icon icon={LayoutGrid} /> },
+            { value: "list", label: "列表视图", icon: <Icon icon={List} /> },
+          ]}
+        />
+        <SegmentedControl
+          label="密度"
+          size="sm"
+          value={density}
+          onChange={setDensity}
+          options={[
+            { value: "auto", label: "默认" },
+            { value: "compact", label: "紧凑" },
+            { value: "locked", label: "锁定（不可选）", disabled: true },
+          ]}
+        />
+      </div>
+      <span className="rd-note" aria-live="polite">
+        当前：范围「{scope === "all" ? "全部" : scope === "mine" ? "我的" : "团队共享"}」· 视图「
+        {view === "grid" ? "卡片" : "列表"}」· 密度「{density === "auto" ? "默认" : "紧凑"}」
+      </span>
+    </div>
+  );
+}
+
+/** Popover：锚定浮层面板，包含标题、交互表单与底栏操作；支持点击外部与 Esc 关闭。 */
+function Popovers() {
+  const [open, setOpen] = useState(false);
+  const [align, setAlign] = useState<"start" | "end">("start");
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [note, setNote] = useState("尚未应用");
+  const anchorRef = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <button
+          ref={anchorRef}
+          type="button"
+          className="btn"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <Icon icon={SlidersHorizontal} />
+          显示选项
+        </button>
+        <SegmentedControl
+          label="对齐方式"
+          size="sm"
+          value={align}
+          onChange={setAlign}
+          options={[
+            { value: "start", label: "左对齐 (start)" },
+            { value: "end", label: "右对齐 (end)" },
+          ]}
+        />
+      </div>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        anchor={anchorRef.current}
+        title="显示选项"
+        align={align}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => {
+                setOnlyMine(false);
+                setNote("已重置选项");
+              }}
+            >
+              重置
+            </button>
+            <button
+              type="button"
+              className="btn sm primary"
+              onClick={() => {
+                setNote(onlyMine ? "已应用：仅显示由我负责" : "已应用：显示全部项目");
+                setOpen(false);
+              }}
+            >
+              应用
+            </button>
+          </>
+        }
+      >
+        <div className="rd-stack">
+          <label className="choice">
+            <input
+              type="checkbox"
+              className="check"
+              checked={onlyMine}
+              onChange={(e) => setOnlyMine(e.target.checked)}
+            />
+            仅显示由我负责的项目
+          </label>
+          <span className="rd-note">按 Esc 或点击外部区域收起，焦点自动返回触发按钮。</span>
+        </div>
+      </Popover>
+      <span className="rd-note" aria-live="polite">
+        状态：{note}
+      </span>
+    </div>
+  );
+}
+
+/** 设置表单补充组件：SettingsPicks、SettingsSwitch、SettingsSingle、SettingsChoices、SettingsNotice 与骨架件。 */
+function SettingsExtras() {
+  const [source, setSource] = useState<"blank" | "template" | "repo">("template");
+  const [autoNotify, setAutoNotify] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [showStaticLoad, setShowStaticLoad] = useState(false);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 1800);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
+  return (
+    <div className="rd-stack rd-form">
+      <SettingsSingle label="提醒与起点设置">
+        <SettingsPicks
+          label="创建方式"
+          value={source}
+          onChange={setSource}
+          options={[
+            { value: "blank", label: "从空白开始", line: "只建目录与基础配置，后续逐步补充。" },
+            { value: "template", label: "使用标准模板", line: "预置常用阶段与审核节点，开箱即用。" },
+            { value: "repo", label: "关联已有仓库", line: "读取仓库中的配置文件，保持单一真源。" },
+          ]}
+        />
+        <SettingsSwitch
+          label="回合完成后发送通知"
+          note="开启后立即生效，团队成员可实时收到交付提醒。"
+          checked={autoNotify}
+          saved={saved}
+          onChange={(next) => {
+            setAutoNotify(next);
+            setSaved(true);
+            setNotice(next ? "已开启回合完成通知" : "已关闭回合完成通知");
+          }}
+        />
+        <SettingsChoices>
+          <label className="choice">
+            <input type="checkbox" className="check" defaultChecked />
+            待评审
+          </label>
+          <label className="choice">
+            <input type="checkbox" className="check" defaultChecked />
+            运行失败
+          </label>
+          <label className="choice">
+            <input type="checkbox" className="check" />
+            每日汇总
+          </label>
+        </SettingsChoices>
+        <SettingsNotice text={notice} />
+      </SettingsSingle>
+
+      <SettingsSection
+        title="静态加载骨架（SettingsLoadingStatic / SettingsLoadingRows）"
+        desc="用于切页过渡或已知表单形状的加载占位。"
+      >
+        <div className="rd-row">
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => setShowStaticLoad((v) => !v)}
+          >
+            {showStaticLoad ? "切换为仅表单三行" : "切换为含页头占位"}
+          </button>
+          <SettingsSaved text="已同步示例状态" />
+        </div>
+        {showStaticLoad ? (
+          <SettingsLoadingStatic text="正在读取项目设置…" head />
+        ) : (
+          <SettingsLoadingRows />
+        )}
+      </SettingsSection>
+    </div>
+  );
+}
+
+/** SayMessage：Agent 在讨论线程中的流式输出、已落定消息与敏感内容占位。 */
+const SAY_MEMBERS = [...PEOPLE, ...AGENTS];
+const SAY_DEMO_PARTS: SayPart[] = [
+  { id: "p1", text: "已检查本轮的 2 条修改意见，准备调整标题层级与留白间距。", ended: true },
+  { id: "p2", text: "封面构图已更新，正在生成新版预览。", ended: true },
+];
+
+function SayMessages() {
+  const [mode, setMode] = useState<"streaming" | "empty" | "settled" | "redacted">("settled");
+  const parts: SayPart[] =
+    mode === "empty"
+      ? []
+      : mode === "redacted"
+        ? [{ id: "r1", text: "（这句含内部信息，没有显示）", ended: true }]
+        : SAY_DEMO_PARTS;
+  return (
+    <div className="rd-stack rd-msgs">
+      <SegmentedControl
+        label="消息状态"
+        size="sm"
+        value={mode}
+        onChange={setMode}
+        options={[
+          { value: "settled", label: "已落定" },
+          { value: "streaming", label: "流式输出" },
+          { value: "empty", label: "刚起笔（…）" },
+          { value: "redacted", label: "过滤占位" },
+        ]}
+      />
+      <SayMessage
+        agent="rondo"
+        members={SAY_MEMBERS}
+        parts={parts}
+        streaming={mode === "streaming" || mode === "empty"}
+      />
+    </div>
+  );
+}
+
+/** AttachmentList：独立附件条（图片缩略图点击放大预览、文档卡片、已删除项、紧凑模式）。 */
+function Attachments() {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const shot = useTokenShot(boxRef);
+  const [compact, setCompact] = useState(false);
+  return (
+    <div className="rd-stack rd-msgs" ref={boxRef}>
+      <div className="rd-row">
+        <label className="choice">
+          <input
+            type="checkbox"
+            className="check"
+            checked={compact}
+            onChange={(e) => setCompact(e.target.checked)}
+          />
+          紧凑模式（compact）
+        </label>
+      </div>
+      <AttachmentList
+        key={`${shot}-${compact}`}
+        compact={compact}
+        items={[
+          { id: "att-1", name: "主视觉封面.png", size: 245_760, image: true, opensInTab: true },
+          { id: "att-2", name: "需求说明.pdf", size: 1_240_000, image: false, opensInTab: true },
+          { id: "att-3", name: "旧版草图.png", size: 98_304, image: true, opensInTab: false, deleted: true },
+        ]}
+        resolveUrl={async () => shot}
+      />
+      <span className="rd-note">点击图片缩略图可打开灯箱查看原图，按 Esc 关闭。</span>
+    </div>
+  );
+}
+
+/** PromptInput 与 ExternalImportPanel：自带 Markdown 预览的发送框与外部文档导入面板。 */
+function PromptInputs() {
+  const [draft, setDraft] = useState<Draft>(() => ({
+    ...emptyDraft(),
+    text: "请将封面副标题调整为两行居中，并导出 **高清版本**。",
+  }));
+  const [connected, setConnected] = useState(true);
+  const [log, setLog] = useState("尚未发送或导入");
+  const source: ExternalImportSource = {
+    label: "云文档",
+    connected: async () => connected,
+    read: async (ref) => ({
+      id: `ext-${Date.now()}`,
+      name: ref.includes("http") ? "产品规划快照.md" : `${ref}.md`,
+      mime: "text/markdown",
+      size: 42_800,
+    }),
+    manage: () => setLog("已点击「我的连接」"),
+  };
+  return (
+    <div className="rd-stack rd-wide">
+      <PromptInput
+        variant="prompt"
+        label="修改要求"
+        placeholder="输入修改要求，支持 Markdown 预览"
+        draft={draft}
+        onDraft={setDraft}
+        onSubmit={(d) => {
+          setLog(`已提交：${d.text.slice(0, 24)}${d.text.length > 24 ? "…" : ""}`);
+          setDraft(emptyDraft());
+        }}
+      />
+      <div className="rd-row">
+        <label className="choice">
+          <input
+            type="checkbox"
+            className="check"
+            checked={connected}
+            onChange={(e) => setConnected(e.target.checked)}
+          />
+          外部文档已连接
+        </label>
+      </div>
+      <ExternalImportPanel
+        key={String(connected)}
+        source={source}
+        initialRef="https://docs.example.com/plan-2026"
+        onAdd={(att) => setLog(`已导入快照：${att.name}`)}
+        onClose={() => setLog("已关闭导入面板")}
+        onBusy={() => {}}
+      />
+      <span className="rd-note" aria-live="polite">
+        反馈：{log}
+      </span>
+    </div>
+  );
+}
+
+/** AppHeader：标准页头（面包屑、图标位、标题、主操作、说明与贴底标签栏）。 */
+function AppHeaders() {
+  const [tab, setTab] = useState<"overview" | "versions" | "members">("overview");
+  const [note, setNote] = useState("尚未点击操作");
+  return (
+    <div className="rd-stack">
+      <AppHeader
+        crumbs={[
+          { label: "全部工坊", href: "#workshops", onClick: () => setNote("返回「全部工坊」") },
+          { label: "视觉工坊", href: "#visual", onClick: () => setNote("返回「视觉工坊」") },
+        ]}
+        lead={<Icon icon={FolderOpen} size={20} />}
+        title="春季新品发布"
+        desc="汇总主视觉、落地页与宣传片交付物，统一管理评审与发布版本。"
+        actions={
+          <>
+            <button type="button" className="btn" onClick={() => setNote("已打开导出选项")}>
+              导出
+            </button>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => setNote("已触发新建任务")}
+            >
+              <Icon icon={PlusIcon} />
+              新建任务
+            </button>
+          </>
+        }
+      >
+        <div className="tabs plain" role="tablist" aria-label="项目分区">
+          {(
+            [
+              ["overview", "概览"],
+              ["versions", "版本记录"],
+              ["members", "协作成员"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </AppHeader>
+      <span className="rd-note" aria-live="polite">
+        当前标签：{tab === "overview" ? "概览" : tab === "versions" ? "版本记录" : "协作成员"} ·{" "}
+        {note}
+      </span>
+    </div>
+  );
+}
+
+/** CollectionPage：对象集合页骨架（页头、范围切换、搜索、筛选、网格/列表视图与批量操作条）。 */
+const COLLECTION_ITEMS = [
+  { id: "c1", name: "春季主视觉", stage: "待评审", owner: "王敏" },
+  { id: "c2", name: "活动落地页", stage: "运行中", owner: "陈一" },
+  { id: "c3", name: "产品介绍片", stage: "已完成", owner: "Lin" },
+];
+
+function CollectionPages() {
+  const [scope, setScope] = useState<"all" | "mine">("all");
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [bulk, setBulk] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement>(null);
+  const rows = COLLECTION_ITEMS.filter((item) => {
+    if (scope === "mine" && item.owner !== "王敏") return false;
+    if (onlyPending && item.stage !== "待评审") return false;
+    if (query.trim() && !item.name.includes(query.trim())) return false;
+    return true;
+  });
+  return (
+    <CollectionPage
+      crumbs={[{ label: "工作台", href: "#home", onClick: () => {} }]}
+      title="项目"
+      desc="按状态检索、筛选并切换网格或列表视图。"
+      actions={
+        <button type="button" className="btn primary" onClick={() => setBulk((v) => !v)}>
+          {bulk ? "退出批量" : "批量操作"}
+        </button>
+      }
+      toolbarLabel={bulk ? "批量项目操作" : undefined}
+      toolbar={
+        bulk ? (
+          <div className="rd-row">
+            <span className="rd-label">已选 2 项</span>
+            <button type="button" className="btn sm" onClick={() => setBulk(false)}>
+              归档所选
+            </button>
+          </div>
+        ) : (
+          <SegmentedControl
+            label="项目范围"
+            size="sm"
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: "all", label: "全部" },
+              { value: "mine", label: "我负责的" },
+            ]}
+          />
+        )
+      }
+      search={
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label="搜索项目"
+          placeholder="搜索项目"
+          size="sm"
+        />
+      }
+      searchActive={Boolean(query.trim())}
+      onSearchClear={() => setQuery("")}
+      filter={{
+        count: onlyPending ? 1 : 0,
+        open: filterOpen,
+        onOpen: () => setFilterOpen((v) => !v),
+        ref: filterBtnRef,
+        popover: (
+          <Popover
+            open={filterOpen}
+            onOpenChange={setFilterOpen}
+            anchor={filterBtnRef.current}
+            title="筛选条件"
+            align="end"
+          >
+            <label className="choice">
+              <input
+                type="checkbox"
+                className="check"
+                checked={onlyPending}
+                onChange={(e) => setOnlyPending(e.target.checked)}
+              />
+              仅看「待评审」
+            </label>
+          </Popover>
+        ),
+      }}
+      view={{ value: view, onChange: setView }}
+    >
+      <div className={view === "grid" ? "rd-row" : "rd-stack"}>
+        {rows.length > 0 ? (
+          rows.map((r) => (
+            <div key={r.id} className="rd-pane">
+              <div className="rd-pane-body">
+                <strong>{r.name}</strong> · {r.stage} · {r.owner}
+              </div>
+            </div>
+          ))
+        ) : (
+          <span className="rd-note">没有符合条件的项目。</span>
+        )}
+      </div>
+    </CollectionPage>
+  );
+}
+
+/** NoticeStack：页头下方可折叠的全局待处理通知条。 */
+function NoticeStacks() {
+  const [open, setOpen] = useState(true);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [lastAction, setLastAction] = useState("尚未操作");
+  const allItems: NoticeItem[] = [
+    {
+      id: "n1",
+      text: "默认模型配置已接近本月额度上限。",
+      note: "达到上限后新回合将暂停派发，请及时补充或切换备用配置。",
+      action: {
+        label: "前往配置",
+        onClick: () => setLastAction("已点击「前往配置」"),
+      },
+    },
+    {
+      id: "n2",
+      text: "仓库同步凭证将于 3 天后过期。",
+      action: {
+        label: "已处理",
+        onClick: () => {
+          setDismissed((prev) => [...prev, "n2"]);
+          setLastAction("已处理凭证过期提示");
+        },
+      },
+    },
+  ];
+  const visible = allItems.filter((item) => !dismissed.includes(item.id));
+  return (
+    <div className="rd-stack">
+      <NoticeStack
+        items={visible}
+        open={open}
+        onOpenChange={setOpen}
+        summary={`有 ${visible.length} 条重要通知需要处理`}
+      />
+      <div className="rd-row">
+        {dismissed.length > 0 ? (
+          <button type="button" className="btn sm" onClick={() => setDismissed([])}>
+            恢复全部通知
+          </button>
+        ) : null}
+        <span className="rd-note" aria-live="polite">
+          状态：{lastAction}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** VersionPager：标准分页条与紧凑工具栏分页（支持 ← → 方向键、跳最新与历史入口）。 */
+function VersionPagers() {
+  const [index, setIndex] = useState(3);
+  const [compactIndex, setCompactIndex] = useState(2);
+  const [historyLog, setHistoryLog] = useState("尚未打开历史记录");
+  const total = 5;
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <span className="rd-label">默认模式：</span>
+        <VersionPager
+          label="产物版本"
+          count={total}
+          index={index}
+          onChange={setIndex}
+          describe={(i) => `v${i}`}
+          latest={
+            index < total
+              ? { label: "回到最新", onSelect: () => setIndex(total) }
+              : undefined
+          }
+          onHistory={() => setHistoryLog(`已打开 v${index} 的历史版本列表`)}
+        />
+      </div>
+      <div className="rd-row">
+        <span className="rd-label">紧凑模式（工具栏）：</span>
+        <VersionPager
+          label="产物版本（紧凑）"
+          compact
+          count={total}
+          index={compactIndex}
+          onChange={setCompactIndex}
+          describe={(i) => `v${i}`}
+          onHistory={() => setHistoryLog(`已从紧凑栏打开 v${compactIndex} 历史`)}
+        />
+      </div>
+      <span className="rd-note" aria-live="polite">
+        当前默认：v{index} / v{total} · 紧凑：v{compactIndex} / v{total} · {historyLog}
+      </span>
+    </div>
+  );
+}
+
+/** HoverCard：悬停或键盘聚焦链接时延迟展示只读摘要卡片，链接本身照常可点击。 */
+function HoverCards() {
+  const [clicked, setClicked] = useState("尚未点击链接");
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <HoverCard
+          href="#project-spring"
+          label="查看春季海报项目摘要"
+          onClick={(e) => {
+            e.preventDefault();
+            setClicked("已点击「春季主视觉」链接");
+          }}
+          card={
+            <div className="rd-stack">
+              <strong>春季主视觉</strong>
+              <span className="rd-note">状态：待评审 · 负责人：王敏 · 最近交付：v5</span>
+            </div>
+          }
+        >
+          春季主视觉
+        </HoverCard>
+        <HoverCard
+          href="#project-video"
+          side="top"
+          label="查看产品介绍片摘要"
+          onClick={(e) => {
+            e.preventDefault();
+            setClicked("已点击「产品介绍片」链接");
+          }}
+          card={
+            <div className="rd-stack">
+              <strong>产品介绍片（上方展开）</strong>
+              <span className="rd-note">状态：已完成 · 时长：01:45 · 已批准发布</span>
+            </div>
+          }
+        >
+          产品介绍片（side=&quot;top&quot;）
+        </HoverCard>
+      </div>
+      <span className="rd-note" aria-live="polite">
+        将指针停留在链接上 500ms 或使用 Tab 聚焦可查看摘要。{clicked}
+      </span>
+    </div>
+  );
+}
+
+/** Sheet：底部抽屉（顶栏、固定搜索区、可滚内容与底栏；支持 canDismiss 拦截关闭）。 */
+function Sheets() {
+  const [open, setOpen] = useState(false);
+  const [lockedOpen, setLockedOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState("尚未选择");
+  const items = ["封面方案 A", "封面方案 B", "横版海报", "竖版海报", "社交媒体配图"].filter((t) =>
+    t.includes(query.trim()),
+  );
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <button type="button" className="btn" onClick={() => setOpen(true)}>
+          打开选择抽屉
+        </button>
+        <button type="button" className="btn" onClick={() => setLockedOpen(true)}>
+          打开提交中抽屉（canDismiss=false）
+        </button>
+      </div>
+      {open ? (
+        <Sheet
+          title="选择交付物"
+          subtitle="点击任意条目即可应用"
+          onClose={() => setOpen(false)}
+          top={
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              label="搜索交付物"
+              placeholder="按名称筛选"
+              size="sm"
+            />
+          }
+          footer={
+            <button type="button" className="btn primary" onClick={() => setOpen(false)}>
+              完成
+            </button>
+          }
+        >
+          <div className="rd-stack">
+            {items.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setPicked(item);
+                  setOpen(false);
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      ) : null}
+      {lockedOpen ? (
+        <Sheet
+          title="正在提交审核"
+          subtitle="操作完成前暂不可点遮罩或按 Esc 关闭"
+          canDismiss={() => false}
+          hideClose
+          onClose={() => setLockedOpen(false)}
+          footer={
+            <button type="button" className="btn primary" onClick={() => setLockedOpen(false)}>
+              模拟完成并关闭
+            </button>
+          }
+        >
+          <p className="rd-note">正在校验产物清单与签名，请等待当前步骤结束。</p>
+        </Sheet>
+      ) : null}
+      <span className="rd-note" aria-live="polite">
+        当前选择：{picked}
+      </span>
+    </div>
+  );
+}
+
+/** SearchField：带搜索图标与可选快捷键提示帽的搜索输入框（md / sm 两档）。 */
+const SEARCH_SAMPLE = ["模型配置", "通知渠道", "成员权限", "仓库连接", "审核记录"];
+
+function SearchFields() {
+  const [q, setQ] = useState("");
+  const [qSm, setQSm] = useState("");
+  const matched = SEARCH_SAMPLE.filter((item) => item.includes(q.trim()));
+  return (
+    <div className="rd-stack rd-wide">
+      <SearchField
+        value={q}
+        onChange={setQ}
+        label="搜索设置项"
+        placeholder="搜索设置项"
+        shortcut="/"
+      />
+      <SearchField
+        value={qSm}
+        onChange={setQSm}
+        label="紧凑搜索"
+        placeholder="工具栏紧凑档（sm）"
+        size="sm"
+      />
+      <span className="rd-note" aria-live="polite">
+        匹配结果：{matched.length > 0 ? matched.join("、") : "无匹配项"}
+      </span>
+    </div>
+  );
+}
+
+/** Skeleton 全家桶：基础几何块、组合行、Pending 延迟守卫、形态占位与整页布局骨架。 */
+function Skeletons() {
+  const [pending, setPending] = useState(true);
+  const [shape, setShape] = useState<PlaceholderShape>("lines");
+  const flowSnapshot = presetLayoutSnapshot("flow");
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <Skeleton shape="avatar" width={36} height={36} />
+        <Skeleton shape="pill" width={72} height={24} />
+        <Skeleton shape="line" width={160} />
+      </div>
+
+      <div className="rd-wide">
+        <span className="rd-label">SkeletonLines 与 SkeletonListItem</span>
+        <SkeletonRegion label="正在加载列表示例">
+          <div className="rd-stack">
+            <SkeletonListItem avatar lines={2} />
+            <SkeletonLines lines={3} widths={[100, 84, 62]} />
+          </div>
+        </SkeletonRegion>
+      </div>
+
+      <div className="rd-stack rd-wide">
+        <div className="rd-row">
+          <button type="button" className="btn sm" onClick={() => setPending((v) => !v)}>
+            {pending ? "切换为已加载内容" : "重新触发 Pending（200ms 延迟）"}
+          </button>
+        </div>
+        <Pending
+          pending={pending}
+          delay={200}
+          minVisible={400}
+          label="正在读取项目摘要…"
+          fallback={<SkeletonLines lines={2} widths={[90, 65]} />}
+        >
+          <div className="rd-pane">
+            <div className="rd-pane-body">项目摘要已就绪：共 3 份待评审产物。</div>
+          </div>
+        </Pending>
+      </div>
+
+      <div className="rd-stack rd-wide">
+        <SegmentedControl
+          label="占位形状"
+          size="sm"
+          value={shape}
+          onChange={setShape}
+          options={[
+            { value: "lines", label: "lines" },
+            { value: "list", label: "list" },
+            { value: "media", label: "media" },
+            { value: "form", label: "form" },
+          ]}
+        />
+        <PlaceholderSkeleton shape={shape} delayed={false} label={`正在加载 ${shape} 区域`} />
+      </div>
+
+      <div className="rd-stack">
+        <span className="rd-label">PageHeadSkeleton、SlotPlaceholder 与 LayoutSkeleton</span>
+        <PageHeadSkeleton />
+        <SlotPlaceholder shape="list" />
+        <LayoutSkeleton snapshot={flowSnapshot} />
+      </div>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -1690,6 +2557,7 @@ export const DEMOS = {
   "settings-detail": SettingsDetail,
   "settings-new": SettingsNew,
   "settings-states": SettingsStates,
+  "settings-extras": SettingsExtras,
   "form-fields": FormFields,
   "form-save": FormSave,
   "form-dialogs": FormDialogs,
@@ -1697,6 +2565,7 @@ export const DEMOS = {
   "tag-inputs": TagInputs,
   "person-pickers": PersonPickers,
   composers: Composers,
+  "prompt-inputs": PromptInputs,
   "markdown-display": MarkdownDisplays,
   "markdown-inputs": MarkdownInputs,
   "markdown-host": MarkdownHost,
@@ -1706,6 +2575,18 @@ export const DEMOS = {
   menus: Menus,
   dialogs: Dialogs,
   messages: Messages,
+  "say-messages": SayMessages,
+  attachments: Attachments,
+  "segmented-controls": SegmentedControls,
+  popovers: Popovers,
+  "app-headers": AppHeaders,
+  "collection-pages": CollectionPages,
+  "notice-stacks": NoticeStacks,
+  "version-pagers": VersionPagers,
+  "hover-cards": HoverCards,
+  sheets: Sheets,
+  "search-fields": SearchFields,
+  skeletons: Skeletons,
   "agent-runs": AgentRuns,
   "agent-traces": AgentTraces,
   "error-notes": ErrorNotes,
