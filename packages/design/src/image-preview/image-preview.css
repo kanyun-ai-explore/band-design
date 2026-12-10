@@ -1,0 +1,108 @@
+/*
+ * ImagePreview：图片缩略图与灯箱缩放预览。
+ * 遵循 shape.md：缩略图无嵌套边框，灯箱使用遮罩层 --mask 与浮动控件条，按钮复用 `.btn sm ghost`。
+ */
+.band-imgp {
+  display: inline-grid;
+  gap: 6px;
+  max-width: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.band-imgp-trigger {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--sunk);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+
+.band-imgp-trigger:hover {
+  opacity: 0.92;
+}
+
+.band-imgp-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-imgp-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.band-imgp-caption {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.band-imgp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--mask);
+  padding: var(--space-4);
+  gap: var(--space-3);
+}
+
+.band-imgp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-float);
+  justify-self: end;
+}
+
+.band-imgp-zoom {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: center;
+}
+
+.band-imgp-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: auto;
+}
+
+.band-imgp-full {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--r);
+  transform-origin: center;
+  transition: transform var(--eighth) var(--ease);
+}
+
+.band-imgp-foot {
+  justify-self: center;
+  padding: 4px var(--space-3);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--fs-meta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-imgp-full {
+    transition: none;
+  }
+}

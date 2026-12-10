@@ -1,0 +1,122 @@
+/*
+ * JsonTree：可折叠结构化数据树。
+ * 遵循 shape.md：单层 --sunk 代码面，零分隔线、零内嵌白块，缩进对齐清晰。
+ */
+.band-jtree {
+  container: band-jtree / inline-size;
+  display: grid;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+}
+
+.band-jtree-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3) 0;
+  font-family: var(--font);
+}
+
+.band-jtree-title {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.band-jtree-tools {
+  margin-left: auto;
+}
+
+.band-jtree-body {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  overflow-x: auto;
+}
+
+.band-jtree-node {
+  display: grid;
+}
+
+.band-jtree-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 24px;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.band-jtree-toggle {
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-jtree-toggle:hover {
+  background: var(--fill);
+}
+
+.band-jtree-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-jtree-chev {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+  transform: translateY(2px);
+}
+
+.band-jtree-toggle[aria-expanded="true"] .band-jtree-chev {
+  transform: translateY(2px) rotate(90deg);
+}
+
+.band-jtree-leaf-pad {
+  display: inline-block;
+  width: 16px;
+  flex: none;
+}
+
+.band-jtree-key {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.band-jtree-punct {
+  color: var(--muted);
+}
+
+.band-jtree-summary {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+
+.band-jtree-val:where([data-type="string"]) {
+  color: var(--ok);
+}
+
+.band-jtree-val:where([data-type="number"]),
+.band-jtree-val:where([data-type="boolean"]) {
+  color: var(--accent-text);
+}
+
+.band-jtree-val:where([data-type="null"]) {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.band-jtree-children {
+  margin-left: 11px;
+  padding-left: var(--space-3);
+  border-left: var(--hairline) solid var(--rule);
+  display: grid;
+}

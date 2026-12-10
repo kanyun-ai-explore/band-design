@@ -1,0 +1,101 @@
+/*
+ * MemoryChip：项目记忆与上下文引用小块。
+ * 遵循 shape.md / color.md：使用 --r-sm（6px，非胶囊按钮），无边框，中性 --fill / --fill-2 悬停。
+ */
+.band-mchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+}
+
+.band-mchip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.band-mchip-clickable {
+  cursor: pointer;
+}
+
+.band-mchip:where([data-interactive]):hover {
+  background: var(--fill-2);
+}
+
+.band-mchip-main:focus-visible,
+.band-mchip-rm:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+
+.band-mchip-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.band-mchip-scope {
+  flex: none;
+  font-size: var(--fs-badge);
+  color: var(--muted);
+}
+
+.band-mchip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.band-mchip-rm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -3px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-mchip-rm:hover:not(:disabled) {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+.band-mchip-rm:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .band-mchip {
+    min-height: 30px;
+  }
+  .band-mchip-rm {
+    width: 24px;
+    height: 24px;
+  }
+}

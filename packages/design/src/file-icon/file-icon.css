@@ -1,0 +1,24 @@
+/*
+ * FileIcon：统一文件类型图标。
+ * 遵循 shape.md / color.md：无边框，可选浅底图标托盘（--r-sm 6px），中性灰调不喧宾夺主。
+ */
+.band-ficon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--muted);
+}
+
+.band-ficon:where([data-tile]) {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+}
+
+.band-ficon:where([data-tile][data-size="24"]) {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r);
+}

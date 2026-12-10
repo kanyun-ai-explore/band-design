@@ -1,0 +1,114 @@
+/*
+ * BarList：横向对比条图。
+ * 遵循 shape.md / color.md：无外框、无分隔线，占比条用浅底 --fill（强调项用 --accent-soft），
+ * 悬停统一用中性 --fill-2，数值等宽右对齐。
+ */
+.band-blist {
+  container: band-blist / inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+
+.band-blist-item {
+  margin: 0;
+}
+
+.band-blist-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow: hidden;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-blist-interactive {
+  cursor: pointer;
+}
+
+.band-blist-interactive:hover {
+  background: var(--fill-2);
+}
+
+.band-blist-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-blist-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--band-blist-pct, 0%);
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  pointer-events: none;
+  transition: width var(--eighth) var(--ease);
+}
+
+.band-blist-row:where([data-tone="accent"]) .band-blist-bar {
+  background: var(--accent-soft);
+}
+
+.band-blist-label {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.band-blist-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-blist-note {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-blist-val {
+  position: relative;
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .band-blist-interactive {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-blist-bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,17 @@
+/*
+ * SelectionBubble：划词或选中元素后的轻量浮泡动作栏。
+ * 遵循 shape.md：作为独立浮层仅外围一圈极淡描边与 --shadow-float 浮层影，内部全部复用 `.btn sm ghost`。
+ */
+.band-sbub {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-float);
+  font-family: var(--font);
+}

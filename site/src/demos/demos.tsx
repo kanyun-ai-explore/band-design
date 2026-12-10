@@ -5,11 +5,13 @@
  * 不是外观，留在本地宿主（`band dev`）与原型里。加组件时在这里加一个 demo，页面上加一节。
  */
 import {
+  Accordion,
   ActionLedger,
   ActivityLog,
   type ActivityAgent,
   type ActivityEntry,
   AgentAvatar,
+  AgentCard,
   AgentRun,
   type AgentRunTurn,
   AgentTrace,
@@ -21,6 +23,14 @@ import {
   AwaySummary,
   type AwaySummaryItem,
   BandMark,
+  BarList,
+  EditableText,
+  FileIcon,
+  ImagePreview,
+  JsonTree,
+  MemoryChip,
+  SelectionBubble,
+  Timer,
   ChangeSummary,
   type ChangeSummaryItem,
   Citation,
@@ -4452,6 +4462,215 @@ function StatTiles() {
   );
 }
 
+function BarLists() {
+  const [picked, setPicked] = useState("点击任意一行查看选中回调。");
+  return (
+    <div className="rd-stack rd-form">
+      <BarList
+        sort
+        items={[
+          { id: "review", label: "代码审校", value: 48, displayValue: "48 次", note: "49%", tone: "accent" },
+          { id: "doc", label: "文档写作", value: 31, displayValue: "31 次", note: "32%" },
+          { id: "data", label: "数据分析", value: 19, displayValue: "19 次", note: "19%" },
+        ]}
+        onSelect={(item) => setPicked(`已选择：${item.label}（${item.displayValue}）。`)}
+      />
+      <span className="rd-note" aria-live="polite">
+        {picked}
+      </span>
+    </div>
+  );
+}
+
+function JsonTrees() {
+  return (
+    <div className="rd-stack rd-form">
+      <JsonTree
+        title="任务参数"
+        defaultExpandDepth={1}
+        data={{
+          stage: "review",
+          checks: ["syntax", "contrast", "motion"],
+          limits: { timeoutMs: 3000, retries: 2 },
+          dryRun: false,
+        }}
+      />
+    </div>
+  );
+}
+
+function FileIcons() {
+  const sample = ["Citation.tsx", "config.json", "季度统计.csv", "发布说明.md", "封面.png", "archive.zip", "assets/"];
+  return (
+    <div className="rd-row">
+      {sample.map((name) => (
+        <span key={name} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <FileIcon name={name} tile />
+          <span className="rd-note">{name}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const DEMO_PREVIEW_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270"><rect width="480" height="270" fill="#f3f3f1"/><rect x="24" y="24" width="110" height="222" rx="10" fill="#ffffff"/><rect x="150" y="24" width="306" height="222" rx="10" fill="#ffffff"/><rect x="174" y="52" width="160" height="14" rx="4" fill="#1b1b1a"/><rect x="174" y="80" width="240" height="10" rx="4" fill="#a8a9ae"/><rect x="174" y="100" width="200" height="10" rx="4" fill="#a8a9ae"/></svg>',
+  );
+
+function ImagePreviews() {
+  return (
+    <div className="rd-stack rd-form">
+      <ImagePreview
+        src={DEMO_PREVIEW_SVG}
+        alt="项目页双栏草图"
+        caption="点击缩略图打开灯箱缩放，按 Esc 关闭。"
+        width="260px"
+      />
+    </div>
+  );
+}
+
+function MemoryChips() {
+  const [list, setList] = useState([
+    { id: "m1", scope: "工坊", label: "正式书面语规范", detail: "不使用口语与感叹号" },
+    { id: "m2", scope: "项目", label: "定价页主色约束", detail: "主按钮保持墨色" },
+  ]);
+  const [note, setNote] = useState("点击记忆查看详情，或点击关闭图标移除。");
+  return (
+    <div className="rd-stack rd-form">
+      <div className="rd-row">
+        {list.map((m) => (
+          <MemoryChip
+            key={m.id}
+            scope={m.scope}
+            label={m.label}
+            detail={m.detail}
+            onClick={() => setNote(`${m.scope}记忆：${m.detail}。`)}
+            onRemove={() => setList((prev) => prev.filter((x) => x.id !== m.id))}
+          />
+        ))}
+        {list.length === 0 && (
+          <button
+            type="button"
+            className="btn sm ghost"
+            onClick={() =>
+              setList([
+                { id: "m1", scope: "工坊", label: "正式书面语规范", detail: "不使用口语与感叹号" },
+                { id: "m2", scope: "项目", label: "定价页主色约束", detail: "主按钮保持墨色" },
+              ])
+            }
+          >
+            恢复示例记忆
+          </button>
+        )}
+      </div>
+      <span className="rd-note">{note}</span>
+    </div>
+  );
+}
+
+function SelectionBubbles() {
+  const [note, setNote] = useState("点击浮泡内动作按钮触发原地交互。");
+  return (
+    <div className="rd-stack rd-form">
+      <SelectionBubble
+        actions={[
+          { id: "comment", label: "提意见", primary: true, onSelect: () => setNote("已打开原地意见框。") },
+          { id: "quote", label: "引用", onSelect: () => setNote("已将选中片段插入发送框。") },
+          { id: "copy", label: "复制", onSelect: () => setNote("已复制选中文本。") },
+        ]}
+      />
+      <span className="rd-note">{note}</span>
+    </div>
+  );
+}
+
+function AgentCards() {
+  return (
+    <div className="rd-stack rd-form">
+      <AgentCard
+        id="rondo"
+        name="Rondo"
+        role="主笔"
+        status="working"
+        task="正在整理第 2 节发布说明并核对引用来源"
+        meta="2 分 10 秒"
+        actions={
+          <button type="button" className="btn sm ghost">
+            查看轨迹
+          </button>
+        }
+      />
+      <AgentCard
+        id="reviewer"
+        name="合规审校"
+        role="条款核查"
+        status="needs"
+        surface="card"
+        task="发现 1 处条款缺少原文出处，待确认是否保留"
+        meta="待处理"
+        actions={
+          <button type="button" className="btn sm">
+            查看位置
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
+function EditableTexts() {
+  const [title, setTitle] = useState("春季发布说明");
+  return (
+    <div className="rd-stack rd-form">
+      <EditableText value={title} ariaLabel="文档标题" onCommit={setTitle} />
+      <EditableText value="只读归档标题" ariaLabel="归档标题" disabled onCommit={() => {}} />
+      <span className="rd-note">当前标题：{title}</span>
+    </div>
+  );
+}
+
+function Accordions() {
+  return (
+    <div className="rd-stack rd-form">
+      <Accordion
+        defaultOpenIds={["scope"]}
+        items={[
+          {
+            id: "scope",
+            title: "适用范围",
+            meta: "3 条",
+            content: "适用于所有公开工坊、内置面板与阅读页，样式严格复用设计令牌。",
+          },
+          {
+            id: "motion",
+            title: "动效节拍",
+            content: "统一采用 125ms / 250ms / 500ms / 2s 四档节拍与 --ease 缓动。",
+          },
+          {
+            id: "locked",
+            title: "已锁定项",
+            content: "不可展开",
+            disabled: true,
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function Timers() {
+  return (
+    <div className="rd-row">
+      <Timer elapsedMs={137_000} format="clock" ariaLabel="钟表耗时" />
+      <Timer elapsedMs={137_000} format="zh" running showGlyph ariaLabel="运行耗时" />
+      <Timer elapsedMs={3_725_000} format="clock" />
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -4521,6 +4740,16 @@ export const DEMOS = {
   "selection-bars": SelectionBars,
   "property-lists": PropertyLists,
   "stat-tiles": StatTiles,
+  "bar-lists": BarLists,
+  "json-trees": JsonTrees,
+  "file-icons": FileIcons,
+  "image-previews": ImagePreviews,
+  "memory-chips": MemoryChips,
+  "selection-bubbles": SelectionBubbles,
+  "agent-cards": AgentCards,
+  "editable-texts": EditableTexts,
+  accordions: Accordions,
+  timers: Timers,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

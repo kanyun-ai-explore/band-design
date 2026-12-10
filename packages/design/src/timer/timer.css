@@ -1,0 +1,18 @@
+/*
+ * Timer：等宽耗时与计时读数。
+ * 遵循 glyphs.md / type.md：tabular-nums 等宽不抖动，运行中复用原生电平条 <Glyph kind="working" />。
+ */
+.band-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-timer:where([data-running]) {
+  color: var(--ink);
+}

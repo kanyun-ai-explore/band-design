@@ -1,0 +1,84 @@
+/*
+ * Accordion：手风琴折叠组。
+ * 遵循 shape.md：无外框、无行间分隔线，靠间距与悬停底色 --fill 分开，展开收起复用 Band Reveal。
+ */
+.band-acc {
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.55;
+}
+
+.band-acc-item {
+  display: grid;
+}
+
+.band-acc-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-acc-trigger:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+.band-acc-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-acc-trigger:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-acc-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+
+.band-acc-trigger[aria-expanded="true"] .band-acc-chev {
+  transform: rotate(90deg);
+}
+
+.band-acc-title {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.band-acc-meta {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-acc-panel {
+  padding: var(--space-1) var(--space-2) var(--space-3) calc(var(--space-2) + 16px + var(--space-2));
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .band-acc-trigger {
+    min-height: 40px;
+  }
+}
