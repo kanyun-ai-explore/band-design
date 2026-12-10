@@ -2473,14 +2473,32 @@ function Menu({
     if (!el || !anchor) return;
     const GAP = 6;
     const EDGE = 8;
+    let previous = "";
+    let frame = 0;
     const measure = () => {
       const a = anchor.getBoundingClientRect();
       const vh = viewHeight();
+      const width = el.offsetWidth;
+      const height = el.scrollHeight;
+      // 相邻面板撤下、字体到达等布局变化不一定触发 resize / scroll。只在几何变化时提交位置。
+      const geometry = [
+        a.top,
+        a.bottom,
+        a.left,
+        a.right,
+        width,
+        height,
+        window.innerWidth,
+        window.innerHeight,
+        vh,
+      ].join(",");
+      if (geometry === previous) return;
+      previous = geometry;
       const above = a.top - EDGE - GAP;
       const below = vh - a.bottom - EDGE - GAP;
-      const up = el.scrollHeight <= above || above >= below;
-      const want = align === "end" ? a.right - el.offsetWidth : a.left;
-      const left = Math.max(EDGE, Math.min(want, window.innerWidth - el.offsetWidth - EDGE));
+      const up = height <= above || above >= below;
+      const want = align === "end" ? a.right - width : a.left;
+      const left = Math.max(EDGE, Math.min(want, window.innerWidth - width - EDGE));
       // 进场从按钮那一角放大（prompt.css 的 band-pop）：向上弹从底边长出来，向下弹从顶边
       const transformOrigin = `${align === "end" ? "right" : "left"} ${up ? "bottom" : "top"}`;
       setPlace(
@@ -2495,12 +2513,18 @@ function Menu({
           : { left, top: a.bottom + GAP, bottom: "auto", maxHeight: below, transformOrigin },
       );
     };
+    const follow = () => {
+      measure();
+      frame = requestAnimationFrame(follow);
+    };
     measure();
+    frame = requestAnimationFrame(follow);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
     // 评论框这类卡自己会滚：菜单跟着按钮走
     window.addEventListener("scroll", measure, true);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
