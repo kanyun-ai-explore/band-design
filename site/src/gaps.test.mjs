@@ -43,8 +43,6 @@ describe("page 认领与 registry 一致", () => {
       "thread",
       "pin",
       "queue",
-      "agent-run",
-      "agent-trace",
       "tag-input",
       "person-picker",
       "error-note",

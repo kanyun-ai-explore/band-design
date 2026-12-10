@@ -25,11 +25,22 @@ import {
   type ChangeSummaryItem,
   Citation,
   type CitationSource,
+  CodeBlock,
   CollectionPage,
   Combobox,
   type ComboboxItem,
+  CommandBlock,
+  ConnectionBanner,
+  CopyButton,
+  FileReference,
   type LedgerEntry,
+  PromptSuggestions,
+  PropertyList,
+  SelectionBar,
   SourceList,
+  StatGrid,
+  StatTile,
+  ToolCall,
   Composer,
   type ComposerModel,
   type ComposerModelValue,
@@ -4195,6 +4206,252 @@ function Citations() {
   );
 }
 
+function CopyButtons() {
+  return (
+    <div className="rd-row">
+      <CopyButton value="pnpm --filter band-design test" label="复制命令" />
+      <CopyButton value="bd_live_9f2a" label="复制令牌" variant="subtle" />
+      <CopyButton value="https://band.example/share/42" ariaLabel="复制链接" />
+    </div>
+  );
+}
+
+function FileReferences() {
+  const [picked, setPicked] = useState("点击任意引用芯片查看完整路径");
+  return (
+    <div className="rd-stack rd-form">
+      <p style={{ margin: 0, lineHeight: 1.8 }}>
+        已修改{" "}
+        <FileReference
+          path="src/components/citation/Citation.tsx"
+          line={42}
+          endLine={68}
+          change="modified"
+          onClick={() => setPicked("打开 src/components/citation/Citation.tsx:42-68")}
+        />
+        ，新增{" "}
+        <FileReference
+          path="src/components/tool-call/ToolCall.tsx"
+          line={1}
+          change="added"
+          onClick={() => setPicked("打开 src/components/tool-call/ToolCall.tsx:1")}
+        />
+        ，并核对{" "}
+        <FileReference
+          path="docs/退款与续费规则.md"
+          section="第 3.2 条"
+          onClick={() => setPicked("打开 docs/退款与续费规则.md · 第 3.2 条")}
+        />
+        。
+      </p>
+      <span className="rd-note" aria-live="polite">
+        {picked}
+      </span>
+    </div>
+  );
+}
+
+function ToolCalls() {
+  return (
+    <div className="rd-stack rd-form">
+      <ToolCall
+        name="search_code"
+        summary="src/components · Citation"
+        status="done"
+        duration="84ms"
+        defaultOpen
+        input={{ query: "Citation", scope: "src/components" }}
+        output="命中 4 处：Citation.tsx、citation.css、citation.test.tsx、index.ts"
+      />
+      <ToolCall
+        name="read_file"
+        summary="src/styles/tokens.css"
+        status="running"
+      />
+      <ToolCall
+        name="fetch_schema"
+        summary="https://api.example/schema.json"
+        status="error"
+        duration="410ms"
+        error="请求超时：超过 400ms 未收到响应。"
+      />
+    </div>
+  );
+}
+
+function CommandBlocks() {
+  return (
+    <div className="rd-stack rd-form">
+      <CommandBlock
+        command="pnpm test"
+        cwd="web-app"
+        exitCode={0}
+        duration="1.4s"
+        output={"✓ src/citation/citation.test.tsx (2)\n✓ src/tool-call/tool-call.test.tsx (2)\n全部 12 组测试已通过"}
+      />
+      <CommandBlock
+        command="pnpm check"
+        cwd="web-app"
+        exitCode={2}
+        stderr
+        defaultOpen={false}
+        output="src/demo.ts 第 18 行：类型不匹配。"
+      />
+    </div>
+  );
+}
+
+function ConnectionBanners() {
+  const [note, setNote] = useState("点击右侧操作按钮可触发重连或重新验证。");
+  return (
+    <div className="rd-stack rd-form">
+      <ConnectionBanner state="connected" target="本地运行环境" latency="18ms" />
+      <ConnectionBanner state="reconnecting" target="远端构建机" message="网络连接已断开，正在第 2 次重试" />
+      <ConnectionBanner
+        state="auth-expired"
+        target="云端沙盒"
+        action={{ label: "重新验证", onClick: () => setNote("已打开登录验证流程。") }}
+      />
+      <ConnectionBanner
+        state="offline"
+        target="本地运行环境"
+        action={{ label: "重新连接", onClick: () => setNote("正在尝试重新连接本地运行环境。") }}
+      />
+      <span className="rd-note">{note}</span>
+    </div>
+  );
+}
+
+const DEMO_CODE_SNIPPET = `export function splitHighlight(text: string, match?: string) {
+  if (!match || !match.trim()) return [{ text, hit: false }];
+  const idx = text.indexOf(match);
+  if (idx === -1) return [{ text, hit: false }];
+  return [
+    { text: text.slice(0, idx), hit: false },
+    { text: match, hit: true },
+    { text: text.slice(idx + match.length), hit: false },
+  ];
+}`;
+
+function CodeBlocks() {
+  return (
+    <div className="rd-stack rd-form">
+      <CodeBlock
+        filename="src/components/Citation.tsx"
+        language="ts"
+        lineNumbers
+        startLine={72}
+        highlightLines={[74, 75]}
+        collapseAfter={6}
+        code={DEMO_CODE_SNIPPET}
+      />
+    </div>
+  );
+}
+
+function PromptSuggestionsDemo() {
+  const [picked, setPicked] = useState("点击任意建议填入草稿。");
+  return (
+    <div className="rd-stack rd-form">
+      <PromptSuggestions
+        title="追问建议"
+        layout="chips"
+        items={[
+          { id: "1", label: "补齐边界单测" },
+          { id: "2", label: "检查 390px 窄屏折行" },
+          { id: "3", label: "核对无障碍焦点环" },
+        ]}
+        onSelect={(_item, prompt) => setPicked(`已填入：${prompt}`)}
+      />
+      <PromptSuggestions
+        title="空会话起步"
+        layout="list"
+        items={[
+          {
+            id: "a",
+            label: "梳理本周变更",
+            description: "按模块汇总合并记录与风险项",
+            prompt: "请按模块梳理本周所有变更并列出风险项",
+          },
+          {
+            id: "b",
+            label: "核查合规条款",
+            description: "逐句反连原文依据并标出未提及项",
+          },
+        ]}
+        onSelect={(_item, prompt) => setPicked(`已填入：${prompt}`)}
+      />
+      <span className="rd-note" aria-live="polite">
+        {picked}
+      </span>
+    </div>
+  );
+}
+
+function SelectionBars() {
+  const [count, setCount] = useState(3);
+  const total = 8;
+  return (
+    <div className="rd-stack rd-form">
+      <div className="rd-row">
+        <button type="button" className="btn sm" onClick={() => setCount((c) => Math.min(total, c + 1))}>
+          多选一条
+        </button>
+        <button type="button" className="btn sm ghost" onClick={() => setCount(3)}>
+          重置为 3 条
+        </button>
+      </div>
+      <SelectionBar
+        count={count}
+        total={total}
+        unit="份稿件"
+        onSelectAll={() => setCount(total)}
+        onClear={() => setCount(0)}
+        actions={
+          <>
+            <button type="button" className="btn sm">
+              导出
+            </button>
+            <button type="button" className="btn sm danger">
+              归档
+            </button>
+          </>
+        }
+      />
+      {count === 0 && <span className="rd-note">已取消全部选择，浮条自动隐藏。</span>}
+    </div>
+  );
+}
+
+function PropertyLists() {
+  return (
+    <div className="rd-stack rd-form">
+      <PropertyList
+        items={[
+          { id: "owner", label: "负责人", value: "阿禾" },
+          { id: "stage", label: "当前阶段", value: "评审门禁" },
+          { id: "branch", label: "工作分支", value: "feat/citation", mono: true },
+          { id: "duration", label: "本轮耗时", value: "2 分 17 秒", mono: true },
+          { id: "note", label: "备注", value: "" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function StatTiles() {
+  return (
+    <div className="rd-stack rd-form">
+      <StatGrid>
+        <StatTile label="本周交付" value={28} unit="项" delta="+14%" deltaTone="ok" note="较上周同期" />
+        <StatTile label="平均首响" value={420} unit="ms" delta="-18%" deltaTone="ok" note="近 7 日中位数" />
+        <StatTile label="累计回合" value={146} unit="轮" delta="持平" note="本周运行总数" />
+        <StatTile label="失败率" value="0.4" unit="%" delta="+0.1%" deltaTone="bad" note="近 24 小时" />
+      </StatGrid>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -4254,6 +4511,16 @@ export const DEMOS = {
   "action-ledgers": ActionLedgers,
   "away-summaries": AwaySummaries,
   citations: Citations,
+  "copy-buttons": CopyButtons,
+  "file-references": FileReferences,
+  "tool-calls": ToolCalls,
+  "command-blocks": CommandBlocks,
+  "connection-banners": ConnectionBanners,
+  "code-blocks": CodeBlocks,
+  "prompt-suggestions": PromptSuggestionsDemo,
+  "selection-bars": SelectionBars,
+  "property-lists": PropertyLists,
+  "stat-tiles": StatTiles,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

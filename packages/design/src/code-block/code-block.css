@@ -1,0 +1,95 @@
+/*
+ * CodeBlock：只读代码展示块。
+ * 遵循 shape.md：整块落在单层 --sunk 面，零分隔线，展开/收起按钮直接复用 `.btn sm ghost`。
+ */
+.band-code {
+  container: band-code / inline-size;
+  display: grid;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-code-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+}
+
+.band-code-title {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-code-lang {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.band-code-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.band-code-scroll {
+  overflow-x: auto;
+  padding: 4px 0 var(--space-3);
+}
+
+.band-code-pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.band-code-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--space-3);
+}
+
+.band-code-line:where([data-numbered]) {
+  grid-template-columns: 3.2ch minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.band-code-line:where([data-hit]) {
+  background: var(--accent-soft);
+}
+
+.band-code-ln {
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-code-line:where([data-hit]) .band-code-ln {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.band-code-txt {
+  white-space: pre;
+}
+
+.band-code-more {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-3) var(--space-2);
+}

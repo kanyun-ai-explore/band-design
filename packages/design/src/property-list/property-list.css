@@ -1,0 +1,70 @@
+/*
+ * PropertyList：键值对属性表。
+ * 遵循「最多一圈边框」规范：零外框、零网格线，靠对齐列宽与极轻行间距组织元数据。
+ */
+.band-plist {
+  container: band-plist / inline-size;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-plist-row {
+  display: grid;
+  grid-template-columns: var(--band-plist-label, 112px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: 5px var(--space-2);
+  border-radius: var(--r-sm);
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-plist:where([data-striped]) .band-plist-row:nth-child(odd) {
+  background: var(--sunk);
+}
+
+.band-plist:where([data-density="compact"]) .band-plist-row {
+  padding: 3px var(--space-2);
+  font-size: var(--fs-dense);
+}
+
+.band-plist:where([data-layout="stacked"]) .band-plist-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.band-plist-key {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.band-plist-val {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.band-plist-val:where([data-mono]) {
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-plist-empty {
+  color: var(--muted);
+}
+
+@container band-plist (max-width: 340px) {
+  .band-plist-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

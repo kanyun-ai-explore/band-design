@@ -1,0 +1,96 @@
+/*
+ * PromptSuggestions：推荐指令与追问建议列表。
+ * 遵循 shape.md：不把按钮做成 999px 胶囊，所有建议按钮统一 --r（8px），无外框靠 --sunk / --fill-2 承托；
+ * 禁用态遵循 color.md 使用 .42 透明度，触屏放大最小高度。
+ */
+.band-psug {
+  container: band-psug / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.band-psug-label {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.band-psug-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band-psug:where([data-layout="list"]) .band-psug-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.band-psug-item {
+  margin: 0;
+}
+
+.band-psug-btn {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--control-h-sm);
+  box-sizing: border-box;
+  padding: 6px var(--space-3);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-psug:where([data-layout="chips"]) .band-psug-btn {
+  padding: 5px var(--space-3);
+  font-size: var(--fs-dense);
+}
+
+.band-psug-btn:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.band-psug-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-psug-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-psug-title {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-psug-desc {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+@container band-psug (max-width: 400px) {
+  .band-psug:where([data-layout="list"]) .band-psug-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .band-psug-btn {
+    min-height: 36px;
+  }
+}

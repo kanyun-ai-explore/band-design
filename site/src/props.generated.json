@@ -685,6 +685,71 @@
       "description": ""
     }
   ],
+  "CodeBlock": [
+    {
+      "name": "code",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "代码正文（纯文本渲染，不拼接 HTML）。"
+    },
+    {
+      "name": "filename",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "文件名或片段标题（如 `src/auth.ts`）。"
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "语言标识（如 `ts`、`json`、`bash`）。"
+    },
+    {
+      "name": "lineNumbers",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否显示行号，默认 false。"
+    },
+    {
+      "name": "startLine",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "起始行号（默认 1，配合片段截取使用）。"
+    },
+    {
+      "name": "highlightLines",
+      "type": "readonly number[]",
+      "optional": true,
+      "default": null,
+      "description": "需要高亮的绝对行号列表（如错误定位行）。"
+    },
+    {
+      "name": "collapseAfter",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "超过多少行后默认折叠（传 0 或省略表示不折叠）。"
+    },
+    {
+      "name": "copyable",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否显示复制按钮，默认 true。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "CollectionPage": [
     {
       "name": "title",
@@ -911,6 +976,85 @@
       "optional": true,
       "default": null,
       "description": "候选一出现（`items` 从无到有或换了一批）就展开列表，不等聚焦。给「填完 key 就想看到可选项」的场景， 只在 `allowCustom` 下有效；焦点进了别的控件时收起，不留一个没人管的下拉。"
+    }
+  ],
+  "CommandBlock": [
+    {
+      "name": "command",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "执行的命令行文本（不含前导 `$`）。"
+    },
+    {
+      "name": "cwd",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "工作目录（可选，超长自动省略）。"
+    },
+    {
+      "name": "output",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "标准输出或合并日志文本。"
+    },
+    {
+      "name": "stderr",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否为标准错误输出（切换错误色）。"
+    },
+    {
+      "name": "exitCode",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "退出码：`0` 绿标、非零红标；省略且 `running=true` 显示「运行中」。"
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否仍在执行中。"
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "耗时文案（如 `2.4s`）。"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "输出是否默认展开，默认有输出时展开。"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控展开态。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "Composer": [
@@ -1328,6 +1472,129 @@
       "optional": false,
       "default": null,
       "description": "点确认：不会自己关，成功后由调用方把 `open` 置为 false（失败要留在这里重试）"
+    }
+  ],
+  "ConnectionBanner": [
+    {
+      "name": "state",
+      "type": "ConnectionState",
+      "optional": false,
+      "default": null,
+      "description": "连接状态：`connected` 已连接、`reconnecting` 正在重连、`offline` 网络连接已断开、`auth-expired` 待重新验证（仅宿主应用级使用琥珀态）。"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "目标运行环境或宿主名（如 `本地环境`、`远端构建机`、`云端沙盒`）。"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "补充说明（如断线原因或下一步）；不传时使用默认书面语状态文案。"
+    },
+    {
+      "name": "latency",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选延迟读数（如 `18ms`）。"
+    },
+    {
+      "name": "action",
+      "type": "{ label: string; onClick: () => void; }",
+      "optional": true,
+      "default": null,
+      "description": "主动作按钮（复用 `.btn sm`，如「重新连接」「重新验证」）。"
+    },
+    {
+      "name": "extra",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "额外的次动作插槽（如切换环境按钮）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "CopyButton": [
+    {
+      "name": "value",
+      "type": "string | (() => string)",
+      "optional": false,
+      "default": null,
+      "description": "要写入剪贴板的纯文本（或按需生成的函数）。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "按钮文案；省略时仅显示图标（仍提供完整 `aria-label`）。"
+    },
+    {
+      "name": "copiedLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "复制成功后短暂显示的文案，默认「已复制」。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "仅图标模式时的无障碍名称，默认「复制」。"
+    },
+    {
+      "name": "variant",
+      "type": "\"ghost\" | \"subtle\"",
+      "optional": true,
+      "default": null,
+      "description": "视觉样式：`ghost` 透明底，`subtle` 浅灰底。"
+    },
+    {
+      "name": "resetMs",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "「已复制」状态保持毫秒数，默认 1500。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onCopied",
+      "type": "((text: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": "复制成功后触发。"
+    },
+    {
+      "name": "onError",
+      "type": "((err: unknown) => void)",
+      "optional": true,
+      "default": null,
+      "description": "剪贴板写入失败时触发。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "DecisionCard": [
@@ -1893,6 +2160,71 @@
       "optional": true,
       "default": null,
       "description": "点开是就地展开（不是去别处）时给：按钮带 `aria-expanded`。只对按钮形态（不给 `href`）有效。"
+    }
+  ],
+  "FileReference": [
+    {
+      "name": "path",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "文件路径（如 `src/components/Citation.tsx` 或 `定价方案.md`）。"
+    },
+    {
+      "name": "line",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "行号（单行或起止范围）。"
+    },
+    {
+      "name": "endLine",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "section",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "非代码文档的位置描述（如 `第 3.2 条`），有 `line` 时忽略。"
+    },
+    {
+      "name": "change",
+      "type": "FileReferenceChange",
+      "optional": true,
+      "default": null,
+      "description": "可选变更符号：`added` 显示 `+`，`modified` 显示 `~`，`deleted` 显示 `-`。"
+    },
+    {
+      "name": "compact",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否只显示文件名与上一级目录，默认 true（完整路径放 `title`）。"
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "设为链接地址时渲染为 `<a>`。"
+    },
+    {
+      "name": "onClick",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击跳转回调（与 `href` 二选一；都不传则渲染为静态只读芯片）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "FilterMenu": [
@@ -4763,6 +5095,94 @@
       "description": "不给写 / 预览切换（评论弹框：意见短，用不上预览）"
     }
   ],
+  "PromptSuggestions": [
+    {
+      "name": "items",
+      "type": "readonly PromptSuggestionItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "layout",
+      "type": "\"chips\" | \"list\"",
+      "optional": true,
+      "default": null,
+      "description": "`chips` 单行胶囊流（追问场景）；`list` 自适应卡片列（空会话起步场景）。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选引导标题（如「试试这样问」）。"
+    },
+    {
+      "name": "onSelect",
+      "type": "(item: PromptSuggestionItem, prompt: string) => void",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "PropertyList": [
+    {
+      "name": "items",
+      "type": "readonly PropertyItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "layout",
+      "type": "\"horizontal\" | \"stacked\"",
+      "optional": true,
+      "default": null,
+      "description": "`horizontal` 左右两列（窄容器自动折为上下）；`stacked` 始终上下排列。"
+    },
+    {
+      "name": "density",
+      "type": "\"compact\" | \"normal\"",
+      "optional": true,
+      "default": null,
+      "description": "行密度：`normal` 默认、`compact` 紧凑。"
+    },
+    {
+      "name": "striped",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否启用浅灰隔行衬底，默认 false。"
+    },
+    {
+      "name": "labelWidth",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "左列标签宽度（默认 `112px`）。"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "空值占位文本，默认 `—`。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "Reveal": [
     {
       "name": "open",
@@ -4946,6 +5366,57 @@
       "optional": true,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "SelectionBar": [
+    {
+      "name": "count",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "当前已选中条数；为 0 时不渲染。"
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "总条数（可选，提供时显示「已选 N / M」并在未全选时提供全选入口）。"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "单位名词，默认「项」。"
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "宿主注入的批量操作按钮（导出、移动、归档、删除等）。"
+    },
+    {
+      "name": "onSelectAll",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击全选时触发（仅当 `total > count` 时显示全选按钮）。"
+    },
+    {
+      "name": "onClear",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击清空选择时触发。"
     },
     {
       "name": "className",
@@ -5941,6 +6412,73 @@
       "description": ""
     }
   ],
+  "StatGrid": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "StatTile": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "指标名称（如「本周已完成」「平均耗时」）。"
+    },
+    {
+      "name": "value",
+      "type": "string | number",
+      "optional": false,
+      "default": null,
+      "description": "核心数值（等宽数字展示）。"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选单位（紧跟在数值后，如 `ms`、`次`、`%`）。"
+    },
+    {
+      "name": "delta",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选变化量或对比标签（如 `+12%`、`-340ms`）。"
+    },
+    {
+      "name": "deltaTone",
+      "type": "StatDeltaTone",
+      "optional": true,
+      "default": null,
+      "description": "变化量语义色：`neutral` 灰、`ok` 绿、`bad` 红（琥珀保留给宿主「待处理」状态，不用于一般指标）。"
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "一句补充说明（如「较上周同期」）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "TagInput": [
     {
       "name": "label",
@@ -5993,6 +6531,85 @@
     }
   ],
   "ToastHost": [],
+  "ToolCall": [
+    {
+      "name": "name",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "工具名称（如 `read_file`、`search_code`、`fetch_doc`）。"
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "单行入参摘要（收起时可见，如 `src/registry.ts`）。"
+    },
+    {
+      "name": "status",
+      "type": "ToolCallStatus",
+      "optional": true,
+      "default": null,
+      "description": "执行状态：`running` 运行中、`done` 已完成、`error` 失败。"
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "耗时文案（如 `84ms`、`1.8s`）。"
+    },
+    {
+      "name": "input",
+      "type": "string | Record<string, unknown>",
+      "optional": true,
+      "default": null,
+      "description": "展开后的结构化入参（字符串或对象，对象自动格式化为缩进 JSON）。"
+    },
+    {
+      "name": "output",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "展开后的返回内容（纯文本或自定义节点）。"
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "失败时的错误信息。"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控展开态。"
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "非受控默认展开态，默认 false。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "Tooltip": [
     {
       "name": "label",

@@ -50,6 +50,16 @@ export const PREVIEW_DEMOS = [
   "action-ledgers",
   "away-summaries",
   "citations",
+  "copy-buttons",
+  "file-references",
+  "tool-calls",
+  "command-blocks",
+  "connection-banners",
+  "code-blocks",
+  "prompt-suggestions",
+  "selection-bars",
+  "property-lists",
+  "stat-tiles",
 ] as const satisfies readonly DemoName[];
 
 export type PreviewDemo = (typeof PREVIEW_DEMOS)[number];

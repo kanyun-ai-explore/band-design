@@ -1,0 +1,84 @@
+/*
+ * ConnectionBanner：应用级运行环境与连接状态条。
+ * 遵循 color.md / glyphs.md：无外框，不自创彩色圆点与脉冲动画，复用 Band Design 原生 <Glyph> 与 `.btn sm`。
+ * 琥珀态（auth-expired）仅用于需要当前用户重新验证的宿主级阻塞，不供普通工坊插件使用。
+ */
+.band-conn {
+  container: band-conn / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+
+.band-conn:where([data-state="auth-expired"]) {
+  background: var(--warn-soft);
+}
+
+.band-conn:where([data-state="offline"]) {
+  background: var(--bad-soft);
+}
+
+.band-conn-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-2);
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.band-conn-target {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.band-conn-msg {
+  color: var(--muted);
+  font-size: var(--fs-dense);
+}
+
+.band-conn:where([data-state="auth-expired"]) .band-conn-msg {
+  color: var(--warn);
+}
+
+.band-conn:where([data-state="offline"]) .band-conn-msg {
+  color: var(--bad);
+}
+
+.band-conn-latency {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-conn-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  flex: none;
+}
+
+.band-conn-glyph {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+@container band-conn (max-width: 400px) {
+  .band-conn-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

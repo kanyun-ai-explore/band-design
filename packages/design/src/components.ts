@@ -116,4 +116,14 @@ export * from "./approval-inbox";
 export * from "./action-ledger";
 export * from "./away-summary";
 export * from "./citation";
+export * from "./copy-button";
+export * from "./file-reference";
+export * from "./tool-call";
+export * from "./command-block";
+export * from "./connection-banner";
+export * from "./code-block";
+export * from "./prompt-suggestions";
+export * from "./selection-bar";
+export * from "./property-list";
+export * from "./stat-tile";
 

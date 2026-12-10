@@ -1,0 +1,87 @@
+/*
+ * FileReference：行内文件与位置引用芯片。
+ * 遵循 color.md / glyphs.md：悬停用中性 --fill-2（不用 --accent-soft）；
+ * 变更用等宽单字符（+ / ~ / -），不自创彩色圆点。
+ */
+.band-fref {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  line-height: 1.4;
+  text-decoration: none;
+  vertical-align: baseline;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-fref-interactive {
+  cursor: pointer;
+}
+
+.band-fref-interactive:hover {
+  background: var(--fill-2);
+  color: var(--accent-text);
+}
+
+.band-fref-interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-fref-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.band-fref-interactive:hover .band-fref-icon {
+  color: var(--accent-text);
+}
+
+.band-fref-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-fref-dir {
+  color: var(--muted);
+}
+
+.band-fref-name {
+  font-weight: 500;
+}
+
+.band-fref-loc {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-fref-mark {
+  flex: none;
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-fref-mark:where([data-change="added"]) {
+  color: var(--ok);
+}
+
+.band-fref-mark:where([data-change="modified"]) {
+  color: var(--accent-text);
+}
+
+.band-fref-mark:where([data-change="deleted"]) {
+  color: var(--bad);
+}
