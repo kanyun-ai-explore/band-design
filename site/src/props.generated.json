@@ -857,6 +857,64 @@
       "description": ""
     }
   ],
+  "Calendar": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "当前选中的 ISO 日期（如 `2026-10-16`），`null` 表示未选。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始选中日期。"
+    },
+    {
+      "name": "onChange",
+      "type": "((isoDate: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": "日期变化回调。"
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "最早可选 ISO 日期。"
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "最晚可选 ISO 日期。"
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "语言区域，默认 `zh-CN`。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用整个日历。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "ChangeSummary": [
     {
       "name": "items",
@@ -1331,6 +1389,64 @@
       "optional": true,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "CommandPalette": [
+    {
+      "name": "items",
+      "type": "readonly CommandPaletteItem[]",
+      "optional": false,
+      "default": null,
+      "description": "命令列表。"
+    },
+    {
+      "name": "onSelect",
+      "type": "(item: CommandPaletteItem) => void",
+      "optional": false,
+      "default": null,
+      "description": "执行某条命令时回调。"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "搜索框占位文案，默认「搜索命令或跳转…」。"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "无匹配结果时文案，默认「未找到匹配命令」。"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "以模态弹窗打开（传入 `open` 时按弹窗模式渲染；省略时作为内联面板直接渲染）。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "模态弹窗开关变化回调。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏标题，默认「命令面板」。"
     },
     {
       "name": "className",
@@ -1880,6 +1996,273 @@
       "description": ""
     }
   ],
+  "DataTable": [
+    {
+      "name": "columns",
+      "type": "readonly DataTableColumn<T>[]",
+      "optional": false,
+      "default": null,
+      "description": "列定义。"
+    },
+    {
+      "name": "rows",
+      "type": "readonly T[]",
+      "optional": false,
+      "default": null,
+      "description": "数据行数组。"
+    },
+    {
+      "name": "getRowKey",
+      "type": "(row: T) => string",
+      "optional": false,
+      "default": null,
+      "description": "提取每行的唯一键。"
+    },
+    {
+      "name": "caption",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏表格标题。"
+    },
+    {
+      "name": "selectedKeys",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "启用行勾选时的已选行 key 列表。"
+    },
+    {
+      "name": "onSelectedKeysChange",
+      "type": "((keys: string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "行勾选变化回调；传入时自动显示首列多选框。"
+    },
+    {
+      "name": "onRowClick",
+      "type": "((row: T) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击某一行时回调。"
+    },
+    {
+      "name": "emptyText",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "无数据时的提示文案，默认「暂无数据」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "DateInput": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "受控 ISO 日期（如 `2026-10-16`），`null` 表示未填完整。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始日期。"
+    },
+    {
+      "name": "onChange",
+      "type": "((isoDate: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": "日期变化回调。"
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "语言区域，默认 `zh-CN`。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏字段名，默认「日期」。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "DatePicker": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "当前选中的 ISO 日期（如 `2026-10-16`）。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始日期。"
+    },
+    {
+      "name": "onChange",
+      "type": "((isoDate: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": "日期提交或选中回调。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏字段名，默认「选择日期」。"
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "输入框占位文案，默认 `YYYY-MM-DD`。"
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "最早可选日期。"
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "最晚可选日期。"
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "语言区域，默认 `zh-CN`。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用输入框与日历触发键。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "DateTimeInput": [
+    {
+      "name": "date",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "日期值（ISO `YYYY-MM-DD`）。"
+    },
+    {
+      "name": "defaultDate",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始日期。"
+    },
+    {
+      "name": "onDateChange",
+      "type": "((isoDate: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "time",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "时间值（24 小时制 `HH:MM`）。"
+    },
+    {
+      "name": "defaultTime",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始时间。"
+    },
+    {
+      "name": "onTimeChange",
+      "type": "((isoTime: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "hourCycle",
+      "type": "12 | 24",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "DecisionCard": [
     {
       "name": "title",
@@ -2226,6 +2609,29 @@
       "description": ""
     }
   ],
+  "EmptyValue": [
+    {
+      "name": "symbol",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "视觉占位符，默认中文长破折号 `—`。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏播报文本，默认「暂无」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "ErrorNote": [
     {
       "name": "children",
@@ -2312,7 +2718,7 @@
     },
     {
       "name": "size",
-      "type": "16 | 20 | 24",
+      "type": "24 | 16 | 20",
       "optional": true,
       "default": null,
       "description": ""
@@ -2599,7 +3005,7 @@
     },
     {
       "name": "size",
-      "type": "16 | 20 | 24",
+      "type": "24 | 16 | 20",
       "optional": true,
       "default": null,
       "description": "图标尺寸，遵循 Band 图标档位（16 / 20 / 24）。"
@@ -2984,7 +3390,7 @@
     },
     {
       "name": "size",
-      "type": "16 | 20 | 24",
+      "type": "24 | 16 | 20",
       "optional": true,
       "default": "16",
       "description": ""
@@ -3355,6 +3761,64 @@
     {
       "name": "fallback",
       "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Listbox": [
+    {
+      "name": "options",
+      "type": "readonly ListboxOption[]",
+      "optional": false,
+      "default": null,
+      "description": "选项列表。"
+    },
+    {
+      "name": "value",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "已选值数组（单选时取长度为 0 或 1 的数组）。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始选中值。"
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否允许同时选中多项，默认 false。"
+    },
+    {
+      "name": "onChange",
+      "type": "((next: string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "选中变化回调。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏列表名。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用整个列表。"
+    },
+    {
+      "name": "className",
+      "type": "string",
       "optional": true,
       "default": null,
       "description": ""
@@ -4370,6 +4834,29 @@
       "optional": true,
       "default": null,
       "description": "`once` 的确认动作（「重试」「重新生成」），画在最下面"
+    }
+  ],
+  "NavMenu": [
+    {
+      "name": "items",
+      "type": "readonly NavMenuEntry[]",
+      "optional": false,
+      "default": null,
+      "description": "顶栏导航条目。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏导航名，默认「主导航」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "NewDot": [
@@ -5932,6 +6419,71 @@
       "description": ""
     }
   ],
+  "Questionnaire": [
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "卡片标题（如「动手前确认两件事」）。"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "补充背景说明。"
+    },
+    {
+      "name": "questions",
+      "type": "readonly QuestionnaireItem[]",
+      "optional": false,
+      "default": null,
+      "description": "问题列表。"
+    },
+    {
+      "name": "defaultAnswers",
+      "type": "QuestionnaireAnswers",
+      "optional": true,
+      "default": null,
+      "description": "初始预填答案。"
+    },
+    {
+      "name": "onSubmit",
+      "type": "(answers: QuestionnaireAnswers) => void",
+      "optional": false,
+      "default": null,
+      "description": "提交回答回调。"
+    },
+    {
+      "name": "onSkip",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "可选跳过回调；传入时显示「跳过」按钮。"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "提交按钮文案，默认「提交回答」。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用整张问卷（如提交中或已作答归档）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "Reveal": [
     {
       "name": "open",
@@ -6013,6 +6565,43 @@
       "optional": true,
       "default": "false",
       "description": "回合还没收尾：名字后写「正在说」、正文区不播报。"
+    }
+  ],
+  "ScrollArea": [
+    {
+      "name": "maxHeight",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "滚动区最大高度或固定高度（CSS 长度，如 `240px`、`100%`）。"
+    },
+    {
+      "name": "axis",
+      "type": "\"both\" | \"horizontal\" | \"vertical\"",
+      "optional": true,
+      "default": null,
+      "description": "支持的滚动轴：`vertical`（默认）、`horizontal`、`both`。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "滚动区域读屏说明。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "SearchField": [
@@ -7388,6 +7977,64 @@
       "description": ""
     }
   ],
+  "TimeInput": [
+    {
+      "name": "value",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "受控 24 小时制时间（如 `09:30`），`null` 表示未填完整。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "string | null",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始时间。"
+    },
+    {
+      "name": "onChange",
+      "type": "((isoTime: string | null) => void)",
+      "optional": true,
+      "default": null,
+      "description": "时间变化回调。"
+    },
+    {
+      "name": "hourCycle",
+      "type": "12 | 24",
+      "optional": true,
+      "default": null,
+      "description": "时间制式：`24`（默认）或 `12`。"
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "语言区域，默认 `zh-CN`。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏字段名，默认「时间」。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "Timer": [
     {
       "name": "elapsedMs",
@@ -7648,6 +8295,119 @@
       "default": null,
       "description": ""
     },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Toolbar": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏工具栏名称（如「格式工具栏」「画布控制」）。"
+    },
+    {
+      "name": "orientation",
+      "type": "\"horizontal\" | \"vertical\"",
+      "optional": true,
+      "default": null,
+      "description": "排布方向：`horizontal`（默认）或 `vertical`。"
+    },
+    {
+      "name": "surface",
+      "type": "\"float\" | \"plain\" | \"sunk\"",
+      "optional": true,
+      "default": null,
+      "description": "承载面：`plain` 透明嵌入（默认）、`sunk` 浅灰托底、`float` 单层浮影。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ToolbarButton": [
+    {
+      "name": "variant",
+      "type": "\"ghost\" | \"primary\" | \"subtle\"",
+      "optional": true,
+      "default": null,
+      "description": "按钮外观变体：`ghost` 透明（默认）、`subtle` 浅底、`primary` 主动作。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onClick",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ToolbarGroup": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ToolbarSeparator": [
     {
       "name": "className",
       "type": "string",

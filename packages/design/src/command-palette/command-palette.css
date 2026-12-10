@@ -1,0 +1,157 @@
+/*
+ * CommandPalette：命令搜索与动作面板（行为由 `@ui-sdk/react/command` 与 `@ui-sdk/react/dialog` 提供）。
+ * 遵循 shape.md / color.md：仅最外层一圈极淡描边与浮层影，内部零分隔线，高亮态用中性 --fill。
+ */
+.band-cmdp {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  max-width: 560px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  overflow: hidden;
+}
+
+.band-cmdp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.band-cmdp-search-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.band-cmdp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+
+.band-cmdp-input::placeholder {
+  color: var(--muted);
+}
+
+.band-cmdp-list {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.band-cmdp-group {
+  display: grid;
+  gap: 1px;
+}
+
+.band-cmdp-glabel {
+  padding: 6px var(--space-2) 4px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-cmdp-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 4px var(--space-2);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-cmdp-item[data-highlighted],
+.band-cmdp-item:hover:not([data-disabled]) {
+  background: var(--fill);
+}
+
+.band-cmdp-item[data-disabled] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-cmdp-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.band-cmdp-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-cmdp-kbd {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-cmdp-empty {
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-cmdp-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--mask);
+  transition: opacity var(--eighth) var(--ease);
+}
+
+.band-cmdp-scrim:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+.band-cmdp-dialog {
+  position: fixed;
+  top: 14vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+
+.band-cmdp-dialog:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: translateX(-50%) scale(var(--motion-zoom));
+}
+
+@media (pointer: coarse) {
+  .band-cmdp-item {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-cmdp-scrim,
+  .band-cmdp-dialog {
+    transition: none;
+  }
+}

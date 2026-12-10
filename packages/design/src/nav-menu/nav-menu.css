@@ -1,0 +1,134 @@
+/*
+ * NavMenu：顶栏分级导航菜单（行为由 `@ui-sdk/react/navigation-menu` 提供）。
+ * 遵循 shape.md / color.md：触发行透明 + 悬停 --fill，下拉面板仅外围一圈极淡描边与 --shadow-pop，零内嵌套框。
+ */
+.band-nmenu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-nmenu-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band-nmenu-item {
+  position: relative;
+  margin: 0;
+}
+
+.band-nmenu-trigger,
+.band-nmenu-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--control-h-md, 32px);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-nmenu-trigger:hover,
+.band-nmenu-top-link:hover,
+.band-nmenu-trigger[data-open] {
+  background: var(--fill);
+}
+
+.band-nmenu-trigger:focus-visible,
+.band-nmenu-top-link:focus-visible,
+.band-nmenu-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-nmenu-chev {
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+
+.band-nmenu-trigger[data-open] .band-nmenu-chev {
+  transform: rotate(180deg);
+}
+
+.band-nmenu-content {
+  box-sizing: border-box;
+  min-width: 260px;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+
+.band-nmenu-content:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+
+.band-nmenu-links {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band-nmenu-link {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-nmenu-link:hover {
+  background: var(--fill);
+}
+
+.band-nmenu-ltitle {
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-nmenu-ldesc {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (pointer: coarse) {
+  .band-nmenu-trigger,
+  .band-nmenu-top-link {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-nmenu-chev,
+  .band-nmenu-content {
+    transition: none;
+  }
+}

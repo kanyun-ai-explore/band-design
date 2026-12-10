@@ -80,6 +80,16 @@ export const PREVIEW_DEMOS = [
   "usage-forecasts",
   "blockquotes",
   "async-states",
+  "command-palettes",
+  "date-pickers",
+  "scroll-areas",
+  "listboxes",
+  "empty-values",
+  "date-time-inputs",
+  "toolbars",
+  "nav-menus",
+  "questionnaires",
+  "data-tables",
 ] as const satisfies readonly DemoName[];
 
 export type PreviewDemo = (typeof PREVIEW_DEMOS)[number];

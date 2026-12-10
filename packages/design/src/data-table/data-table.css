@@ -1,0 +1,74 @@
+/*
+ * DataTable：可排序、可多选的结构化数据表。
+ * 遵循 shape.md：直接建在 Band Design 原生 `.tbl-wrap` / `table.tbl` 之上，无多余外卡片套框，
+ * 排序按钮透明 + 悬停 --fill，数字列 tabular-nums 右对齐。
+ */
+.band-dtbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.band-dtbl-check-col {
+  width: 36px;
+  text-align: center;
+}
+
+.band-dtbl-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-dtbl-sort:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-dtbl-sort:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dtbl-sort-icon {
+  color: var(--muted);
+}
+
+.band-dtbl-sort[data-active] .band-dtbl-sort-icon {
+  color: var(--accent-text);
+}
+
+.band-dtbl-cell[data-align="end"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-dtbl-cell[data-mono] {
+  font-family: var(--mono);
+  font-size: var(--fs-dense);
+}
+
+.band-dtbl-row[data-selected] {
+  background: var(--accent-soft);
+}
+
+.band-dtbl-row[data-clickable] {
+  cursor: pointer;
+}
+
+.band-dtbl-empty {
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}

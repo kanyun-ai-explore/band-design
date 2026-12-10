@@ -1,0 +1,51 @@
+/*
+ * Toolbar：单 Tab 停点、方向键漫游的工具栏（行为由 `@ui-sdk/react/toolbar` 提供）。
+ * 遵循 shape.md：默认无外框（可选 surface="sunk" 浅面或 surface="float" 浮层），按钮复用 `.btn sm ghost`。
+ */
+.band-tbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.band-tbar[data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.band-tbar[data-surface="sunk"] {
+  padding: 4px;
+  border-radius: var(--r);
+  background: var(--sunk);
+}
+
+.band-tbar[data-surface="float"] {
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+}
+
+.band-tbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.band-tbar-sep {
+  flex: none;
+  width: var(--hairline);
+  height: 16px;
+  margin: 0 4px;
+  background: var(--rule);
+}
+
+.band-tbar[data-orientation="vertical"] .band-tbar-sep {
+  width: auto;
+  height: var(--hairline);
+  margin: 4px 0;
+}

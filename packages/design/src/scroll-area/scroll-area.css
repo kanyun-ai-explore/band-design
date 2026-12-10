@@ -1,0 +1,72 @@
+/*
+ * ScrollArea：自定义细滚动条容器（行为由 `@ui-sdk/react/scroll-area` 提供原生滚动与边缘感知）。
+ * 遵循 shape.md：无外框，细滚动条用中性 --fill-2，平时静默、悬停或滚动时淡入。
+ */
+.band-sarea {
+  position: relative;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.band-sarea-vp {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.band-sarea-vp::-webkit-scrollbar {
+  display: none;
+}
+
+.band-sarea-vp:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-sarea-content {
+  min-width: 100%;
+}
+
+.band-sarea-bar {
+  position: absolute;
+  display: flex;
+  padding: 2px;
+  touch-action: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+
+.band-sarea-bar[data-visible],
+.band-sarea:hover .band-sarea-bar {
+  opacity: 1;
+}
+
+.band-sarea-bar[data-orientation="vertical"] {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+}
+
+.band-sarea-bar[data-orientation="horizontal"] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 10px;
+}
+
+.band-sarea-thumb {
+  position: relative;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--fill-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-sarea-bar {
+    transition: none;
+  }
+}
