@@ -4,6 +4,16 @@
 
 <ReactStage demo="messages" label="消息：回应（带进行中）、复制、更多、附件、系统消息，操作的结果写在下面" />
 
+## Agent 发言与独立附件条
+
+除常规消息壳 `Message` 外，本页还包含两件协作消息配套组件：
+
+- `SayMessage`：用于讨论线程中 Agent 的流式发言与落定正文。流式态与落定态共用同一个 `Markdown` 渲染器，流式期间头部显示「正在说」、无正文时显示灰色省略号，且正文区设为 `aria-live="off"` 避免逐字打断读屏；落定后仅去掉「正在说」，布局不跳动。被安全扫描替换的段落以灰色占位行呈现。
+- `AttachmentList`：消息附件条的独立组件，可在消息气泡外单独展示图片缩略图、文件卡片与已删除项；图片支持点击打开大图灯箱与左右切换，支持 `compact` 紧凑模式。
+
+<ReactStage demo="say-messages" label="SayMessage：已落定、流式输出、刚起笔与过滤占位" />
+<ReactStage demo="attachments" label="AttachmentList：图片缩略图、文件卡片、已删除项与紧凑模式" />
+
 ## 何时用 / 何时不用
 
 - 要：一条人发的话、Agent 交的回执、评论里的一句回复，都放进 `Message`：操作条、回应、长按操作单这些全平台一致的东西不要自己再拼。
@@ -75,9 +85,9 @@
 ## 代码
 
 ```tsx
-import { Message, useMessageList } from "band-design";
+import { AttachmentList, Message, SayMessage, useMessageList } from "band-design";
 
-function Chat({ messages }) {
+function Chat({ messages, members, sayParts, streaming }) {
   const nav = useMessageList<HTMLDivElement>();
   return (
     <div ref={nav.ref} data-band-messages="" onKeyDown={nav.onKeyDown} onFocus={nav.onFocus}>
@@ -99,6 +109,8 @@ function Chat({ messages }) {
           <div className="bubble">{m.html}</div>
         </Message>
       ))}
+      <SayMessage agent="rondo" members={members} parts={sayParts} streaming={streaming} />
+      <AttachmentList items={files} resolveUrl={resolveAttachmentUrl} />
     </div>
   );
 }

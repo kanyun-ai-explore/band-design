@@ -6,6 +6,10 @@
 
 格子里的状态加在第二段（未选中的那段）上；第一段是选中态。
 
+React 场景直接使用 `band-design` 的 `SegmentedControl`：自带弹簧滑块指示器（`--eighth` 与 `--ease-spring`），支持文字档、`display="icon"` 图标档、`size="sm"` 紧凑档与单项禁用。
+
+<ReactStage demo="segmented-controls" label="SegmentedControl：文字、图标、紧凑与禁用" />
+
 ## 构成
 
 - 槽：`--fill-2` 底，内边距 2，圆角 9。
@@ -33,8 +37,9 @@
 
 | 键 | 作用 |
 |---|---|
-| Tab | 在各段之间移动 |
-| Enter、空格 | 选中这一段 |
+| Tab | 在原生 `.seg` 按钮组中依次移动；在 `SegmentedControl` 中作为一个单选组进入与离开 |
+| ← →、Home、End | 在 `SegmentedControl` 中切换选项并自动跳过禁用项 |
+| Enter、空格 | 选中当前分段 |
 
 ## 行为
 
@@ -64,6 +69,36 @@
 | 一个范围能清空时，留一个「全部」 | 什么都不选的状态 |
 
 ## 代码
+
+```tsx
+import { Icon, SegmentedControl } from "band-design";
+import { LayoutGrid, List } from "lucide-react";
+
+<SegmentedControl
+  label="范围"
+  value={scope}
+  onChange={setScope}
+  options={[
+    { value: "all", label: "全部" },
+    { value: "mine", label: "我的" },
+    { value: "shared", label: "团队共享" },
+  ]}
+/>
+
+<SegmentedControl
+  label="视图"
+  display="icon"
+  size="sm"
+  value={view}
+  onChange={setView}
+  options={[
+    { value: "grid", label: "卡片视图", icon: <Icon icon={LayoutGrid} /> },
+    { value: "list", label: "列表视图", icon: <Icon icon={List} /> },
+  ]}
+/>
+```
+
+静态 HTML 或自定义宿主使用 `.seg` 类名：
 
 ```html
 <div class="seg" role="group" aria-label="范围">

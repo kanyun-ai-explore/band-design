@@ -38,25 +38,57 @@
 
 <ReactStage demo="form-dialogs" label="离开确认与危险操作确认" />
 
+## 选项块、即时开关与骨架件
+
+单页配置与多步骤起点可使用 `SettingsSingle`、`SettingsPicks`、`SettingsSwitch`、`SettingsChoices` 与 `SettingsNotice` 组合；加载骨架提供延迟感知的 `SettingsLoading`、无延迟三行骨架 `SettingsLoadingRows` 以及切页过渡层专用的 `SettingsLoadingStatic`。
+
+<ReactStage demo="settings-extras" label="选项块、即时开关、多选行与加载骨架" />
+
 ## 组件
 
-| 组件 | 画什么 |
-|---|---|
-| `SettingsForm` | 表单，字段竖排，最宽 560；`onSubmit` 已拦下默认提交 |
-| `SettingsPicks` | 选项块（单选）：表单最前面先选类型、下面再填该填的字段（新建工坊的「从哪开始」）；每块一句标题加一句说明，选中的块 `--accent-soft` 底加 2px `--accent` 内描边，三格或两格并排、窄屏三格折成一列 |
-| `SettingsField` | 字段行；子元素是一个函数，拿到 `id`、`aria-describedby`、`aria-invalid` 挂到输入上 |
-| `SettingsActions` | 操作行 |
-| `SettingsSaveState` | 保存反馈：`saving` 写在做什么，`saved` 停四拍的「已保存」，`failed` 整体错误，`missing` 缺什么 |
+设置骨架、列表、详情与读取状态完整示例另见 [视图 · 设置](../views/settings.md)，下表列出 `band-design` 提供的完整 `Settings*` 组件族：
 
-未保存离开的确认读 `ctx`，由宿主接（不在 `band-design` 里）；「已保存」停四拍的计时由调用方管，`SettingsSaveState` 的 `saved` 只负责画。
+| 分类 | 组件 | 用途 |
+|---|---|---|
+| 骨架与页头 | `SettingsLayout`、`SettingsHead`、`SettingsBack` | 分区导航与内容区骨架（支持整页与弹窗搜索模式）、分区页头与返回链接 |
+| 列表与详情 | `SettingsRows`、`SettingsRow`、`SettingsFacts`、`SettingsSection` | 列表容器、整行入口（支持头像位与新增高亮 `isNew`）、定义列表概况与分节 |
+| 表单与控件 | `SettingsForm`、`SettingsField`、`SettingsActions`、`SettingsSingle`、`SettingsChoices`、`SettingsPicks`、`SettingsSwitch` | 表单容器、字段行（自动绑定 `id`/`aria-describedby`/`aria-invalid`）、操作行、单页分区、自动折行多选、单选选项块与即时生效开关 |
+| 反馈与播报 | `SettingsSaveState`、`SettingsSaved`、`SettingsNotice` | 保存过程与失败提示、「已保存」状态字与读屏专用礼貌播报 |
+| 读取与权限状态 | `SettingsLoading`、`SettingsLoadingRows`、`SettingsLoadingStatic`、`SettingsEmpty`、`SettingsReadError`、`SettingsNoAccess` | 延迟加载骨架、纯骨架行、静态过渡骨架、空状态、读取失败重试与无权限提示 |
+| 危险操作与确认 | `SettingsDanger`、`SettingsDangerRow`、`SettingsDialog` | 详情页底部危险操作区与后果确认弹窗（窄屏自动切换底部抽屉） |
+
+未保存离开的确认由宿主接入；「已保存」停留时长由调用方控制，`SettingsSaveState` 与 `SettingsSaved` 仅负责呈现与读屏播报。
 
 ```tsx
-import { SettingsActions, SettingsField, SettingsForm, SettingsSaveState } from "band-design";
+import {
+  SettingsActions,
+  SettingsField,
+  SettingsForm,
+  SettingsPicks,
+  SettingsSaveState,
+  SettingsSwitch,
+} from "band-design";
 
 <SettingsForm label="添加渠道" onSubmit={save}>
-  <SettingsField label="渠道地址" required hint="企业微信群机器人的 webhook 地址。" error={err}>
+  <SettingsPicks
+    label="渠道类型"
+    value={kind}
+    onChange={setKind}
+    options={[
+      { value: "webhook", label: "群机器人", line: "通过 webhook 推送审批与交付动态。" },
+      { value: "mail", label: "邮件", line: "仅在需要审批时发送邮件提醒。" },
+    ]}
+  />
+  <SettingsField label="渠道地址" required hint="群机器人的 webhook 地址。" error={err}>
     {(p) => <input {...p} className="field" value={url} onChange={(e) => setUrl(e.target.value)} />}
   </SettingsField>
+  <SettingsSwitch
+    label="回合结束后发送通知"
+    note="开启后立即生效。"
+    checked={enabled}
+    saved={switchSaved}
+    onChange={toggle}
+  />
   <SettingsActions>
     <button type="submit" className="btn primary" disabled={!url || saving}>
       {saving ? "正在保存…" : "添加渠道"}

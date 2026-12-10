@@ -1,11 +1,18 @@
 # 发送框
 
-把一句话交出去的地方：首页给 Agent 提需求、对话里发消息、意见里回复。它由 `band-design` 里的 `Composer` 画；接了 Markdown 预览的版本是 `PromptInput`（读 ctx、接草稿存储与上传，由宿主接线，这里只写文字说明）。写插件的人直接用它们，不要自己拼一个。
+把一句话交出去的地方：首页给 Agent 提需求、对话里发消息、意见里回复。它由 `band-design` 里的 `Composer` 画；内置 Markdown 预览切换的版本是 `PromptInput`；从外部文档平台导入参考快照的配套面板是 `ExternalImportPanel`。写插件的人直接用它们，不要自己拼一个。
 
 <Specimen set="composer" label="发送框的状态" />
 
 <ReactStage demo="composers" label="Composer：大框、回复、不能发" />
 <ReactStage demo="composers" label="Composer（390）" narrow />
+
+## PromptInput 与外部文档导入
+
+- `PromptInput`：在 `Composer` 基础上自动接入 `useMarkdownPreview`，底栏自带「预览 / 编辑」切换按钮并支持 `⌘⇧P` / `Ctrl+Shift+P` 快捷键；不需要预览时传入 `noPreview`。
+- `ExternalImportPanel`：发送框「+」菜单里「从外部文档导入」对应的面板，通过 `source` 回调读取连接状态与文档快照，不直接请求网络；支持「粘贴链接」与可选「浏览目录」双模式，窄屏带目录浏览时自动使用底部抽屉。
+
+<ReactStage demo="prompt-inputs" label="PromptInput（Markdown 预览）与 ExternalImportPanel" />
 
 ## 构成
 
@@ -97,10 +104,17 @@
 ## 代码
 
 ```tsx
-import { Composer, emptyDraft, type Draft } from "band-design";
+import {
+  Composer,
+  ExternalImportPanel,
+  PromptInput,
+  emptyDraft,
+  type Draft,
+} from "band-design";
 
 const [draft, setDraft] = useState<Draft>(emptyDraft());
 
+// 基础发送框（不含 Markdown 预览包）
 <Composer
   variant="prompt"
   label="需求"
@@ -109,5 +123,23 @@ const [draft, setDraft] = useState<Draft>(emptyDraft());
   onDraft={setDraft}
   onSubmit={send}
   mentions={{ members }}
+/>
+
+// 内置 Markdown 预览的发送框
+<PromptInput
+  variant="prompt"
+  label="修改要求"
+  placeholder="输入修改要求，按 ⌘⇧P 预览 Markdown"
+  draft={draft}
+  onDraft={setDraft}
+  onSubmit={send}
+/>
+
+// 外部文档导入面板（通过 source 回调由宿主读取连接与快照）
+<ExternalImportPanel
+  source={docSource}
+  onAdd={addAttachment}
+  onClose={closePanel}
+  onBusy={setImporting}
 />
 ```
