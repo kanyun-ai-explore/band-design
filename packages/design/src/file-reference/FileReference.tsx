@@ -40,7 +40,8 @@ export function formatReferencePath(
   rawPath: string,
   compact: boolean,
 ): { dir: string; name: string } {
-  const normalized = rawPath.replace(/\\/g, "/").replace(/\/+$/, "");
+  let normalized = rawPath.replace(/\\/g, "/");
+  while (normalized.endsWith("/")) normalized = normalized.slice(0, -1);
   const parts = normalized.split("/").filter(Boolean);
   if (parts.length <= 1) return { dir: "", name: normalized };
   const name = parts[parts.length - 1] ?? normalized;
