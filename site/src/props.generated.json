@@ -521,6 +521,92 @@
       "description": ""
     }
   ],
+  "AsyncState": [
+    {
+      "name": "status",
+      "type": "AsyncStatus",
+      "optional": false,
+      "default": null,
+      "description": "当前数据状态。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "就绪态展示的真实内容。"
+    },
+    {
+      "name": "loadingFallback",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "加载中自定义骨架；省略时渲染默认 `SkeletonLines`。"
+    },
+    {
+      "name": "loadingLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "加载中读屏提示文案，默认「正在加载…」。"
+    },
+    {
+      "name": "skeletonLines",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "默认骨架行数，默认 3。"
+    },
+    {
+      "name": "emptyTitle",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "空态标题，默认「暂无内容」。"
+    },
+    {
+      "name": "emptyDescription",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "空态补充说明。"
+    },
+    {
+      "name": "emptyAction",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "空态操作区（如新建按钮）。"
+    },
+    {
+      "name": "emptyAlign",
+      "type": "\"center\" | \"start\"",
+      "optional": true,
+      "default": null,
+      "description": "空态对齐方式，默认 `start`。"
+    },
+    {
+      "name": "errorMessage",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "错误态说明文案，默认「加载失败，请稍后重试。」。"
+    },
+    {
+      "name": "onRetry",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "错误态重试回调，传入后在 `ErrorNote` 行尾显示「重试」按钮。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "AttachmentList": [
     {
       "name": "items",
@@ -725,6 +811,43 @@
       "optional": true,
       "default": null,
       "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Blockquote": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "引用的正文内容。"
+    },
+    {
+      "name": "source",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "可选来源出处或作者说明（展示在引用下方）。"
+    },
+    {
+      "name": "cite",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "原文链接（写入 `<blockquote cite>` 属性）。"
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"default\"",
+      "optional": true,
+      "default": null,
+      "description": "`default` 浅灰竖线（默认），`accent` 蓝色竖线用于强调关键摘录。"
     },
     {
       "name": "className",
@@ -1941,6 +2064,92 @@
       "optional": true,
       "default": "true",
       "description": "进行中不许关：false 时 Esc 与点遮罩都不关。缺省 true"
+    }
+  ],
+  "DisplayOptions": [
+    {
+      "name": "views",
+      "type": "readonly DisplayOptionChoice[]",
+      "optional": true,
+      "default": null,
+      "description": "视图模式列表（如 列表 / 卡片 / 表格）。"
+    },
+    {
+      "name": "view",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "当前视图模式。"
+    },
+    {
+      "name": "onViewChange",
+      "type": "((view: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "sortOptions",
+      "type": "readonly DisplayOptionChoice[]",
+      "optional": true,
+      "default": null,
+      "description": "排序方式列表。"
+    },
+    {
+      "name": "sortBy",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "当前排序键。"
+    },
+    {
+      "name": "onSortChange",
+      "type": "((sortBy: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "fields",
+      "type": "readonly DisplayFieldOption[]",
+      "optional": true,
+      "default": null,
+      "description": "可切换显示/隐藏的列或属性列表。"
+    },
+    {
+      "name": "onToggleField",
+      "type": "((key: string, visible: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "onReset",
+      "type": "(() => void)",
+      "optional": true,
+      "default": null,
+      "description": "可选重置回调，传入时底部显示「恢复默认」。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "触发按钮文案，默认「显示选项」。"
+    },
+    {
+      "name": "align",
+      "type": "\"end\" | \"start\"",
+      "optional": true,
+      "default": null,
+      "description": "浮层水平对齐，默认 `end`。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "DoneDisc": [
@@ -4237,6 +4446,166 @@
       "optional": true,
       "default": null,
       "description": "收起那一行的说法；缺省「N 条提醒：第一条 · 第二条」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "NumberField": [
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "当前数值。"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: number) => void",
+      "optional": false,
+      "default": null,
+      "description": "数值变化回调（步进、方向键或失焦提交时触发）。"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "最小值。"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "最大值。"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "步进幅度，默认 1。"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选后缀单位（如 `秒`、`次`、`%`）。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "读屏名称（如「最大重试次数」）。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用输入与步进按钮。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "Outline": [
+    {
+      "name": "items",
+      "type": "readonly OutlineItem[]",
+      "optional": false,
+      "default": null,
+      "description": "目录条目列表。"
+    },
+    {
+      "name": "activeId",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "当前阅读位置对应的条目 id。"
+    },
+    {
+      "name": "onSelect",
+      "type": "((item: OutlineItem) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击条目时回调。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "可选顶部标题（如「本页目录」）。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "读屏导航名称，默认「本页目录」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "OverflowList": [
+    {
+      "name": "items",
+      "type": "readonly T[]",
+      "optional": false,
+      "default": null,
+      "description": "要展示的条目数组。"
+    },
+    {
+      "name": "maxVisible",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "行内最多直接显示的条目数，超出的收入 `+N` 浮层。"
+    },
+    {
+      "name": "renderItem",
+      "type": "(item: T, index: number) => ReactNode",
+      "optional": false,
+      "default": null,
+      "description": "渲染单个条目的回调。"
+    },
+    {
+      "name": "getKey",
+      "type": "((item: T, index: number) => string)",
+      "optional": true,
+      "default": null,
+      "description": "提取每个条目的稳定 key（省略时按索引）。"
+    },
+    {
+      "name": "overflowLabel",
+      "type": "((hiddenCount: number) => string)",
+      "optional": true,
+      "default": null,
+      "description": "自定义溢出按钮文案，默认 `+{count}`。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "整行容器的读屏说明。"
     },
     {
       "name": "className",
@@ -6723,6 +7092,85 @@
       "description": ""
     }
   ],
+  "Slider": [
+    {
+      "name": "value",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "当前数值。"
+    },
+    {
+      "name": "onChange",
+      "type": "(value: number) => void",
+      "optional": false,
+      "default": null,
+      "description": "数值变化回调。"
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "最小值，默认 0。"
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "最大值，默认 100。"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "步进值，默认 1。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "顶部左侧字段名称。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "无可见 `label` 时提供的读屏名称。"
+    },
+    {
+      "name": "formatValue",
+      "type": "((value: number) => string)",
+      "optional": true,
+      "default": null,
+      "description": "格式化右侧当前值读数（如 `v => v.toFixed(1)` 或 `v => `${v}%``）。"
+    },
+    {
+      "name": "showBounds",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否在底部显示最小值与最大值刻度，默认 false。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用滑块。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "SlotPlaceholder": [
     {
       "name": "shape",
@@ -6992,6 +7440,143 @@
     }
   ],
   "ToastHost": [],
+  "Toggle": [
+    {
+      "name": "pressed",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控按下状态。"
+    },
+    {
+      "name": "defaultPressed",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始按下状态，默认 false。"
+    },
+    {
+      "name": "onPressedChange",
+      "type": "((pressed: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "状态切换回调。"
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\"",
+      "optional": true,
+      "default": null,
+      "description": "按钮尺寸，`sm` 用于工具栏，`md` 用于表单行。"
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"neutral\"",
+      "optional": true,
+      "default": null,
+      "description": "按下态配色：`accent` 浅蓝选中（默认），`neutral` 中性浅灰底。"
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "可选前置图标（16px `Icon`）。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "禁用按钮。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "仅图标时必填读屏名称。"
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "ToggleGroup": [
+    {
+      "name": "items",
+      "type": "readonly ToggleGroupItem[]",
+      "optional": false,
+      "default": null,
+      "description": "按钮选项列表。"
+    },
+    {
+      "name": "value",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "当前已按下的值数组（多选时可含多项）。"
+    },
+    {
+      "name": "defaultValue",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "非受控初始选中值。"
+    },
+    {
+      "name": "mode",
+      "type": "\"multiple\" | \"single\"",
+      "optional": true,
+      "default": null,
+      "description": "`multiple` 可同时按下多项（默认），`single` 最多按下一项（再点可取消）。"
+    },
+    {
+      "name": "onChange",
+      "type": "((next: string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "size",
+      "type": "\"md\" | \"sm\"",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "tone",
+      "type": "\"accent\" | \"neutral\"",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "ToolCall": [
     {
       "name": "name",
@@ -7099,6 +7684,71 @@
       "optional": true,
       "default": null,
       "description": "快捷键提示，如 \"⌘K\"，画在文字右边。只是文字：不绑定按键（按键绑定在各自的处理函数里）。"
+    }
+  ],
+  "Tree": [
+    {
+      "name": "nodes",
+      "type": "readonly TreeNode[]",
+      "optional": false,
+      "default": null,
+      "description": "树节点列表。"
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "当前选中的节点 id。"
+    },
+    {
+      "name": "onSelect",
+      "type": "((node: TreeNode) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击或回车选中节点时回调。"
+    },
+    {
+      "name": "defaultExpandedIds",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "非受控模式下默认展开的节点 id 列表。"
+    },
+    {
+      "name": "expandedIds",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "受控模式下当前展开的节点 id 列表。"
+    },
+    {
+      "name": "onExpandedIdsChange",
+      "type": "((ids: string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "展开状态变化时回调。"
+    },
+    {
+      "name": "showFileIcon",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否按节点名称自动匹配 `FileIcon`（目录节点自动显示文件夹图标），默认 false。"
+    },
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "整棵树的读屏名称，默认「结构树」。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "Trumpet": [
@@ -7243,6 +7893,64 @@
       "optional": true,
       "default": null,
       "description": "根元素上的别的属性（新用户指引按它找位置）。"
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
+  "UsageForecast": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "default": null,
+      "description": "配额名称（如「本月额度」「上下文预算」）。"
+    },
+    {
+      "name": "used",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "已使用量。"
+    },
+    {
+      "name": "projected",
+      "type": "number",
+      "optional": true,
+      "default": null,
+      "description": "预计新增用量（默认 0）。"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "optional": false,
+      "default": null,
+      "description": "总额度上限。"
+    },
+    {
+      "name": "formatValue",
+      "type": "((value: number) => string)",
+      "optional": true,
+      "default": null,
+      "description": "格式化数值的函数（如 `v => `${v} 次``）。"
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "底部右侧补充说明（如「距周期重置还有 6 天」）。"
+    },
+    {
+      "name": "surface",
+      "type": "\"plain\" | \"sunk\"",
+      "optional": true,
+      "default": null,
+      "description": "`plain` 透明落在父容器内（默认），`sunk` 浅灰底块。"
     },
     {
       "name": "className",

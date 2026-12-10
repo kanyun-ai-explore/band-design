@@ -1,0 +1,36 @@
+/*
+ * AsyncState：异步数据四态容器（加载中 / 空态 / 错误 / 就绪）。
+ * 遵循 shape.md / checklist.md：零多余外框，加载态复用 SkeletonLines，错误态复用 ErrorNote。
+ */
+.band-astate-empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: var(--space-4) 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-astate-empty:where([data-align="center"]) {
+  justify-items: center;
+  text-align: center;
+}
+
+.band-astate-title {
+  margin: 0;
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-astate-desc {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+.band-astate-act {
+  margin-top: var(--space-1);
+}

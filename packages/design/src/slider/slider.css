@@ -1,0 +1,102 @@
+/*
+ * Slider：连续区间滑块调节器（行为由 `@ui-sdk/react/slider` 提供）。
+ * 遵循 shape.md / color.md：无外框，轨道 --fill-2 + --accent 已选段，
+ * 滑块圆柄 --panel + 单圈细边 --rule，等宽读数右对齐，禁用透明度 0.42。
+ */
+.band-slider {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-slider:where([data-disabled]) {
+  opacity: 0.42;
+}
+
+.band-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.band-slider-label {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-slider-val {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-slider-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.band-slider:where([data-disabled]) .band-slider-control {
+  cursor: not-allowed;
+}
+
+.band-slider-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fill-2);
+}
+
+.band-slider-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.band-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: var(--hairline) solid var(--rule);
+  box-shadow: var(--shadow-float);
+  transform: translate(-50%, -50%);
+  transition: box-shadow var(--sixteenth) var(--ease);
+}
+
+.band-slider-thumb:has(:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.band-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .band-slider-control {
+    height: 30px;
+  }
+  .band-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}

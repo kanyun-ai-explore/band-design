@@ -1,0 +1,130 @@
+/*
+ * DisplayOptions：列表与看板显示选项浮层面板。
+ * 浮层定位由 `@ui-sdk/react/popover` 提供，视图分段复用 `SegmentedControl`（`@ui-sdk/react/segmented-control`），
+ * 字段开关由 `@ui-sdk/react/switch` 提供；样式遵循 Band Design，零内嵌卡片、零分隔线。
+ */
+.band-dopt {
+  display: inline-block;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.band-dopt-pop {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-3);
+  width: min(264px, calc(100vw - 24px));
+  max-height: var(--available-height, 70vh);
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+  font-size: var(--fs-ui);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+
+.band-dopt-pop:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+
+.band-dopt-sec {
+  display: grid;
+  gap: 6px;
+}
+
+.band-dopt-label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-dopt-fields {
+  display: grid;
+  gap: 2px;
+}
+
+.band-dopt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 30px;
+  padding: 3px var(--space-2);
+  margin: 0 calc(var(--space-2) * -1);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-dopt-row:hover {
+  background: var(--fill);
+}
+
+.band-dopt-fname {
+  font-size: var(--fs-dense);
+  color: var(--ink);
+}
+
+/* Switch 视觉对齐 Band tokens：轨道 --fill-2 / --accent，滑柄 --panel */
+.band-dopt-sw {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-2);
+  cursor: pointer;
+  flex: none;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-dopt-sw[data-checked],
+.band-dopt-sw[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.band-dopt-sw:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dopt-sw-thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  transition: transform var(--sixteenth) var(--ease);
+}
+
+.band-dopt-sw[data-checked] .band-dopt-sw-thumb,
+.band-dopt-sw[aria-checked="true"] .band-dopt-sw-thumb {
+  transform: translateX(12px);
+}
+
+.band-dopt-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (pointer: coarse) {
+  .band-dopt-row {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-dopt-pop,
+  .band-dopt-sw,
+  .band-dopt-sw-thumb {
+    transition: none;
+  }
+}

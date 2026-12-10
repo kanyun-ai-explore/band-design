@@ -70,6 +70,16 @@ export const PREVIEW_DEMOS = [
   "editable-texts",
   "accordions",
   "timers",
+  "trees",
+  "outlines",
+  "overflow-lists",
+  "toggles",
+  "number-fields",
+  "sliders",
+  "display-options",
+  "usage-forecasts",
+  "blockquotes",
+  "async-states",
 ] as const satisfies readonly DemoName[];
 
 export type PreviewDemo = (typeof PREVIEW_DEMOS)[number];
