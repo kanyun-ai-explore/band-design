@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Glyph } from "../ui";
 import "./activity-log.css";
 import {
   type ActivityAgent,
@@ -137,8 +138,8 @@ export function ActivityLog({
       summary
     ) : layout.running ? (
       <>
-        <span className="band-alog-live-dot" aria-hidden="true" />
-        <span>处理中</span>
+        <span>运行中</span>
+        <Glyph kind="working" />
       </>
     ) : (
       <span>{entries.length} 条记录</span>

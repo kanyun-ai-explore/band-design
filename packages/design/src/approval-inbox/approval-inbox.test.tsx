@@ -73,15 +73,15 @@ describe("ApprovalInbox", () => {
       />,
     );
 
-    expect(screen.getByText("2 项需要你")).toBeTruthy();
+    expect(screen.getByText("2 项待处理")).toBeTruthy();
 
-    // 切到「进行中」只显示运行中的条目
-    fireEvent.click(screen.getByRole("tab", { name: /进行中/ }));
+    // 切到「运行中」只显示运行中的条目
+    fireEvent.click(screen.getByRole("tab", { name: /运行中/ }));
     expect(screen.getByText("同步 SSH 节点依赖缓存")).toBeTruthy();
     expect(screen.queryByText("合并 PR #482 到 main")).toBeNull();
 
-    // 切回「需要你」并点击展开
-    fireEvent.click(screen.getByRole("tab", { name: /需要你/ }));
+    // 切回「待处理」并点击展开
+    fireEvent.click(screen.getByRole("tab", { name: /待处理/ }));
     const rowBtn = screen.getByRole("button", { name: /合并 PR #482 到 main/ });
     expect(rowBtn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(rowBtn);
@@ -95,8 +95,8 @@ describe("ApprovalInbox", () => {
   it("支持切换到三列看板视图", () => {
     render(<ApprovalInbox items={ITEMS} />);
     fireEvent.click(screen.getByRole("tab", { name: "看板" }));
-    expect(screen.getByText("需要你")).toBeTruthy();
-    expect(screen.getByText("进行中")).toBeTruthy();
+    expect(screen.getByText("待处理")).toBeTruthy();
+    expect(screen.getByText("运行中")).toBeTruthy();
     expect(screen.getByText("已完成")).toBeTruthy();
     expect(screen.getByText("生成周报摘要 v4")).toBeTruthy();
   });

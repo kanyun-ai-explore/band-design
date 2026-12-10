@@ -1,7 +1,7 @@
 /*
  * ApprovalInbox（审批与任务收件箱）样式。
- * 遵循 Band Design「最多一圈边框」规范：无外框、无嵌套边框，靠留白与表面层次（--panel / --sunk / --fill）分层。
- * 看板视图在容器宽 <= 620px 时自动收束为单列列表，适配窄栏与 390px 移动端；动效只用 Band 节拍 token。
+ * 遵循 shape.md / glyphs.md：无外框、无自创脉冲圆点，行尾复用原生 <Glyph>，
+ * 展开详情用左侧缩进细线（不再在 --sunk 内套 --panel 白块）。
  */
 .band-inbox {
   container: band-inbox / inline-size;
@@ -103,7 +103,7 @@
   gap: 4px;
 }
 
-/* ===== 看板模式（三列：需要你 / 进行中 / 已完成） ===== */
+/* ===== 看板模式（三列：待处理 / 运行中 / 已完成） ===== */
 .band-inbox-board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -149,15 +149,11 @@
   text-align: center;
 }
 
-/* ===== 单条任务项（无外框，展开时垫 --sunk；看板列内垫 --panel 抬起） ===== */
+/* ===== 单条任务项（透明行，展开左侧细线缩进；看板列内垫 --panel） ===== */
 .band-inbox-item {
-  border-radius: var(--r-lg);
+  border-radius: var(--r);
   background: transparent;
   transition: background var(--sixteenth) var(--ease);
-}
-
-.band-inbox-item:where([data-open]) {
-  background: var(--sunk);
 }
 
 .band-inbox-board .band-inbox-item {
@@ -166,15 +162,15 @@
 
 .band-inbox-row {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--space-2);
   width: 100%;
   box-sizing: border-box;
   min-height: var(--control-h-lg);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: var(--r);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -183,7 +179,7 @@
   transition: background var(--sixteenth) var(--ease);
 }
 
-.band-inbox-item:not([data-open]) .band-inbox-row:hover {
+.band-inbox-row:hover {
   background: var(--fill);
 }
 
@@ -192,31 +188,13 @@
   box-shadow: var(--focus-ring);
 }
 
-.band-inbox-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  justify-self: center;
-  border-radius: 50%;
-  background: var(--muted);
-}
-
-.band-inbox-dot:where([data-status="waiting"]) {
-  background: var(--warn);
-  box-shadow: 0 0 0 3px var(--warn-soft);
-}
-
-.band-inbox-dot:where([data-status="failed"]) {
-  background: var(--bad);
-}
-
-.band-inbox-dot:where([data-status="running"]) {
-  background: var(--accent);
-  animation: band-inbox-pulse var(--beat) ease-in-out infinite alternate;
-}
-
-.band-inbox-dot:where([data-status="done"]) {
-  background: var(--ok);
+.band-inbox-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 20px;
+  color: var(--muted);
 }
 
 .band-inbox-main {
@@ -288,7 +266,7 @@
 .band-inbox-side {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   padding-top: 2px;
   font-family: var(--mono);
   font-size: var(--fs-caption);
@@ -297,31 +275,20 @@
   white-space: nowrap;
 }
 
-.band-inbox-caret {
-  font-size: var(--fs-badge);
-  color: var(--muted);
-}
-
-/* 展开详情区（无内框，直接缩进对齐正文列） */
+/* 展开详情区：左侧缩进细线，零嵌套白块 */
 .band-inbox-detail {
-  padding: 0 var(--space-3) var(--space-3);
-  padding-left: calc(var(--space-3) + 14px + var(--space-2));
+  margin: 0 var(--space-2) var(--space-2) 15px;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: var(--hairline) solid var(--rule);
   display: grid;
   gap: var(--space-2);
 }
 
 .band-inbox-quote {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--r);
-  background: var(--panel);
   font-size: var(--fs-dense);
   color: var(--ink);
   overflow-wrap: anywhere;
-}
-
-.band-inbox-board .band-inbox-quote {
-  background: var(--sunk);
 }
 
 .band-inbox-steps {
@@ -338,19 +305,6 @@
   gap: var(--space-2);
   font-size: var(--fs-meta);
   color: var(--muted);
-}
-
-.band-inbox-step-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--control-edge);
-  flex: none;
-  transform: translateY(-1px);
-}
-
-.band-inbox-step:where(:last-child) .band-inbox-step-dot {
-  background: var(--accent);
 }
 
 .band-inbox-step-time {
@@ -376,11 +330,6 @@
   color: var(--muted);
 }
 
-@keyframes band-inbox-pulse {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
-}
-
 /* 窄容器与 390px 移动端：三列看板自动退化为单列堆叠，隐藏视角切换 */
 @container band-inbox (max-width: 620px) {
   .band-inbox-board {
@@ -394,25 +343,16 @@
 
 @container band-inbox (max-width: 420px) {
   .band-inbox-row {
-    grid-template-columns: 14px minmax(0, 1fr);
-    padding: var(--space-2);
+    grid-template-columns: 16px minmax(0, 1fr);
   }
   .band-inbox-side {
     grid-column: 2;
     padding-top: 0;
   }
-  .band-inbox-detail {
-    padding-left: calc(var(--space-2) + 14px + var(--space-2));
-    padding-right: var(--space-2);
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .band-inbox-dot {
-    animation: none !important;
+@media (pointer: coarse) {
+  .band-inbox-tab {
+    min-height: 30px;
   }
-}
-
-:root[data-motion="paused"] .band-inbox-dot {
-  animation: none !important;
 }

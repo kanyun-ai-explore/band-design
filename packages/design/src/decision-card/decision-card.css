@@ -119,7 +119,7 @@
 }
 
 .band-dcard-opt:disabled {
-  opacity: 0.5;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
@@ -245,34 +245,6 @@
   gap: var(--space-2);
 }
 
-.band-dcard-submit {
-  height: var(--control-h-md);
-  padding: 0 var(--control-px-md);
-  border: 0;
-  border-radius: var(--control-r-md);
-  background: var(--primary);
-  color: var(--primary-ink);
-  font: inherit;
-  font-size: var(--control-fs-md);
-  font-weight: 500;
-  cursor: pointer;
-  transition: opacity var(--sixteenth) var(--ease);
-}
-
-.band-dcard-submit:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.band-dcard-submit:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.band-dcard-submit:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* 已落定收束态 */
 .band-dcard-resolved {
   display: flex;
@@ -280,14 +252,6 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-}
-
-.band-dcard-resolved-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-  flex: none;
 }
 
 .band-dcard-resolved-main {

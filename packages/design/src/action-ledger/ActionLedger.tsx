@@ -137,7 +137,7 @@ export function ActionLedger({
                       onRedo && (
                         <button
                           type="button"
-                          className="band-ledger-btn"
+                          className="btn sm"
                           onClick={() => onRedo(entry.id)}
                         >
                           重做
@@ -149,7 +149,7 @@ export function ActionLedger({
                       onUndo && (
                         <button
                           type="button"
-                          className="band-ledger-btn"
+                          className="btn sm"
                           aria-expanded={isConfirming}
                           onClick={() => requestUndo(entry.id)}
                         >
@@ -172,15 +172,14 @@ export function ActionLedger({
                     <div className="band-ledger-confirm-actions">
                       <button
                         type="button"
-                        className="band-ledger-btn"
+                        className="btn sm ghost"
                         onClick={() => setConfirmId(null)}
                       >
                         取消
                       </button>
                       <button
                         type="button"
-                        className="band-ledger-btn"
-                        data-primary=""
+                        className="btn sm primary"
                         onClick={commitUndo}
                       >
                         确认撤销

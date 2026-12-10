@@ -506,7 +506,7 @@
       "type": "string",
       "optional": true,
       "default": null,
-      "description": "标题，默认「你离开期间」。"
+      "description": "标题，默认「离开期间摘要」。"
     },
     {
       "name": "since",
@@ -520,7 +520,7 @@
       "type": "string",
       "optional": true,
       "default": null,
-      "description": "收起按钮文案，默认「知道了」。"
+      "description": "收起按钮文案，默认「收起」。"
     },
     {
       "name": "defaultDismissed",
@@ -541,7 +541,7 @@
       "type": "((dismissed: boolean) => void)",
       "optional": true,
       "default": null,
-      "description": "点击「知道了」或重新展开时通知宿主。"
+      "description": "点击收起或重新展开时通知宿主。"
     },
     {
       "name": "label",
@@ -1617,7 +1617,7 @@
       "type": "string",
       "optional": true,
       "default": null,
-      "description": "顶部小徽标（如「方案分岔」「需要确认」）。"
+      "description": "顶部小徽标（如「方案分岔」「待确认」）。"
     },
     {
       "name": "tone",
@@ -1652,7 +1652,7 @@
       "type": "boolean",
       "optional": true,
       "default": null,
-      "description": "是否在选项下方附带一行自定义输入（让用户自己写一句）。"
+      "description": "是否在选项下方附带一行自定义输入（让用户自己填写要求）。"
     },
     {
       "name": "customPlaceholder",
