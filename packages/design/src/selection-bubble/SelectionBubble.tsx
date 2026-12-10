@@ -1,3 +1,9 @@
+/**
+ * SelectionBubble：划词或选中片段后的轻浮动作栏。
+ * 单 Tab 停点与左右方向键漫游由 `@ui-sdk/react/toolbar` 提供；
+ * 单层浮影、零内框，按钮直接复用 `.btn sm ghost` / `.btn sm primary`。
+ */
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import type { ReactNode } from "react";
 import "./selection-bubble.css";
 
@@ -21,8 +27,7 @@ export interface SelectionBubbleProps {
 }
 
 /**
- * SelectionBubble：划词或选中片段后的轻浮动作栏。
- * 放在选中内容上方供用户就地提意见、引用或复制；单层浮影、零内框，按钮直接复用 `.btn sm ghost` / `.btn sm primary`。
+ * SelectionBubble：划词或选中片段后的轻浮动作栏（基于 `@ui-sdk/react/toolbar`）。
  */
 export function SelectionBubble({
   open = true,
@@ -33,23 +38,21 @@ export function SelectionBubble({
   if (!open || actions.length === 0) return null;
 
   return (
-    <div
+    <Toolbar
       className={`band-sbub${className ? ` ${className}` : ""}`}
-      role="toolbar"
       aria-label={ariaLabel}
     >
       {actions.map((act) => (
-        <button
+        <ToolbarButton
           key={act.id}
-          type="button"
           className={act.primary ? "btn sm primary" : "btn sm ghost"}
           disabled={act.disabled}
           onClick={act.onSelect}
         >
           {act.icon}
           <span>{act.label}</span>
-        </button>
+        </ToolbarButton>
       ))}
-    </div>
+    </Toolbar>
   );
 }

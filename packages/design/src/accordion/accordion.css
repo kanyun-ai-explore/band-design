@@ -1,6 +1,6 @@
 /*
- * Accordion：手风琴折叠组。
- * 遵循 shape.md：无外框、无行间分隔线，靠间距与悬停底色 --fill 分开，展开收起复用 Band Reveal。
+ * Accordion：手风琴折叠组（行为由 `@ui-sdk/react/accordion` 提供）。
+ * 遵循 shape.md：无外框、无行间分隔线，靠间距与悬停底色 --fill 分开。
  */
 .band-acc {
   display: grid;
@@ -13,6 +13,11 @@
 
 .band-acc-item {
   display: grid;
+}
+
+.band-acc-head {
+  margin: 0;
+  font: inherit;
 }
 
 .band-acc-trigger {
@@ -43,7 +48,8 @@
   box-shadow: var(--focus-ring);
 }
 
-.band-acc-trigger:disabled {
+.band-acc-trigger:disabled,
+.band-acc-trigger[data-disabled] {
   opacity: 0.42;
   cursor: not-allowed;
 }
@@ -54,7 +60,8 @@
   transition: transform var(--sixteenth) var(--ease);
 }
 
-.band-acc-trigger[aria-expanded="true"] .band-acc-chev {
+.band-acc-trigger[aria-expanded="true"] .band-acc-chev,
+.band-acc-trigger[data-open] .band-acc-chev {
   transform: rotate(90deg);
 }
 
@@ -77,8 +84,18 @@
   overflow-wrap: anywhere;
 }
 
+.band-acc-panel[hidden] {
+  display: none;
+}
+
 @media (pointer: coarse) {
   .band-acc-trigger {
     min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-acc-chev {
+    transition: none;
   }
 }

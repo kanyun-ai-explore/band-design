@@ -1,7 +1,12 @@
+/**
+ * ToolCall：折叠式单次工具调用行。
+ * 展开收起与 `aria-expanded` / `aria-controls` 语义由 `@ui-sdk/react/collapsible` 提供；
+ * 遵循 Band Design shape.md 与 glyphs.md：透明行 + 行尾原生 `<Glyph>` + 左侧缩进竖线。
+ */
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
 import { ChevronRight } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "../icon";
-import { Reveal } from "../reveal/Reveal";
 import { Glyph, type GlyphKind } from "../ui";
 import "./tool-call.css";
 
@@ -52,9 +57,7 @@ function formatPayload(value: string | Record<string, unknown>): string {
 }
 
 /**
- * ToolCall：折叠式单次工具调用行。
- * 收起一行保持透明底，行尾使用 Band Design 原生 `<Glyph>`（运行中用电平条、完成用浅勾、失败用红标）配正式状态词；
- * 点击展开后在左侧细线缩进下展示入参、返回与错误信息，无外框与套娃面。
+ * ToolCall：折叠式单次工具调用行（基于 `@ui-sdk/react/collapsible`）。
  */
 export function ToolCall({
   name,
@@ -69,18 +72,7 @@ export function ToolCall({
   onOpenChange,
   className,
 }: ToolCallProps) {
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const bodyId = useId();
   const hasBody = input !== undefined || output !== undefined || Boolean(error);
-  const expanded = hasBody ? (open ?? ownOpen) : false;
-
-  const toggle = () => {
-    if (!hasBody) return;
-    const next = !expanded;
-    if (open === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
-
   const metaText = duration ? `${STATUS_WORD[status]} · ${duration}` : STATUS_WORD[status];
 
   const headContent = (
@@ -99,57 +91,56 @@ export function ToolCall({
     </>
   );
 
-  return (
-    <div
-      className={`band-tcall${className ? ` ${className}` : ""}`}
-      data-status={status}
-    >
-      {hasBody ? (
-        <button
-          type="button"
-          className="band-tcall-head"
-          aria-expanded={expanded}
-          aria-controls={bodyId}
-          onClick={toggle}
-        >
-          {headContent}
-        </button>
-      ) : (
+  if (!hasBody) {
+    return (
+      <div
+        className={`band-tcall${className ? ` ${className}` : ""}`}
+        data-status={status}
+      >
         <div className="band-tcall-head" data-static="">
           {headContent}
         </div>
-      )}
+      </div>
+    );
+  }
 
-      {hasBody && (
-        <Reveal open={expanded} id={bodyId}>
-          <div className="band-tcall-body">
-            {input !== undefined && (
-              <div className="band-tcall-section">
-                <span className="band-tcall-label">入参</span>
-                <pre className="band-tcall-pre">{formatPayload(input)}</pre>
-              </div>
-            )}
-            {error && (
-              <div className="band-tcall-section">
-                <span className="band-tcall-label">错误</span>
-                <p className="band-tcall-error" role="alert">
-                  {error}
-                </p>
-              </div>
-            )}
-            {output !== undefined && (
-              <div className="band-tcall-section">
-                <span className="band-tcall-label">返回</span>
-                {typeof output === "string" ? (
-                  <pre className="band-tcall-pre">{output}</pre>
-                ) : (
-                  output
-                )}
-              </div>
-            )}
-          </div>
-        </Reveal>
-      )}
-    </div>
+  return (
+    <Collapsible
+      open={open}
+      defaultOpen={open === undefined ? defaultOpen : undefined}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      className={`band-tcall${className ? ` ${className}` : ""}`}
+      data-status={status}
+    >
+      <CollapsibleTrigger className="band-tcall-head">{headContent}</CollapsibleTrigger>
+      <CollapsiblePanel>
+        <div className="band-tcall-body">
+          {input !== undefined && (
+            <div className="band-tcall-section">
+              <span className="band-tcall-label">入参</span>
+              <pre className="band-tcall-pre">{formatPayload(input)}</pre>
+            </div>
+          )}
+          {error && (
+            <div className="band-tcall-section">
+              <span className="band-tcall-label">错误</span>
+              <p className="band-tcall-error" role="alert">
+                {error}
+              </p>
+            </div>
+          )}
+          {output !== undefined && (
+            <div className="band-tcall-section">
+              <span className="band-tcall-label">返回</span>
+              {typeof output === "string" ? (
+                <pre className="band-tcall-pre">{output}</pre>
+              ) : (
+                output
+              )}
+            </div>
+          )}
+        </div>
+      </CollapsiblePanel>
+    </Collapsible>
   );
 }

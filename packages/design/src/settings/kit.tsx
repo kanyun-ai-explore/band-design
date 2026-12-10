@@ -887,7 +887,11 @@ export function SettingsDialog({
     return (
       <Drawer open onOpenChange={(open) => !open && onClose()}>
         <DrawerBackdrop className="band-sf-sheet-scrim" />
-        <DrawerContent className="band-sf-dialog band-sf-sheet" initialFocus="content">
+        <DrawerContent
+          className="band-sf-dialog band-sf-sheet"
+          initialFocus="content"
+          finalFocus="none"
+        >
           <DrawerTitle className="band-sf-sheet-title">{title}</DrawerTitle>
           <div className="band-sf-sheet-body">{children}</div>
           <div className="band-sf-acts band-sf-acts-end">{actions}</div>

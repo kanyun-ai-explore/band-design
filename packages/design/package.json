@@ -1,6 +1,6 @@
 {
   "name": "band-design",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Band Design 组件包：共享的基础组件与协作展示件",
   "license": "Apache-2.0",
   "type": "module",
@@ -42,8 +42,8 @@
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",
-    "@ui-sdk/core": "0.1.0-beta.3",
-    "@ui-sdk/react": "0.1.0-beta.3",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",
     "micromark-extension-gfm": "^3.0.0",
