@@ -1,12 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type Driver, driver } from "../overlays/test-driver";
 import { SelectionBubble } from "./SelectionBubble";
 
-afterEach(cleanup);
+let d: Driver;
+beforeEach(() => {
+  d = driver();
+});
+afterEach(() => {
+  cleanup();
+  d.dispose();
+});
 
 describe("SelectionBubble", () => {
-  it("renders toolbar actions and fires onSelect", () => {
+  it("renders ui-sdk toolbar actions with roving keyboard navigation", async () => {
     const onComment = vi.fn();
     render(
       <SelectionBubble
@@ -16,8 +24,16 @@ describe("SelectionBubble", () => {
         ]}
       />,
     );
+    await d.settle();
     expect(screen.getByRole("toolbar", { name: "选中操作" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "提意见" }));
+
+    const first = screen.getByRole("button", { name: "提意见" });
+    const second = screen.getByRole("button", { name: "引用" });
+    first.focus();
+    await d.keys("ArrowRight");
+    expect(document.activeElement).toBe(second);
+
+    await d.click(first);
     expect(onComment).toHaveBeenCalledTimes(1);
   });
 

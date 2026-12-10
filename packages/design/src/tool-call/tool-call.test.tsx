@@ -1,12 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { type Driver, driver } from "../overlays/test-driver";
 import { ToolCall } from "./ToolCall";
 
-afterEach(cleanup);
+let d: Driver;
+beforeEach(() => {
+  d = driver();
+});
+afterEach(() => {
+  cleanup();
+  d.dispose();
+});
 
 describe("ToolCall", () => {
-  it("toggles details on click and formats structured input", () => {
+  it("toggles details via ui-sdk collapsible and formats structured input", async () => {
     render(
       <ToolCall
         name="search_code"
@@ -16,16 +24,18 @@ describe("ToolCall", () => {
         output="3 matches found"
       />,
     );
+    await d.settle();
+
     const btn = screen.getByRole("button");
     expect(btn.getAttribute("aria-expanded")).toBe("false");
 
-    fireEvent.click(btn);
+    await d.click(btn);
     expect(btn.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText(/3 matches found/)).toBeTruthy();
     expect(screen.getByText(/"query": "Citation"/)).toBeTruthy();
   });
 
-  it("renders error alert when failed", () => {
+  it("renders error alert when failed", async () => {
     render(
       <ToolCall
         name="read_file"
@@ -34,6 +44,7 @@ describe("ToolCall", () => {
         error="ENOENT: file not found"
       />,
     );
+    await d.settle();
     expect(screen.getByRole("alert").textContent).toBe("ENOENT: file not found");
   });
 });

@@ -1,5 +1,19 @@
+/**
+ * ImagePreview：图片缩略图与灯箱缩放预览。
+ * 模态叠放、焦点困住与归还、IME 安全的 Esc、遮罩关闭由 `@ui-sdk/react/dialog` 提供；
+ * 顶部缩放工具条由 `@ui-sdk/react/toolbar` 提供单 Tab 停点与方向键漫游；按钮复用 `.btn sm ghost`。
+ */
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog";
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import { RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Icon } from "../icon";
 import "./image-preview.css";
 
@@ -22,8 +36,7 @@ const MAX_ZOOM = 3;
 const STEP = 0.25;
 
 /**
- * ImagePreview：图片缩略图与灯箱缩放预览。
- * 点击缩略图在原页打开灯箱（支持缩放、复位、点击遮罩或按 Esc 关闭并交回焦点）；按钮复用 `.btn sm ghost`。
+ * ImagePreview：图片缩略图与灯箱缩放预览（基于 `@ui-sdk/react/dialog` 与 `@ui-sdk/react/toolbar`）。
  */
 export function ImagePreview({
   src,
@@ -35,90 +48,67 @@ export function ImagePreview({
 }: ImagePreviewProps) {
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const close = () => {
-    setOpen(false);
-    setZoom(1);
-    queueMicrotask(() => triggerRef.current?.focus());
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) setZoom(1);
   };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        close();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   return (
     <figure
       className={`band-imgp${className ? ` ${className}` : ""}`}
       style={width ? { width } : undefined}
     >
-      <button
-        ref={triggerRef}
-        type="button"
-        className="band-imgp-trigger"
-        aria-label={`放大查看图片：${alt}`}
-        onClick={() => setOpen(true)}
-      >
-        <img className="band-imgp-thumb" src={src} alt={alt} />
-      </button>
-      {caption && <figcaption className="band-imgp-caption">{caption}</figcaption>}
-
-      {open && (
-        <div
-          className="band-imgp-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`图片预览：${alt}`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) close();
-          }}
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger
+          className="band-imgp-trigger"
+          aria-label={`放大查看图片：${alt}`}
         >
-          <div className="band-imgp-bar">
-            <button
-              type="button"
+          <img className="band-imgp-thumb" src={src} alt={alt} />
+        </DialogTrigger>
+        <DialogBackdrop className="band-imgp-scrim" />
+        <DialogContent
+          className="band-imgp-overlay"
+          data-band-modal={open ? "" : undefined}
+        >
+          <DialogTitle className="sr-only">图片预览：{alt}</DialogTitle>
+          <Toolbar className="band-imgp-bar" aria-label="图片缩放控制">
+            <ToolbarButton
               className="btn sm ghost"
               aria-label="缩小"
               disabled={zoom <= MIN_ZOOM}
               onClick={() => setZoom((z) => Math.max(MIN_ZOOM, Number((z - STEP).toFixed(2))))}
             >
               <Icon icon={ZoomOut} size={16} />
-            </button>
+            </ToolbarButton>
             <span className="band-imgp-zoom">{Math.round(zoom * 100)}%</span>
-            <button
-              type="button"
+            <ToolbarButton
               className="btn sm ghost"
               aria-label="放大"
               disabled={zoom >= MAX_ZOOM}
               onClick={() => setZoom((z) => Math.min(MAX_ZOOM, Number((z + STEP).toFixed(2))))}
             >
               <Icon icon={ZoomIn} size={16} />
-            </button>
-            <button
-              type="button"
+            </ToolbarButton>
+            <ToolbarButton
               className="btn sm ghost"
               aria-label="重置缩放"
               disabled={zoom === 1}
               onClick={() => setZoom(1)}
             >
               <Icon icon={RotateCcw} size={16} />
-            </button>
-            <button type="button" className="btn sm ghost" aria-label="关闭预览" onClick={close}>
+            </ToolbarButton>
+            <DialogClose className="btn sm ghost" aria-label="关闭预览">
               <Icon icon={X} size={16} />
-            </button>
-          </div>
+            </DialogClose>
+          </Toolbar>
 
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: 键盘关闭由 @ui-sdk/react/dialog 的 Esc 统一处理 */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: 点击空白画布区等同点击遮罩关闭 */}
           <div
             className="band-imgp-stage"
             onClick={(e) => {
-              if (e.target === e.currentTarget) close();
+              if (e.target === e.currentTarget) handleOpenChange(false);
             }}
           >
             <img
@@ -130,8 +120,9 @@ export function ImagePreview({
           </div>
 
           {caption && <div className="band-imgp-foot">{caption}</div>}
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
+      {caption && <figcaption className="band-imgp-caption">{caption}</figcaption>}
     </figure>
   );
 }

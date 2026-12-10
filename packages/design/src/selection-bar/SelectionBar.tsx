@@ -1,3 +1,9 @@
+/**
+ * SelectionBar：多选批量操作浮条。
+ * 单 Tab 停点与左右方向键漫游由 `@ui-sdk/react/toolbar` 提供；
+ * 单层轻浮条、零内嵌边框，内置全选与取消选择按钮复用 `.btn sm ghost`。
+ */
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import type { ReactNode } from "react";
 import "./selection-bar.css";
 
@@ -18,8 +24,7 @@ export interface SelectionBarProps {
 }
 
 /**
- * SelectionBar：多选批量操作浮条。
- * 选中条目 > 0 时浮现，汇总已选数量并提供全选、清空与宿主注入的批量动作槽；单层轻浮条、零内嵌边框。
+ * SelectionBar：多选批量操作浮条（基于 `@ui-sdk/react/toolbar`）。
  */
 export function SelectionBar({
   count,
@@ -34,9 +39,8 @@ export function SelectionBar({
   const canSelectAll = Boolean(onSelectAll && typeof total === "number" && count < total);
 
   return (
-    <div
+    <Toolbar
       className={`band-sbar${className ? ` ${className}` : ""}`}
-      role="region"
       aria-label={`已选 ${count} ${unit}批量操作`}
     >
       <div className="band-sbar-info">
@@ -47,17 +51,17 @@ export function SelectionBar({
           </span>
         </span>
         {canSelectAll && (
-          <button type="button" className="btn sm ghost" onClick={onSelectAll}>
+          <ToolbarButton className="btn sm ghost" onClick={onSelectAll}>
             全选
-          </button>
+          </ToolbarButton>
         )}
         {onClear && (
-          <button type="button" className="btn sm ghost" onClick={onClear}>
+          <ToolbarButton className="btn sm ghost" onClick={onClear}>
             取消选择
-          </button>
+          </ToolbarButton>
         )}
       </div>
       {actions && <div className="band-sbar-actions">{actions}</div>}
-    </div>
+    </Toolbar>
   );
 }
