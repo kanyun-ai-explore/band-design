@@ -1,0 +1,205 @@
+/*
+ * AwaySummary（离席汇总）样式。
+ * 遵循 Band Design「最多一圈边框」规范：展开态作为对话内独立插卡只画最外层这一圈细边框，
+ * 内部各行不画内框也不加分隔线，靠间距与悬停底色 --fill 区分；收起态折成一行分隔线，不占对话空间。
+ */
+.band-away {
+  container: band-away / inline-size;
+  background: var(--panel);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.band-away-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
+.band-away-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-away-since {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-away-dismiss {
+  margin-left: auto;
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-away-dismiss:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-away-dismiss:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-away-list {
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.band-away-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--control-h-md);
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-away-row-btn {
+  cursor: pointer;
+}
+
+.band-away-row-btn:hover {
+  background: var(--fill);
+}
+
+.band-away-row-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-away-dot {
+  width: 7px;
+  height: 7px;
+  justify-self: center;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.band-away-dot:where([data-kind="needs"]) {
+  background: var(--warn);
+}
+
+.band-away-dot:where([data-kind="failed"]) {
+  background: var(--bad);
+}
+
+.band-away-main {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.band-away-text {
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.band-away-sub {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-away-action {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.band-away-row:where([data-kind="needs"]) .band-away-action {
+  color: var(--warn);
+}
+
+.band-away-row:where([data-kind="failed"]) .band-away-action {
+  color: var(--bad);
+}
+
+/* 收起后的单行分隔线（无卡片边框） */
+.band-away-folded {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: var(--fs-meta);
+}
+
+.band-away-folded::before,
+.band-away-folded::after {
+  content: "";
+  flex: 1 1 auto;
+  height: var(--hairline);
+  background: var(--rule);
+}
+
+.band-away-reopen {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-away-reopen:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-away-reopen:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@container band-away (max-width: 400px) {
+  .band-away-head {
+    padding: var(--space-2) var(--space-3) var(--space-1);
+  }
+  .band-away-list {
+    padding: 0 var(--space-1) var(--space-2);
+  }
+  .band-away-row {
+    grid-template-columns: 12px minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .band-away-action {
+    grid-column: 2;
+  }
+}

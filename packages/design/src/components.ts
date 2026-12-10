@@ -112,4 +112,7 @@ export { StageTrack, StageWord, type StageTrackProps } from "./stage-track/Stage
 export * from "./activity-log";
 export * from "./inline-diff";
 export * from "./decision-card";
+export * from "./approval-inbox";
+export * from "./action-ledger";
+export * from "./away-summary";
 

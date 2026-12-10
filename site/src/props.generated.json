@@ -1,4 +1,76 @@
 {
+  "ActionLedger": [
+    {
+      "name": "entries",
+      "type": "readonly LedgerEntry[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "标题，默认「变更账本」。"
+    },
+    {
+      "name": "agent",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "执行者名称（如「支付执行者」「Rondo」）。"
+    },
+    {
+      "name": "undoneIds",
+      "type": "readonly string[]",
+      "optional": true,
+      "default": null,
+      "description": "当前已被撤销的条目 id 列表（受控）。"
+    },
+    {
+      "name": "onUndo",
+      "type": "((ids: string[]) => void)",
+      "optional": true,
+      "default": null,
+      "description": "宿主确认撤销时触发，回传目标与所有可逆下游依赖 id。"
+    },
+    {
+      "name": "onRedo",
+      "type": "((id: string) => void)",
+      "optional": true,
+      "default": null,
+      "description": "宿主重新应用单条已撤销项时触发。"
+    },
+    {
+      "name": "renderAction",
+      "type": "((entry: LedgerEntry, undone: boolean) => ReactNode)",
+      "optional": true,
+      "default": null,
+      "description": "自定义右侧操作区（若需要完全由锁定插件控制按钮）。"
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "ActivityLog": [
     {
       "name": "entries",
@@ -268,6 +340,71 @@
       "description": ""
     }
   ],
+  "ApprovalInbox": [
+    {
+      "name": "items",
+      "type": "readonly ApprovalInboxItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "标题，默认「审批与任务」。"
+    },
+    {
+      "name": "defaultView",
+      "type": "ApprovalInboxView",
+      "optional": true,
+      "default": null,
+      "description": "初始视图：默认 `list`，宽屏可切 `board`（≤ 620px 自动收成单列）。"
+    },
+    {
+      "name": "allowViewSwitch",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否允许在列表与看板间切换，默认 `true`。"
+    },
+    {
+      "name": "defaultExpandedId",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "初始展开的条目 id。"
+    },
+    {
+      "name": "renderActions",
+      "type": "((item: ApprovalInboxItem) => ReactNode)",
+      "optional": true,
+      "default": null,
+      "description": "按条注入宿主/锁定插件操作插槽。"
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "optional": true,
+      "default": null,
+      "description": "空态内容。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    }
+  ],
   "AttachmentList": [
     {
       "name": "items",
@@ -354,6 +491,71 @@
       "optional": true,
       "default": null,
       "description": "项目里人的 id（`memberOrder(members)`），决定底色；见 `avatarTone`。"
+    }
+  ],
+  "AwaySummary": [
+    {
+      "name": "items",
+      "type": "readonly AwaySummaryItem[]",
+      "optional": false,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "标题，默认「你离开期间」。"
+    },
+    {
+      "name": "since",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "离席时间跨度说明（如「过去 3 小时」「昨晚 21:00 以来」）。"
+    },
+    {
+      "name": "dismissLabel",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "收起按钮文案，默认「知道了」。"
+    },
+    {
+      "name": "defaultDismissed",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "是否默认处于收起为分隔线的状态。"
+    },
+    {
+      "name": "onSelect",
+      "type": "((item: AwaySummaryItem) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击某一条时触发（用于跳转到对应锚点、审批项或版本）。"
+    },
+    {
+      "name": "onDismissChange",
+      "type": "((dismissed: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "点击「知道了」或重新展开时通知宿主。"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": ""
     }
   ],
   "BandMark": [

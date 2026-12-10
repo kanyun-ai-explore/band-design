@@ -46,6 +46,9 @@ export const PREVIEW_DEMOS = [
   "activity-logs",
   "inline-diffs",
   "decision-cards",
+  "approval-inboxes",
+  "action-ledgers",
+  "away-summaries",
 ] as const satisfies readonly DemoName[];
 
 export type PreviewDemo = (typeof PREVIEW_DEMOS)[number];
