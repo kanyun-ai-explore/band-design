@@ -81,7 +81,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "ContextPanel", group: "context", status: "skip" },
   { name: "ContextRing", group: "context", status: "skip" },
   { name: "ContextWindow", group: "context", status: "skip" },
-  { name: "UsageForecast", group: "context", status: "planned", batch: "P2" },
+  { name: "UsageForecast", group: "context", status: "planned", batch: "P2", page: "usage-forecast" },
   { name: "Status", group: "context", status: "planned", batch: "P1", page: "react" },
   // 文件与代码
   { name: "Code", group: "files", status: "planned", batch: "P1", page: "code-block" },
@@ -104,13 +104,13 @@ export const GAPS: readonly GapRow[] = [
   { name: "Markdown", group: "rich", status: "planned", batch: "P0", page: "markdown" },
   { name: "AnswerCard", group: "rich", status: "skip" },
   { name: "Text", group: "rich", status: "planned", batch: "P2" },
-  { name: "Blockquote", group: "rich", status: "planned", batch: "P2" },
+  { name: "Blockquote", group: "rich", status: "planned", batch: "P2", page: "blockquote" },
   { name: "CopyButton", group: "rich", status: "planned", batch: "P1", page: "copy-button" },
   // 任务与协作
   { name: "KanbanBoard", group: "tasks", status: "skip" },
   { name: "DelegateBoard", group: "tasks", status: "skip" },
   { name: "WorkItemRow", group: "tasks", status: "planned", batch: "P2", page: "item-card" },
-  { name: "DisplayOptions", group: "tasks", status: "planned", batch: "P2" },
+  { name: "DisplayOptions", group: "tasks", status: "planned", batch: "P2", page: "display-options" },
   { name: "RunCard", group: "tasks", status: "planned", batch: "P2", page: "away-summary" },
   { name: "AgentCard", group: "tasks", status: "planned", batch: "P2", page: "agent-card" },
   { name: "WeekSchedule", group: "tasks", status: "skip" },
@@ -149,11 +149,11 @@ export const GAPS: readonly GapRow[] = [
     uiSdk: "Button",
     page: "button",
   },
-  { name: "Toggle", group: "forms", status: "planned", batch: "P1", uiSdk: "Toggle" },
+  { name: "Toggle", group: "forms", status: "planned", batch: "P1", uiSdk: "Toggle", page: "toggle" },
   { name: "Menu", group: "forms", status: "planned", batch: "P0", uiSdk: "Menu", page: "menu" },
   { name: "CommandPalette", group: "forms", status: "planned", batch: "P2", uiSdk: "Command" },
   { name: "Chip", group: "forms", status: "planned", batch: "P1", page: "chip" },
-  { name: "OverflowList", group: "forms", status: "planned", batch: "P2" },
+  { name: "OverflowList", group: "forms", status: "planned", batch: "P2", page: "overflow-list" },
   { name: "ReplaceBar", group: "forms", status: "skip" },
   { name: "Input", group: "forms", status: "planned", batch: "P1", uiSdk: "Input", page: "field" },
   {
@@ -167,7 +167,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "NativeSelect", group: "forms", status: "planned", batch: "P1", page: "field" },
   { name: "InputOTP", group: "forms", status: "skip", uiSdk: "OTP Input" },
   { name: "PowerSearch", group: "forms", status: "planned", batch: "P2", page: "search-field" },
-  { name: "NumberField", group: "forms", status: "planned", batch: "P2", uiSdk: "Number Input" },
+  { name: "NumberField", group: "forms", status: "planned", batch: "P2", uiSdk: "Number Input", page: "number-field" },
   {
     name: "Select",
     group: "forms",
@@ -202,7 +202,7 @@ export const GAPS: readonly GapRow[] = [
     uiSdk: "Switch",
     page: "switch",
   },
-  { name: "Slider", group: "forms", status: "planned", batch: "P2", uiSdk: "Slider" },
+  { name: "Slider", group: "forms", status: "planned", batch: "P2", uiSdk: "Slider", page: "slider" },
   {
     name: "Segmented",
     group: "forms",
@@ -242,7 +242,7 @@ export const GAPS: readonly GapRow[] = [
     uiSdk: "Pagination",
     page: "version-pager",
   },
-  { name: "Outline", group: "nav", status: "planned", batch: "P2" },
+  { name: "Outline", group: "nav", status: "planned", batch: "P2", page: "outline" },
   { name: "NavRail", group: "nav", status: "skip" },
   // 浮层
   {
@@ -310,7 +310,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "Item", group: "data", status: "planned", batch: "P1", page: "rows" },
   { name: "VirtualList", group: "data", status: "planned", batch: "P2" },
   { name: "Sortable", group: "data", status: "planned", batch: "P2", uiSdk: "Drag and Drop" },
-  { name: "Tree", group: "data", status: "planned", batch: "P2", uiSdk: "Tree" },
+  { name: "Tree", group: "data", status: "planned", batch: "P2", uiSdk: "Tree", page: "tree" },
   {
     name: "Separator",
     group: "data",
@@ -324,7 +324,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "Collapse", group: "data", status: "planned", batch: "P2", page: "reveal" },
   { name: "Presence", group: "data", status: "planned", batch: "P2" },
   // 反馈
-  { name: "AsyncState", group: "feedback", status: "planned", batch: "P1" },
+  { name: "AsyncState", group: "feedback", status: "planned", batch: "P1", page: "async-state" },
   { name: "Badge", group: "feedback", status: "planned", batch: "P1", page: "badge" },
   { name: "DeltaBadge", group: "feedback", status: "skip" },
   { name: "Indicator", group: "feedback", status: "planned", batch: "P1", page: "react" },

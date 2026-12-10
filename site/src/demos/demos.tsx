@@ -167,6 +167,18 @@ import {
   Message,
   presetLayoutSnapshot,
   toast,
+  AsyncState,
+  type AsyncStatus,
+  Blockquote,
+  DisplayOptions,
+  NumberField,
+  Outline,
+  OverflowList,
+  Slider,
+  Toggle,
+  ToggleGroup,
+  Tree,
+  UsageForecast,
 } from "band-design";
 import {
   Markdown,
@@ -4671,6 +4683,280 @@ function Timers() {
   );
 }
 
+function Trees() {
+  const [selected, setSelected] = useState("app");
+  return (
+    <div className="rd-stack rd-form">
+      <Tree
+        showFileIcon
+        defaultExpandedIds={["src", "components"]}
+        selectedId={selected}
+        onSelect={(n) => setSelected(n.id)}
+        nodes={[
+          {
+            id: "src",
+            label: "src",
+            children: [
+              { id: "app", label: "App.tsx", meta: "2.4 KB" },
+              {
+                id: "components",
+                label: "components",
+                children: [
+                  { id: "header", label: "Header.tsx", meta: "1.8 KB" },
+                  { id: "sidebar", label: "Sidebar.tsx", meta: "3.1 KB" },
+                ],
+              },
+              { id: "styles", label: "styles.css", meta: "980 B" },
+            ],
+          },
+          { id: "readme", label: "README.md", meta: "4.2 KB" },
+        ]}
+      />
+      <span className="rd-note">当前选中节点：{selected}</span>
+    </div>
+  );
+}
+
+function Outlines() {
+  const [active, setActive] = useState("tokens");
+  return (
+    <div className="rd-stack rd-form">
+      <Outline
+        title="本页目录"
+        activeId={active}
+        onSelect={(item) => setActive(item.id)}
+        items={[
+          { id: "overview", label: "概览", level: 1 },
+          { id: "tokens", label: "设计令牌", level: 2 },
+          { id: "colors", label: "语义色彩", level: 3 },
+          { id: "motion", label: "动效节拍", level: 2 },
+          { id: "examples", label: "交互示例", level: 1 },
+        ]}
+      />
+    </div>
+  );
+}
+
+function OverflowLists() {
+  const tags = ["设计规范", "代码审校", "数据看板", "深色模式", "多端适配", "无障碍"];
+  return (
+    <div className="rd-stack rd-form">
+      <OverflowList
+        items={tags}
+        maxVisible={3}
+        getKey={(t) => t}
+        renderItem={(t) => <span className="chip">{t}</span>}
+      />
+    </div>
+  );
+}
+
+function Toggles() {
+  const [pinned, setPinned] = useState(true);
+  const [opts, setOpts] = useState<string[]>(["wrap"]);
+  return (
+    <div className="rd-stack rd-form">
+      <div className="rd-row">
+        <Toggle pressed={pinned} onPressedChange={setPinned}>
+          置顶此项
+        </Toggle>
+        <Toggle defaultPressed tone="neutral">
+          仅看未处理
+        </Toggle>
+        <Toggle disabled>不可切换</Toggle>
+      </div>
+      <ToggleGroup
+        ariaLabel="代码显示选项"
+        value={opts}
+        onChange={setOpts}
+        items={[
+          { value: "wrap", label: "自动换行" },
+          { value: "lines", label: "显示行号" },
+          { value: "diff", label: "高亮变更" },
+        ]}
+      />
+    </div>
+  );
+}
+
+function NumberFields() {
+  const [retries, setRetries] = useState(3);
+  const [timeout, setTimeoutVal] = useState(30);
+  return (
+    <div className="rd-row">
+      <NumberField
+        value={retries}
+        min={0}
+        max={10}
+        step={1}
+        unit="次"
+        ariaLabel="最大重试次数"
+        onChange={setRetries}
+      />
+      <NumberField
+        value={timeout}
+        min={5}
+        max={120}
+        step={5}
+        unit="秒"
+        ariaLabel="超时时间"
+        onChange={setTimeoutVal}
+      />
+      <NumberField value={2} ariaLabel="锁定并发数" disabled onChange={() => {}} />
+    </div>
+  );
+}
+
+function Sliders() {
+  const [temp, setTemp] = useState(0.7);
+  const [scale, setScale] = useState(80);
+  return (
+    <div className="rd-stack rd-form">
+      <Slider
+        label="采样温度"
+        value={temp}
+        min={0}
+        max={2}
+        step={0.1}
+        showBounds
+        formatValue={(v) => v.toFixed(1)}
+        onChange={setTemp}
+      />
+      <Slider
+        label="内容密度"
+        value={scale}
+        min={50}
+        max={120}
+        step={5}
+        formatValue={(v) => `${v}%`}
+        onChange={setScale}
+      />
+      <Slider label="锁定权重" value={40} disabled formatValue={(v) => `${v}%`} onChange={() => {}} />
+    </div>
+  );
+}
+
+function DisplayOptionsDemo() {
+  const [view, setView] = useState("list");
+  const [sort, setSort] = useState("updated");
+  const [fields, setFields] = useState([
+    { key: "owner", label: "负责人", visible: true },
+    { key: "stage", label: "当前阶段", visible: true },
+    { key: "updated", label: "更新时间", visible: false },
+  ]);
+  return (
+    <div className="rd-stack rd-form" style={{ minHeight: 240 }}>
+      <div className="rd-row">
+        <DisplayOptions
+          align="start"
+          views={[
+            { value: "list", label: "列表" },
+            { value: "grid", label: "网格" },
+          ]}
+          view={view}
+          onViewChange={setView}
+          sortOptions={[
+            { value: "updated", label: "最近更新" },
+            { value: "name", label: "按名称" },
+          ]}
+          sortBy={sort}
+          onSortChange={setSort}
+          fields={fields}
+          onToggleField={(k, visible) =>
+            setFields((prev) => prev.map((f) => (f.key === k ? { ...f, visible } : f)))
+          }
+          onReset={() => {
+            setView("list");
+            setSort("updated");
+            setFields([
+              { key: "owner", label: "负责人", visible: true },
+              { key: "stage", label: "当前阶段", visible: true },
+              { key: "updated", label: "更新时间", visible: false },
+            ]);
+          }}
+        />
+        <span className="rd-note">
+          视图：{view === "list" ? "列表" : "网格"} · 排序：{sort === "updated" ? "最近更新" : "按名称"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function UsageForecasts() {
+  return (
+    <div className="rd-stack rd-form">
+      <UsageForecast
+        label="本月调用额度"
+        used={620}
+        projected={180}
+        limit={1000}
+        formatValue={(v) => `${v} 次`}
+        note="距周期重置还有 6 天"
+      />
+      <UsageForecast
+        label="单轮上下文预算"
+        used={84}
+        projected={28}
+        limit={100}
+        surface="sunk"
+        formatValue={(v) => `${v}k`}
+        note="预计超出单轮上限"
+      />
+    </div>
+  );
+}
+
+function Blockquotes() {
+  return (
+    <div className="rd-stack rd-form">
+      <Blockquote source="界面边界规范" tone="accent">
+        从页面背景往里数，最多出现一圈闭合边框；大框套小框只会增加噪声。
+      </Blockquote>
+      <Blockquote source="发布审校记录 · 第 2 轮">
+        正式文案保持书面语，不在状态标签或提示条里使用口语与感叹号。
+      </Blockquote>
+    </div>
+  );
+}
+
+function AsyncStates() {
+  const [status, setStatus] = useState<AsyncStatus>("ready");
+  return (
+    <div className="rd-stack rd-form">
+      {/* biome-ignore lint/a11y/useSemanticElements: Band Design 的 .seg 是按钮组 */}
+      <div className="seg" role="group" aria-label="切换异步状态">
+        {(
+          [
+            ["ready", "就绪"],
+            ["loading", "加载中"],
+            ["empty", "空态"],
+            ["error", "读取失败"],
+          ] as const
+        ).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <AsyncState
+        status={status}
+        emptyTitle="尚无评审记录"
+        emptyDescription="发起一次评审后，相关记录会自动出现在这里。"
+        emptyAction={
+          <button type="button" className="btn sm" onClick={() => setStatus("ready")}>
+            载入示例记录
+          </button>
+        }
+        errorMessage="无法读取评审记录，请检查网络连接。"
+        onRetry={() => setStatus("ready")}
+      >
+        <div className="rd-note">已加载 3 条最新评审记录，所有检查项均为通过。</div>
+      </AsyncState>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -4750,6 +5036,16 @@ export const DEMOS = {
   "editable-texts": EditableTexts,
   accordions: Accordions,
   timers: Timers,
+  trees: Trees,
+  outlines: Outlines,
+  "overflow-lists": OverflowLists,
+  toggles: Toggles,
+  "number-fields": NumberFields,
+  sliders: Sliders,
+  "display-options": DisplayOptionsDemo,
+  "usage-forecasts": UsageForecasts,
+  blockquotes: Blockquotes,
+  "async-states": AsyncStates,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

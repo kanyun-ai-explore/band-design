@@ -1,0 +1,68 @@
+/*
+ * Toggle：按压开关按钮（支持单独使用或分组）。
+ * 遵循 shape.md / color.md：圆角走 --control-r-sm / --r（非 999px 胶囊）；悬停中性 --fill，
+ * 按下态默认用 --accent-soft + --accent-text（中性档用 --fill-2 + --ink），禁用透明度 0.42。
+ */
+.band-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h-md, 32px);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-toggle:where([data-size="sm"]) {
+  height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  border-radius: var(--control-r-sm);
+  font-size: var(--fs-meta);
+}
+
+.band-toggle:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.band-toggle[aria-pressed="true"]:where([data-tone="neutral"]) {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+.band-toggle:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-toggle-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (pointer: coarse) {
+  .band-toggle {
+    min-height: 36px;
+  }
+}

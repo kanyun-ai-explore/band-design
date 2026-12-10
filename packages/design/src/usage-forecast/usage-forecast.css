@@ -1,0 +1,122 @@
+/*
+ * UsageForecast：资源与配额用量预估条。
+ * 遵循 shape.md / color.md：默认无外框（可选 surface="sunk" 浅面），不用琥珀色；
+ * 常规状态为 --accent 已用 + --accent-soft 预估，超出限额时切为 --bad / --bad-soft。
+ */
+.band-ufore {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-ufore:where([data-surface="sunk"]) {
+  padding: var(--space-3);
+  border-radius: var(--r);
+  background: var(--sunk);
+}
+
+.band-ufore-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.band-ufore-label {
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-ufore-nums {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-ufore:where([data-over]) .band-ufore-nums {
+  color: var(--bad);
+  font-weight: 500;
+}
+
+.band-ufore-track {
+  position: relative;
+  display: flex;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.band-ufore-used {
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--eighth) var(--ease);
+}
+
+.band-ufore-proj {
+  height: 100%;
+  background: var(--accent-soft);
+  transition: width var(--eighth) var(--ease);
+}
+
+.band-ufore:where([data-over]) .band-ufore-used {
+  background: var(--bad);
+}
+
+.band-ufore:where([data-over]) .band-ufore-proj {
+  background: var(--bad-soft);
+}
+
+.band-ufore-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.band-ufore-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.band-ufore-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.band-ufore-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.band-ufore-swatch[data-part="proj"] {
+  background: var(--accent-soft);
+}
+
+.band-ufore:where([data-over]) .band-ufore-swatch {
+  background: var(--bad);
+}
+
+.band-ufore:where([data-over]) .band-ufore-swatch[data-part="proj"] {
+  background: var(--bad-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-ufore-used,
+  .band-ufore-proj {
+    transition: none;
+  }
+}

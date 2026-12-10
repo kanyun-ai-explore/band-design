@@ -87,6 +87,7 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "connection-banner", name: "ConnectionBanner", exports: ["ConnectionBanner"] },
       { slug: "usage", name: "Usage meter", classes: ".usage" },
+      { slug: "usage-forecast", name: "UsageForecast", exports: ["UsageForecast"] },
     ],
   },
   {
@@ -127,6 +128,7 @@ export const GROUPS: readonly Group[] = [
         exports: ["Markdown", "markdownPlainText", "MarkdownInput", "useMarkdownPreview"],
       },
       { slug: "citation", name: "Citation", exports: ["Citation", "SourceList"] },
+      { slug: "blockquote", name: "Blockquote", exports: ["Blockquote"] },
       { slug: "copy-button", name: "CopyButton", exports: ["CopyButton"] },
     ],
   },
@@ -142,6 +144,7 @@ export const GROUPS: readonly Group[] = [
       { slug: "agent-card", name: "AgentCard", exports: ["AgentCard"] },
       { slug: "stage-track", name: "StageTrack", exports: ["StageTrack", "StageWord"] },
       { slug: "filter-menu", name: "FilterMenu", exports: ["FilterMenu"] },
+      { slug: "display-options", name: "DisplayOptions", exports: ["DisplayOptions"] },
       { slug: "selection-bar", name: "SelectionBar", exports: ["SelectionBar"] },
       { slug: "property-list", name: "PropertyList", exports: ["PropertyList"] },
       { slug: "pin", name: "Pin", classes: ".pin" },
@@ -152,8 +155,11 @@ export const GROUPS: readonly Group[] = [
     zh: "表单与操作",
     items: [
       { slug: "button", name: "Button", classes: ".btn .iconbtn" },
+      { slug: "toggle", name: "Toggle", exports: ["Toggle", "ToggleGroup"] },
       { slug: "seg", name: "Segmented", classes: ".seg", exports: ["SegmentedControl"] },
       { slug: "field", name: "Input", classes: ".field" },
+      { slug: "number-field", name: "NumberField", exports: ["NumberField"] },
+      { slug: "slider", name: "Slider", exports: ["Slider"] },
       { slug: "editable-text", name: "EditableText", exports: ["EditableText"] },
       { slug: "search-field", name: "SearchField", exports: ["SearchField"] },
       { slug: "select", name: "Select", classes: ".select" },
@@ -197,6 +203,7 @@ export const GROUPS: readonly Group[] = [
       },
       { slug: "menu", name: "Menu", exports: ["Menu"] },
       { slug: "chip", name: "Chip & tag", classes: ".chip .tag" },
+      { slug: "overflow-list", name: "OverflowList", exports: ["OverflowList"] },
     ],
   },
   {
@@ -206,6 +213,7 @@ export const GROUPS: readonly Group[] = [
       { slug: "link", name: "Link", classes: ".link" },
       { slug: "tabs", name: "Tabs", classes: ".tabs" },
       { slug: "crumbs", name: "Breadcrumb", classes: ".crumbs" },
+      { slug: "outline", name: "Outline", exports: ["Outline"] },
       { slug: "version-pager", name: "VersionPager", exports: ["VersionPager"] },
     ],
   },
@@ -227,6 +235,7 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "rows", name: "Rows", classes: ".srow .ib" },
       { slug: "tbl", name: "Table", classes: "table.tbl .tbl-wrap" },
+      { slug: "tree", name: "Tree", exports: ["Tree"] },
       { slug: "accordion", name: "Accordion", exports: ["Accordion"] },
       { slug: "divider", name: "Divider", classes: ".divider" },
     ],
@@ -235,6 +244,7 @@ export const GROUPS: readonly Group[] = [
     id: "feedback",
     zh: "反馈",
     items: [
+      { slug: "async-state", name: "AsyncState", exports: ["AsyncState"] },
       { slug: "badge", name: "Badge", classes: ".badge" },
       { slug: "progress", name: "Progress", classes: ".progress" },
       { slug: "error-note", name: "ErrorNote", exports: ["ErrorNote"] },

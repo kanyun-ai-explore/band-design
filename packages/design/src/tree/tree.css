@@ -1,0 +1,127 @@
+/*
+ * Tree：层级节点树（行为由 `@ui-sdk/react/tree` 提供：单 Tab 停点、方向键、Home/End、类型前缀搜索；
+ * 样式遵循 Band Design shape.md / color.md：无外框、无行间分隔线，子级左侧细线 --rule）。
+ */
+.band-tree {
+  display: grid;
+  gap: 1px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.45;
+}
+
+.band-tree-item {
+  display: grid;
+}
+
+.band-tree-row {
+  display: grid;
+  grid-template-columns: 20px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 3px var(--space-2);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-tree-item:not([data-disabled]) > .band-tree-row:hover {
+  background: var(--fill);
+}
+
+.band-tree-item:focus-visible {
+  outline: none;
+}
+
+.band-tree-item:focus-visible > .band-tree-row {
+  box-shadow: var(--focus-ring);
+}
+
+.band-tree-item[data-selected] > .band-tree-row,
+.band-tree-item[aria-selected="true"] > .band-tree-row {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.band-tree-item[data-disabled] > .band-tree-row {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-tree-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  transition: transform var(--sixteenth) var(--ease);
+}
+
+.band-tree-item[data-open] > .band-tree-row .band-tree-chev,
+.band-tree-item[aria-expanded="true"] > .band-tree-row .band-tree-chev {
+  transform: rotate(90deg);
+}
+
+.band-tree-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+.band-tree-item[data-selected] > .band-tree-row .band-tree-icon,
+.band-tree-item[data-selected] > .band-tree-row .band-tree-chev,
+.band-tree-item[aria-selected="true"] > .band-tree-row .band-tree-icon,
+.band-tree-item[aria-selected="true"] > .band-tree-row .band-tree-chev {
+  color: var(--accent-text);
+}
+
+.band-tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.band-tree-item[data-selected] > .band-tree-row .band-tree-label,
+.band-tree-item[aria-selected="true"] > .band-tree-row .band-tree-label {
+  font-weight: 500;
+}
+
+.band-tree-meta {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-tree-group {
+  display: grid;
+  gap: 1px;
+  margin: 0 0 0 17px;
+  padding: 0 0 0 var(--space-2);
+  border-left: var(--hairline) solid var(--rule);
+}
+
+.band-tree-group[hidden] {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .band-tree-row {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-tree-chev {
+    transition: none;
+  }
+}

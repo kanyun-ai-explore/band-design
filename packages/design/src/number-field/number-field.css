@@ -1,0 +1,82 @@
+/*
+ * NumberField：数值步进输入框。
+ * 遵循 shape.md：最外层唯一一圈输入框细边 --rule（--r 8px），内部加减按钮无内描边，悬停中性 --fill，
+ * 数字等宽不抖动，禁用透明度 0.42。
+ */
+.band-nfield {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h-md, 32px);
+  border: var(--hairline) solid var(--rule);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font);
+  transition: box-shadow var(--sixteenth) var(--ease), border-color var(--sixteenth) var(--ease);
+}
+
+.band-nfield:focus-within {
+  border-color: transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.band-nfield:where([data-disabled]) {
+  opacity: 0.42;
+}
+
+.band-nfield-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex: none;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-nfield-step:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-nfield-step:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-nfield-input {
+  width: 5ch;
+  min-width: 44px;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--fs-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+
+.band-nfield-unit {
+  padding-right: var(--space-2);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  .band-nfield {
+    height: 36px;
+  }
+  .band-nfield-step {
+    width: 34px;
+  }
+}

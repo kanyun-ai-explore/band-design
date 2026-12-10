@@ -1,0 +1,32 @@
+/*
+ * Blockquote：语义引用块。
+ * 遵循 shape.md：无外框，仅左侧一条 2px 细竖线标出引用范围，来源出处用 --muted 弱化。
+ */
+.band-quote {
+  margin: 0;
+  padding: 2px 0 2px var(--space-3);
+  border-left: 2px solid var(--rule);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+}
+
+.band-quote:where([data-tone="accent"]) {
+  border-left-color: var(--accent);
+}
+
+.band-quote-body {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.band-quote-foot {
+  margin-top: 6px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-quote-cite {
+  font-style: normal;
+}

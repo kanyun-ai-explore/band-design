@@ -1,0 +1,86 @@
+/*
+ * Outline：文档与长页面目录大纲导航。
+ * 遵循 shape.md / color.md：无外框，左侧一条细导轨 --rule，当前章节用 2px --accent 竖线与墨色字标出。
+ */
+.band-outline {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+.band-outline-title {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.band-outline-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: var(--hairline) solid var(--rule);
+}
+
+.band-outline-item {
+  margin: 0;
+}
+
+.band-outline-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px var(--space-2) 4px var(--space-3);
+  margin-left: calc(var(--hairline) * -1);
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease),
+    border-color var(--sixteenth) var(--ease);
+}
+
+.band-outline-link:where([data-level="2"]) {
+  padding-left: calc(var(--space-3) + var(--space-3));
+}
+
+.band-outline-link:where([data-level="3"]) {
+  padding-left: calc(var(--space-3) + var(--space-6));
+}
+
+.band-outline-link:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.band-outline-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-outline-link[aria-current="location"] {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (pointer: coarse) {
+  .band-outline-link {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}

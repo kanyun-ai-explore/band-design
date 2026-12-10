@@ -1,0 +1,82 @@
+/*
+ * OverflowList：超出可视上限时把剩余条目收进 +N 浮层（行为由 `@ui-sdk/react/popover` 提供顶层定位与翻面）。
+ * 遵循 shape.md：+N 触发键使用 --r-sm（6px，非 999px 胶囊按钮），浮层外围仅一圈极淡描边与 --shadow-pop。
+ */
+.band-olist {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-family: var(--font);
+}
+
+.band-olist-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.band-olist-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-olist-more:hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+.band-olist-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-olist-pop {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 180px;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: var(--available-height, 60vh);
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--hairline) var(--rule), var(--shadow-pop);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--eighth) var(--ease), transform var(--eighth) var(--ease);
+}
+
+.band-olist-pop:where([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  transform: scale(var(--motion-zoom));
+}
+
+@media (pointer: coarse) {
+  .band-olist-more {
+    min-height: 30px;
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-olist-pop {
+    transition: none;
+  }
+}
