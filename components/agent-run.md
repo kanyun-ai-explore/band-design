@@ -35,6 +35,13 @@ Agent 在处理一件事时，留在线程末尾的一条只读状态：谁在�
 | 步骤 | 有序列表，每项 `data-state` 是 `done` / `now` / `next`；左边一枚记号（勾、转圈、虚线圈，装饰性），做完的另给读屏「已完成」 |
 | 停止插槽 | 状态区之后的一块，宿主放什么画什么 |
 | 入口插槽 | 最下面一行（`trace`），宿主放「执行过程」这类入口；也在状态区之外 |
+| 去重播报源 | `LiveStatus`，纯 `.sr-only` 礼貌播报区，用于过滤静态重绘与每秒走表产生的重复播报 |
+
+## 读屏播报去重（LiveStatus）
+
+当页面中存在每秒刷新的用时显示或高频轮询重绘时，将可见状态容器标记为 `<output aria-live="off">`，并配合 `LiveStatus`（传入 `announceOnly` 避免嵌套两层 `role="status"`）作为唯一有效播报源：`LiveStatus` 自动对 `message` 做 `trim()` 归一化，仅在状态文案真正变化且非空时更新播报并递增 `data-band-announce-count`。
+
+<ReactStage demo="live-statuses" label="LiveStatus：状态变化触发播报，每秒走表重绘不重复播报" />
 
 ## 行为
 
@@ -66,6 +73,9 @@ Agent 在处理一件事时，留在线程末尾的一条只读状态：谁在�
 | 回合标记 | 给了 `stop`（不是 `undefined`、`null`、`false`、空串）就在外层标 `data-band-turn-status`（值是回合 id），输入框上方那一行据此不再重复写一份；不给不标 |
 | 回合标记：单独指定 | `stopOnPage` 可以单独写：宿主因没有权限没放 `stop`、但仍要占住那一行的位置时传 `true`；传 `false` 则不标 |
 | 数据形状 | 宿主的回合状态（`TurnState.current`）不用转换就能直接传 |
+| 去重播报（`LiveStatus`） | 静态重绘、首尾空白差异或父组件每秒走表重渲均不重复播报；状态真实变化才播一次 |
+| `announceOnly` 协作 | 外层已有可见 `<output aria-live="off">` 时传 `announceOnly`，渲染 `<span>` 保证页面保持唯一有效 `role="status"` |
+| 空消息静默 | `message` 归一化后为空串时不触发播报，也不递增 `data-band-announce-count` |
 
 ## 响应式
 
@@ -74,7 +84,7 @@ Agent 在处理一件事时，留在线程末尾的一条只读状态：谁在�
 ## 代码
 
 ```tsx
-import { AgentRun } from "band-design";
+import { AgentRun, LiveStatus } from "band-design";
 
 // 纯展示：宿主把回合状态原样传进来
 <AgentRun turn={turn} members={members} context={`回合 #${turn.number}`} />
@@ -86,6 +96,12 @@ import { AgentRun } from "band-design";
   stop={canStop ? stopArea : undefined}
   stopOnPage
 />
+
+// 自定义走表区配合 LiveStatus 去重播报
+<div>
+  <output aria-live="off">{statusText}（已用 {elapsed}）</output>
+  <LiveStatus message={statusText} announceOnly />
+</div>
 ```
 
 - 组件不读 `ctx`、不发请求：数据与「停止」都从调用处进来。停止区（先问再停、没有权限不显示）读 `ctx`，由宿主画好放进插槽，不在 `band-design` 里；评论框与对话流里的状态消息就是这样接的，行为不变。
