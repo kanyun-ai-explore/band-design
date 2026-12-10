@@ -116,12 +116,12 @@ describe("ActivityLog", () => {
     expect(screen.getByText("Cloud · 4C8G")).toBeTruthy();
   });
 
-  it("存在 running 条目时头部切换为「处理中」并标记运行行", () => {
+  it("存在 running 条目时头部切换为「运行中」并标记运行行", () => {
     const runningEntries: ActivityEntry[] = [
       { id: "r1", kind: "tool", agent: "pm", action: "正在生成预览", status: "running" },
     ];
     const { container } = render(<ActivityLog entries={runningEntries} agents={AGENTS} />);
-    expect(screen.getByText("处理中")).toBeTruthy();
+    expect(screen.getByText("运行中")).toBeTruthy();
     expect(container.querySelector('.band-alog-row[data-tone="running"]')).toBeTruthy();
   });
 

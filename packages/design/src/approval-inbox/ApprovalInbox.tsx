@@ -1,4 +1,7 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useMemo, useState } from "react";
+import { Icon } from "../icon";
+import { Glyph, type GlyphKind } from "../ui";
 import "./approval-inbox.css";
 
 /** 任务在收件箱中的状态。 */
@@ -46,7 +49,7 @@ export interface ApprovalInboxBuckets {
   done: ApprovalInboxItem[];
 }
 
-/** 纯函数分组：`waiting` 与 `failed` 归入「需要你」，供列表筛选与三列看板共用。 */
+/** 纯函数分组：`waiting` 与 `failed` 归入「待处理」，供列表筛选与三列看板共用。 */
 export function groupInboxItems(items: readonly ApprovalInboxItem[]): ApprovalInboxBuckets {
   const buckets: ApprovalInboxBuckets = { needs: [], running: [], done: [] };
   for (const item of items) {
@@ -76,20 +79,27 @@ export interface ApprovalInboxProps {
 }
 
 const STATUS_SR: Record<ApprovalInboxStatus, string> = {
-  waiting: "等待你确认",
-  failed: "执行失败",
-  running: "进行中",
+  waiting: "待处理",
+  failed: "失败",
+  running: "运行中",
   done: "已完成",
+};
+
+const STATUS_GLYPH: Record<ApprovalInboxStatus, GlyphKind> = {
+  waiting: "needs",
+  failed: "failed",
+  running: "working",
+  done: "seen",
 };
 
 const RISK_LABEL: Record<ApprovalInboxRisk, string> = {
   high: "高风险",
-  medium: "需复核",
+  medium: "待复核",
 };
 
 /**
  * ApprovalInbox：异步审批与后台任务收件箱。
- * 面向 Lead 审批队列、合规审与分诊过会场景：按「需要你 / 进行中 / 已完成」收束，
+ * 按「待处理 / 运行中 / 已完成」收束，行尾复用 Band Design 原生 `<Glyph>`（延长记号、电平条、红标、浅勾），
  * 点击任意行原地展开步骤与影响说明，写操作全部通过 `actions` / `renderActions` 插槽交由宿主或锁定插件承接。
  */
 export function ApprovalInbox({
@@ -134,7 +144,9 @@ export function ApprovalInbox({
           aria-controls={hasDetail && open ? detailId : undefined}
           onClick={() => hasDetail && toggle(item.id)}
         >
-          <span className="band-inbox-dot" data-status={item.status} aria-hidden="true" />
+          <span className="band-inbox-chev" aria-hidden="true">
+            {hasDetail ? <Icon icon={open ? ChevronDown : ChevronRight} size={16} /> : null}
+          </span>
           <span className="band-inbox-main">
             <span className="band-inbox-item-top">
               <span className="sr-only">{STATUS_SR[item.status]}：</span>
@@ -162,11 +174,7 @@ export function ApprovalInbox({
           </span>
           <span className="band-inbox-side">
             {item.time && <span>{item.time}</span>}
-            {hasDetail && (
-              <span className="band-inbox-caret" aria-hidden="true">
-                {open ? "▾" : "▸"}
-              </span>
-            )}
+            <Glyph kind={STATUS_GLYPH[item.status]} />
           </span>
         </button>
 
@@ -178,7 +186,6 @@ export function ApprovalInbox({
                 {item.steps.map((s, idx) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: 展开步骤按序展示
                   <li key={idx} className="band-inbox-step">
-                    <span className="band-inbox-step-dot" aria-hidden="true" />
                     <span>{s.label}</span>
                     {s.time && <span className="band-inbox-step-time">{s.time}</span>}
                   </li>
@@ -200,7 +207,7 @@ export function ApprovalInbox({
       <header className="band-inbox-head">
         <span className="band-inbox-title">{title}</span>
         <span className="band-inbox-counts">
-          {buckets.needs.length > 0 ? `${buckets.needs.length} 项需要你` : `${items.length} 项`}
+          {buckets.needs.length > 0 ? `${buckets.needs.length} 项待处理` : `${items.length} 项`}
         </span>
 
         <div className="band-inbox-controls">
@@ -209,8 +216,8 @@ export function ApprovalInbox({
               {(
                 [
                   ["all", "全部", items.length, false],
-                  ["needs", "需要你", buckets.needs.length, buckets.needs.length > 0],
-                  ["running", "进行中", buckets.running.length, false],
+                  ["needs", "待处理", buckets.needs.length, buckets.needs.length > 0],
+                  ["running", "运行中", buckets.running.length, false],
                   ["done", "已完成", buckets.done.length, false],
                 ] as const
               ).map(([key, text, count, warn]) => (
@@ -265,8 +272,8 @@ export function ApprovalInbox({
         <div className="band-inbox-board">
           {(
             [
-              ["needs", "需要你", buckets.needs],
-              ["running", "进行中", buckets.running],
+              ["needs", "待处理", buckets.needs],
+              ["running", "运行中", buckets.running],
               ["done", "已完成", buckets.done],
             ] as const
           ).map(([colKey, colTitle, colItems]) => (

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import { withImeGuard } from "../ime";
+import { Glyph } from "../ui";
 import "./decision-card.css";
 
 /** 决策卡语义色调：`warn` 仅由宿主/锁定审批层用于需要人拍板的节点。 */
@@ -41,7 +42,7 @@ export interface DecisionCardProps {
   title: string;
   /** 问题背景或影响说明。 */
   description?: string;
-  /** 顶部小徽标（如「方案分岔」「需要确认」）。 */
+  /** 顶部小徽标（如「方案分岔」「待确认」）。 */
   badge?: string;
   /** 视觉色调：默认 `default`；`warn` 保留给需要人拍板的宿主或锁定审批层。 */
   tone?: DecisionTone;
@@ -51,7 +52,7 @@ export interface DecisionCardProps {
   multiple?: boolean;
   /** 默认选中的选项 id 列表（非受控）。 */
   defaultSelectedIds?: readonly string[];
-  /** 是否在选项下方附带一行自定义输入（让用户自己写一句）。 */
+  /** 是否在选项下方附带一行自定义输入（让用户自己填写要求）。 */
   allowCustom?: boolean;
   /** 自定义输入框占位文案。 */
   customPlaceholder?: string;
@@ -73,7 +74,7 @@ export interface DecisionCardProps {
 /**
  * DecisionCard：结构化分岔决策与确认卡。
  * 用于 Agent 遇到方案分岔、参数拍板或需要人确认动作时，替代长段文字提问。
- * 支持单选/多选、数字键 1–9 快捷切换、可选「自己写一句」自填框与落定后的一行收束态。
+ * 支持单选/多选、数字键 1–9 快捷切换、可选自定义输入与落定后的一行收束态。
  */
 export function DecisionCard({
   title,
@@ -84,7 +85,7 @@ export function DecisionCard({
   multiple = false,
   defaultSelectedIds,
   allowCustom = false,
-  customPlaceholder = "或者自己写一句要求…",
+  customPlaceholder = "或填写自定义要求",
   confirmLabel = "确认选择",
   secondaryAction,
   resolved,
@@ -107,7 +108,6 @@ export function DecisionCard({
         aria-labelledby={titleId}
       >
         <div className="band-dcard-resolved">
-          <span className="band-dcard-resolved-dot" aria-hidden="true" />
           <div className="band-dcard-resolved-main">
             <span id={titleId} className="band-dcard-resolved-title">
               {title}
@@ -117,6 +117,7 @@ export function DecisionCard({
             {resolved.by && <span className="band-dcard-resolved-by">{resolved.by}</span>}
           </div>
           {resolvedAction}
+          <Glyph kind="done" />
         </div>
       </section>
     );
@@ -238,7 +239,7 @@ export function DecisionCard({
           {onSubmit && (
             <button
               type="button"
-              className="band-dcard-submit"
+              className="btn primary"
               disabled={!canSubmit}
               onClick={submit}
             >

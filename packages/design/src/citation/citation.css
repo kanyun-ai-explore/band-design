@@ -25,8 +25,8 @@
 }
 
 .band-cite:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--fill-2);
+  color: var(--ink);
 }
 
 .band-cite:focus-visible {
@@ -34,7 +34,8 @@
   box-shadow: var(--focus-ring);
 }
 
-.band-cite:where([data-active]) {
+.band-cite:where([data-active]),
+.band-cite:where([data-active]):hover {
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -44,8 +45,13 @@
   color: var(--warn);
 }
 
-.band-cite:where([data-missing]):hover,
-.band-cite:where([data-missing][data-active]) {
+.band-cite:where([data-missing]):hover {
+  background: var(--fill-2);
+  color: var(--warn);
+}
+
+.band-cite:where([data-missing][data-active]),
+.band-cite:where([data-missing][data-active]):hover {
   background: var(--warn);
   color: var(--panel);
 }
@@ -142,8 +148,8 @@
   padding: 0 5px;
   margin-top: 1px;
   border-radius: 999px;
-  background: var(--panel);
-  color: var(--accent-text);
+  background: var(--fill-2);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: var(--fs-badge);
   font-weight: 600;
@@ -187,12 +193,9 @@
 .band-slist-missing {
   display: inline-flex;
   align-items: center;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--panel);
   color: var(--warn);
   font-size: var(--fs-badge);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .band-slist-excerpt {
@@ -203,7 +206,7 @@
 }
 
 .band-slist-mark {
-  background: var(--panel);
+  background: var(--accent-soft);
   color: var(--ink);
   font-weight: 500;
   padding: 0 2px;

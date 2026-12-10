@@ -31,14 +31,14 @@ describe("AwaySummary", () => {
     expect(onSelect).toHaveBeenCalledWith(ITEMS[2]);
   });
 
-  it("点「知道了」折成单行分隔线，再点可重新展开", () => {
+  it("点「收起」折成单行分隔线，再点可重新展开", () => {
     const onDismissChange = vi.fn();
     render(<AwaySummary items={ITEMS} onDismissChange={onDismissChange} />);
-    fireEvent.click(screen.getByRole("button", { name: "知道了" }));
+    fireEvent.click(screen.getByRole("button", { name: "收起" }));
     expect(onDismissChange).toHaveBeenCalledWith(true);
     expect(screen.queryByText("PR #482 等待合并批准")).toBeNull();
 
-    const reopen = screen.getByRole("button", { name: /你离开期间（3 项）· 展开/ });
+    const reopen = screen.getByRole("button", { name: /离开期间摘要（3 项）· 展开/ });
     fireEvent.click(reopen);
     expect(onDismissChange).toHaveBeenCalledWith(false);
     expect(screen.getByText("PR #482 等待合并批准")).toBeTruthy();
