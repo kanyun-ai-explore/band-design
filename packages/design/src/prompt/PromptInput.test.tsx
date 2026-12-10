@@ -1374,6 +1374,63 @@ describe("PromptInput", () => {
       vi.restoreAllMocks();
     });
 
+    it("打开后锚点只平移不 resize：下一帧仍贴着按钮，关闭后停止跟踪", () => {
+      let nextFrame: FrameRequestCallback | undefined;
+      const request = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+        nextFrame = callback;
+        return 71;
+      });
+      const cancel = vi.spyOn(window, "cancelAnimationFrame");
+      const anchor = anchorAt(600);
+      try {
+        render(
+          <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "添加" }));
+        const menu = screen.getByRole("menu");
+        expect(menu.style.left).toBe("20px");
+        // 模拟相邻面板撤下：锚点尺寸不变，只平移；没有 resize / scroll 事件。
+        anchor.mockRestore();
+        anchorAt(550, 30, 202);
+        act(() => nextFrame?.(0));
+        expect(menu.style.left).toBe("202px");
+        expect(menu.style.bottom).toBe(`${window.innerHeight - 550 + 6}px`);
+        const calls = request.mock.calls.length;
+        act(() => nextFrame?.(16));
+        expect(request.mock.calls.length).toBe(calls + 1);
+        fireEvent.keyDown(menu, { key: "Escape" });
+        expect(screen.queryByRole("menu")).toBeNull();
+        expect(cancel).toHaveBeenCalledWith(71);
+      } finally {
+        cleanup();
+        vi.restoreAllMocks();
+      }
+    });
+
+    it("打开后菜单内容变宽：下一帧重新收进视口", () => {
+      let nextFrame: FrameRequestCallback | undefined;
+      vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+        nextFrame = callback;
+        return 72;
+      });
+      anchorAt(600, 30, window.innerWidth - 200);
+      const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+      try {
+        render(
+          <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "添加" }));
+        const menu = screen.getByRole("menu");
+        expect(menu.style.left).toBe(`${window.innerWidth - 200}px`);
+        width.mockReturnValue(300);
+        act(() => nextFrame?.(0));
+        expect(menu.style.left).toBe(`${window.innerWidth - 300 - 8}px`);
+      } finally {
+        cleanup();
+        vi.restoreAllMocks();
+      }
+    });
+
     it("样式是 fixed：不被评论框这类卡的 overflow 裁掉", async () => {
       const { readFileSync } = await import("node:fs");
       const css = readFileSync(`${process.cwd()}/src/prompt/prompt.css`, "utf8");

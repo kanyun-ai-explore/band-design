@@ -2440,6 +2440,18 @@ function viewHeight(): number {
   return Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
 }
 
+/** fixed 浮层只在打开期间跟随布局；ResizeObserver 无法发现尺寸不变的纯平移。 */
+function followLayout(measure: () => void): () => void {
+  let frame = 0;
+  const follow = () => {
+    measure();
+    frame = requestAnimationFrame(follow);
+  };
+  measure();
+  frame = requestAnimationFrame(follow);
+  return () => cancelAnimationFrame(frame);
+}
+
 function Menu({
   label,
   onClose,
@@ -2473,14 +2485,31 @@ function Menu({
     if (!el || !anchor) return;
     const GAP = 6;
     const EDGE = 8;
+    let previous = "";
     const measure = () => {
       const a = anchor.getBoundingClientRect();
       const vh = viewHeight();
+      const width = el.offsetWidth;
+      const height = el.scrollHeight;
+      // 相邻面板撤下、字体到达等布局变化不一定触发 resize / scroll。只在几何变化时提交位置。
+      const geometry = [
+        a.top,
+        a.bottom,
+        a.left,
+        a.right,
+        width,
+        height,
+        window.innerWidth,
+        window.innerHeight,
+        vh,
+      ].join(",");
+      if (geometry === previous) return;
+      previous = geometry;
       const above = a.top - EDGE - GAP;
       const below = vh - a.bottom - EDGE - GAP;
-      const up = el.scrollHeight <= above || above >= below;
-      const want = align === "end" ? a.right - el.offsetWidth : a.left;
-      const left = Math.max(EDGE, Math.min(want, window.innerWidth - el.offsetWidth - EDGE));
+      const up = height <= above || above >= below;
+      const want = align === "end" ? a.right - width : a.left;
+      const left = Math.max(EDGE, Math.min(want, window.innerWidth - width - EDGE));
       // 进场从按钮那一角放大（prompt.css 的 band-pop）：向上弹从底边长出来，向下弹从顶边
       const transformOrigin = `${align === "end" ? "right" : "left"} ${up ? "bottom" : "top"}`;
       setPlace(
@@ -2495,12 +2524,13 @@ function Menu({
           : { left, top: a.bottom + GAP, bottom: "auto", maxHeight: below, transformOrigin },
       );
     };
-    measure();
+    const stop = followLayout(measure);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
     // 评论框这类卡自己会滚：菜单跟着按钮走
     window.addEventListener("scroll", measure, true);
     return () => {
+      stop();
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
@@ -3005,17 +3035,23 @@ function MoreModels({
     if (!el || !anchor || !menu) return;
     const EDGE = 8;
     const GAP = 4;
-    const m = menu.getBoundingClientRect();
-    const a = anchor.getBoundingClientRect();
-    const w = el.offsetWidth;
-    const vh = viewHeight();
-    const left = m.right + GAP + w <= window.innerWidth - EDGE ? m.right + GAP : m.left - GAP - w;
-    // 底边对齐「更多模型」那一行，往上长；限高同主菜单（不再一路长到窗口顶），多的在列表里滚，搜索框不动；
-    // 顶上放不下就往下挪，矮窗口按剩下的高度再收
-    const h = Math.min(el.scrollHeight, SUB_MAX_H, vh - EDGE * 2);
-    const top = Math.max(EDGE, Math.min(a.bottom - h, vh - EDGE - h));
-    setPlace({ left: Math.max(EDGE, left), top, maxHeight: h });
-    // 只在打开时摆一次：搜索筛短了列表，顶边（搜索框）不动
+    // 搜索筛短列表时保留初始高度，顶边（搜索框）不跳；布局移动仍跟随父菜单和「更多模型」那一行。
+    const contentHeight = el.scrollHeight;
+    let previous = "";
+    return followLayout(() => {
+      const m = menu.getBoundingClientRect();
+      const a = anchor.getBoundingClientRect();
+      const w = el.offsetWidth;
+      const vh = viewHeight();
+      const geometry = [m.left, m.right, a.bottom, w, window.innerWidth, vh].join(",");
+      if (geometry === previous) return;
+      previous = geometry;
+      const left = m.right + GAP + w <= window.innerWidth - EDGE ? m.right + GAP : m.left - GAP - w;
+      // 底边对齐触发项，往上长；顶上放不下就下移，矮窗口再按可用高度收。
+      const h = Math.min(contentHeight, SUB_MAX_H, vh - EDGE * 2);
+      const top = Math.max(EDGE, Math.min(a.bottom - h, vh - EDGE - h));
+      setPlace({ left: Math.max(EDGE, left), top, maxHeight: h });
+    });
   }, [anchor, narrow]);
   useEffect(() => {
     const el = ref.current;

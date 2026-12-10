@@ -221,6 +221,76 @@ describe("Composer 八个区（输入框框架 note 2026-11-23）", () => {
     expect(screen.queryByText(/添加/)).toBeNull();
   });
 
+  it("更多模型跟随主菜单平移，搜索缩短列表不移动搜索框，关闭后停止跟踪", () => {
+    let shift = 0;
+    let id = 0;
+    const frames = new Map<number, FrameRequestCallback>();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frames.set(++id, callback);
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((handle) => {
+      frames.delete(handle);
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const top = this.classList.contains("band-plugin-react-prompt-menu") ? 100 : 300;
+      return new DOMRect(100 + shift, top + shift, 250, 30);
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(100);
+    const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(100);
+    const tick = () =>
+      act(() => {
+        const pending = [...frames];
+        frames.clear();
+        for (const [, callback] of pending) callback(0);
+      });
+    try {
+      render(
+        <Host
+          onSubmit={vi.fn()}
+          model={keyed({
+            value: { key: "mg", model: "0" },
+            groups: [
+              {
+                title: "模型配置",
+                keys: [
+                  {
+                    ...mgKey,
+                    unavailable: undefined,
+                    models: Array.from({ length: 14 }, (_, i) => ({
+                      id: String(i),
+                      name: `模型${i}`,
+                    })),
+                  },
+                ],
+              },
+            ],
+          })}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "模型0 · 我的 团队网关" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: /更多模型/ }));
+      const sub = screen.getByRole("menu", { name: "更多模型" });
+      expect(sub.style.left).toBe("354px");
+      expect(sub.style.top).toBe("230px");
+      shift = 100;
+      tick();
+      expect(sub.style.left).toBe("454px");
+      expect(sub.style.top).toBe("330px");
+      height.mockReturnValue(30);
+      fireEvent.change(screen.getByRole("textbox", { name: "找模型" }), { target: { value: "12" } });
+      tick();
+      expect(sub.style.top).toBe("330px");
+      cleanup();
+      expect(frames.size).toBe(0);
+    } finally {
+      cleanup();
+      vi.restoreAllMocks();
+    }
+  });
+
   it("挑模型后关菜单；数字键直接选前几个；超过四个收进「更多模型」，向右弹一层", () => {
     const onChange = vi.fn();
     const many = {
@@ -420,18 +490,18 @@ describe("Composer 八个区（输入框框架 note 2026-11-23）", () => {
       });
     const { unmount } = render(<Host onSubmit={vi.fn()} model={at(0.92)} />);
     type("写点什么");
-    expect(
-      screen.getByRole("button", { name: /· 我的 团队网关$/ }).getAttribute("data-tone"),
-    ).toBe("warn");
+    expect(screen.getByRole("button", { name: /· 我的 团队网关$/ }).getAttribute("data-tone")).toBe(
+      "warn",
+    );
     expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(
       false,
     );
     unmount();
     render(<Host onSubmit={vi.fn()} model={at(1)} />);
     type("写点什么");
-    expect(
-      screen.getByRole("button", { name: /· 我的 团队网关$/ }).getAttribute("data-tone"),
-    ).toBe("out");
+    expect(screen.getByRole("button", { name: /· 我的 团队网关$/ }).getAttribute("data-tone")).toBe(
+      "out",
+    );
     // 宿主没给提醒也有原因可读：发送键自己说为什么按不了
     const send = screen.getByRole("button", {
       name: "我的 团队网关的额度用完了，换一个 key 再发",
