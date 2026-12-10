@@ -17,11 +17,21 @@ import {
   Combobox,
   type ComboboxItem,
   Composer,
+  type ComposerModel,
+  type ComposerModelValue,
   ConfirmDialog,
   type Draft,
   emptyDraft,
+  type ExternalDirectoryEntry,
+  ExternalDocumentDetails,
+  ExternalDocumentDialog,
+  ExternalDocumentLogo,
+  ExternalDocumentProgress,
   ExternalImportPanel,
   type ExternalImportSource,
+  ExternalLocationPicker,
+  FileCard,
+  FolderCard,
   Dialog,
   ErrorNote,
   type FilterGroup,
@@ -32,11 +42,21 @@ import {
   HoverCard,
   Icon,
   InfoNote,
+  ItemCard,
+  ItemCardActions,
+  ItemCardDetail,
+  ItemCardList,
   LayoutSkeleton,
+  LiveStatus,
   LogoLockup,
   Menu,
   type MenuEntry,
   type MessageReaction,
+  ModelConfig,
+  ModelConfigButton,
+  ModelConfigPanel,
+  type ModelConfigPreset,
+  type ModelConfigStep,
   NoticeStack,
   type NoticeItem,
   PageHeadSkeleton,
@@ -47,8 +67,12 @@ import {
   type PickerPerson,
   PlaceholderSkeleton,
   type PlaceholderShape,
+  PlanList,
+  type PlanStage,
   Popover,
+  ProjectCard,
   PromptInput,
+  Reveal,
   SayMessage,
   type SayPart,
   SearchField,
@@ -85,10 +109,15 @@ import {
   SkeletonListItem,
   SkeletonRegion,
   SlotPlaceholder,
+  StageTrack,
+  type StageTrackProps,
+  StageWord,
   TagInput,
   ToastHost,
   Tooltip,
+  TurnStrip,
   VersionPager,
+  WaitGame,
   WorkshopEmblem,
   WorkshopIcon,
   dismissAllToasts,
@@ -2546,6 +2575,888 @@ function Skeletons() {
   );
 }
 
+/** FileCard / FolderCard / ProjectCard：文档纸卡、表格默认骨架、文件夹与项目卡（运行中/失败）。 */
+type DemoFlow = StageTrackProps["flow"];
+const FLOW_RUNNING: DemoFlow = {
+  stages: [
+    { label: "方案", state: "done" },
+    { label: "制作", state: "run" },
+    { label: "评审", state: "todo" },
+    { label: "发布", state: "todo" },
+  ],
+  step: 2,
+  steps: 4,
+  offset: 0,
+  now: "running",
+};
+
+const FLOW_FAILED: DemoFlow = {
+  stages: [
+    { label: "方案", state: "done" },
+    { label: "制作", state: "bad" },
+    { label: "评审", state: "todo" },
+  ],
+  step: 2,
+  steps: 3,
+  offset: 0,
+  now: "failed",
+};
+
+function FileCards() {
+  const [picked, setPicked] = useState(false);
+  const [log, setLog] = useState("尚未点击卡片");
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <div style={{ width: 176 }}>
+          <FileCard
+            name="春季发布说明.md"
+            meta="王敏 · 10 分钟前"
+            badge="文档"
+            state={{ label: "待评审", tone: "warn" }}
+            picked={picked}
+            body={
+              <>
+                <b>春季新品发布节奏</b>
+                <br />
+                <span>1. 主视觉海报定稿与多尺寸裁切</span>
+                <br />
+                <span>2. 活动落地页与报名表单联调</span>
+              </>
+            }
+            onOpen={() => {
+              setPicked((v) => !v);
+              setLog(picked ? "已取消选中「春季发布说明.md」" : "已选中「春季发布说明.md」");
+            }}
+          />
+        </div>
+        <div style={{ width: 176 }}>
+          <FileCard
+            name="素材清单.csv"
+            meta="陈一 · 1 小时前"
+            badge="表格"
+            state={{ label: "已批准", tone: "ok" }}
+            href="#sheet-sample"
+            onOpen={(e) => {
+              e.preventDefault();
+              setLog("已打开「素材清单.csv」");
+            }}
+          />
+        </div>
+        <div style={{ width: 176 }}>
+          <FolderCard
+            name="分镜草稿"
+            meta="4 份 · 分镜 · 待评审"
+            frontTitle="第 04 镜 · 开场空镜"
+            frontBody={<span>推镜入场，保留 2 秒标题留白，随后切换产品特写。</span>}
+            onOpen={() => setLog("已进入文件夹「分镜草稿」")}
+          />
+        </div>
+        <div style={{ width: 176 }}>
+          <ProjectCard
+            id="proj-spring-01"
+            name="春季招生页面"
+            phase="running"
+            where="运行中"
+            when="3 分钟前"
+            flow={FLOW_RUNNING}
+            brief={{
+              title: ["主题", "2026 春季招生简章"],
+              rows: [
+                ["受众", "家长与学员"],
+                ["版式", "单页长图"],
+              ],
+              link: ["参考", "example.com"],
+            }}
+            live="正在生成首屏视觉"
+            onOpen={() => setLog("已打开「春季招生页面」")}
+          />
+        </div>
+        <div style={{ width: 176 }}>
+          <ProjectCard
+            id="proj-poster-02"
+            name="品牌日海报"
+            phase="failed"
+            where="失败"
+            when="18 分钟前"
+            workshop="海报工坊"
+            flow={FLOW_FAILED}
+            prompt={{ text: "主标题居中排布，背景保持柔和浅暖色。", who: "林晓" }}
+            fail="导出超时，请稍后重试"
+            action={
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setLog("已触发「品牌日海报」重试")}
+              >
+                重试
+              </button>
+            }
+          />
+        </div>
+      </div>
+      <span className="rd-note" aria-live="polite">
+        点击首张纸卡可切换选中状态。状态：{log}
+      </span>
+    </div>
+  );
+}
+
+/** ItemCard：待处理事项卡（展开、改动回执清单、就地批准与撤销，焦点自动保持）。 */
+const ITEM_FLOW: Pick<DemoFlow, "stages" | "step" | "steps" | "offset"> = {
+  stages: [
+    { label: "方案", state: "done" },
+    { label: "制作", state: "gate" },
+    { label: "发布", state: "todo" },
+  ],
+  step: 2,
+  steps: 3,
+  offset: 0,
+};
+
+function ItemCards() {
+  const [openId, setOpenId] = useState<string | null>("item-1");
+  const [approved, setApproved] = useState(false);
+  const [answered, setAnswered] = useState(false);
+  const [log, setLog] = useState("尚未操作");
+  return (
+    <div className="rd-stack" style={{ maxWidth: 620 }}>
+      <ItemCard
+        kind="approve"
+        ask="「制作」第 3 版待批准"
+        askId="demo-item-ask-1"
+        role="以评审身份"
+        project="春季招生页面"
+        flow={ITEM_FLOW}
+        when="12 分钟前"
+        open={openId === "item-1"}
+        onToggle={() => setOpenId((cur) => (cur === "item-1" ? null : "item-1"))}
+        done={
+          approved
+            ? {
+                text: "已批准「制作」第 3 版",
+                onUndo: () => {
+                  setApproved(false);
+                  setLog("已撤销批准，焦点回到事项卡标题");
+                },
+              }
+            : undefined
+        }
+      >
+        <ItemCardDetail>
+          <ItemCardList
+            tone="ok"
+            items={[
+              "已将首屏标题字号调大一档并统一行距",
+              "补充窄屏 390px 下的折行与按钮间距适配",
+            ]}
+          />
+          <ItemCardActions
+            trailing={
+              <a
+                href="#project-spring"
+                className="link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setLog("已点击「进入项目」");
+                }}
+              >
+                进入项目
+              </a>
+            }
+          >
+            <button
+              type="button"
+              className="btn primary sm"
+              aria-describedby="demo-item-ask-1"
+              onClick={() => {
+                setApproved(true);
+                setLog("已批准，焦点自动移至「撤销」按钮");
+              }}
+            >
+              批准
+            </button>
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => setLog("已选择「继续修改」")}
+            >
+              继续修改
+            </button>
+          </ItemCardActions>
+        </ItemCardDetail>
+      </ItemCard>
+
+      <ItemCard
+        kind="question"
+        ask="封面副标题是否需要保留英文副文？"
+        askId="demo-item-ask-2"
+        role="意见 #14"
+        project="品牌日海报"
+        step="第 1 步，共 3 步"
+        when="25 分钟前"
+        open={openId === "item-2"}
+        onToggle={() => setOpenId((cur) => (cur === "item-2" ? null : "item-2"))}
+        done={
+          answered
+            ? {
+                text: "已回复「保留简洁中文标题」",
+                onUndo: () => {
+                  setAnswered(false);
+                  setLog("已撤销回复");
+                },
+              }
+            : undefined
+        }
+      >
+        <ItemCardDetail>
+          <p className="rd-note">当前构图较紧凑，如保留英文副文需适当缩小主视觉占比。</p>
+          <ItemCardActions>
+            <button
+              type="button"
+              className="btn primary sm"
+              aria-describedby="demo-item-ask-2"
+              onClick={() => {
+                setAnswered(true);
+                setLog("已回复问题");
+              }}
+            >
+              仅保留中文
+            </button>
+          </ItemCardActions>
+        </ItemCardDetail>
+      </ItemCard>
+      <span className="rd-note" aria-live="polite">
+        状态：{log}
+      </span>
+    </div>
+  );
+}
+
+/** StageTrack / StageWord：乐谱式多阶段进度条（运行中、本人/他人卡点、截窗终态、失败态）。 */
+const FLOW_GATE: DemoFlow = {
+  stages: [
+    { label: "方案", state: "done" },
+    { label: "制作", state: "gate" },
+    { label: "复核", state: "todo" },
+    { label: "发布", state: "todo" },
+  ],
+  step: 2,
+  steps: 4,
+  offset: 0,
+  now: "approve",
+};
+
+const FLOW_WAIT: DemoFlow = {
+  stages: [
+    { label: "方案", state: "done" },
+    { label: "制作", state: "wait" },
+    { label: "复核", state: "todo" },
+    { label: "发布", state: "todo" },
+  ],
+  step: 2,
+  steps: 4,
+  offset: 0,
+  now: "review",
+  by: ["王敏"],
+};
+
+const FLOW_DONE_WINDOWED: DemoFlow = {
+  stages: [
+    { label: "定稿", state: "done" },
+    { label: "预发", state: "done" },
+    { label: "回归", state: "done" },
+    { label: "验收", state: "done" },
+    { label: "上线", state: "done" },
+    { label: "归档", state: "done" },
+  ],
+  step: 10,
+  steps: 10,
+  offset: 4,
+  now: "done",
+};
+
+function StageTracks() {
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-stack">
+        <div className="rd-row">
+          <span className="rd-label">md · 运行中</span>
+          <StageWord flow={FLOW_RUNNING} />
+        </div>
+        <StageTrack flow={FLOW_RUNNING} size="md" />
+      </div>
+
+      <div className="rd-stack">
+        <div className="rd-row">
+          <span className="rd-label">md · 待本人处理（gate）</span>
+          <StageWord flow={FLOW_GATE} />
+        </div>
+        <StageTrack flow={FLOW_GATE} size="md" />
+      </div>
+
+      <div className="rd-stack">
+        <div className="rd-row">
+          <span className="rd-label">md · 待他人处理（wait）</span>
+          <StageWord flow={FLOW_WAIT} />
+        </div>
+        <StageTrack flow={FLOW_WAIT} size="md" />
+      </div>
+
+      <div className="rd-stack">
+        <div className="rd-row">
+          <span className="rd-label">sm · 截窗终态（共 10 步，显示 +4 与双终止线）</span>
+          <StageWord flow={FLOW_DONE_WINDOWED} statusOnly />
+        </div>
+        <StageTrack flow={FLOW_DONE_WINDOWED} size="sm" />
+      </div>
+
+      <div className="rd-stack">
+        <div className="rd-row">
+          <span className="rd-label">md · 失败态（bad）</span>
+          <StageWord flow={FLOW_FAILED} />
+        </div>
+        <StageTrack flow={FLOW_FAILED} size="md" />
+      </div>
+    </div>
+  );
+}
+
+/** ModelConfig 全家桶：按钮、桌面浮层 / 手机抽屉切换、两层模型选择与快速配置。 */
+function ModelConfigs() {
+  const [open, setOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [page, setPage] = useState<string | null>(null);
+  const [chatVal, setChatVal] = useState<ComposerModelValue>({
+    key: "k-workshop",
+    model: "claude-sonnet",
+  });
+  const [imageModel, setImageModel] = useState("gw:img-pro");
+  const [preset, setPreset] = useState<ModelConfigPreset>("recommended");
+  const [onceOpen, setOnceOpen] = useState(false);
+  const [onceModel, setOnceModel] = useState("gw:img-fast");
+  const [log, setLog] = useState("尚未修改配置");
+  const anchorRef = useRef<HTMLButtonElement>(null);
+
+  const edited = imageModel !== "gw:img-pro" || chatVal.model !== "claude-sonnet";
+
+  const chatModel: ComposerModel = {
+    groups: [
+      {
+        title: "工坊提供的 key",
+        keys: [
+          {
+            id: "k-workshop",
+            name: "视觉工坊的 key",
+            from: "工坊提供",
+            payer: "工坊的 key",
+            models: [
+              { id: "claude-sonnet", name: "Claude Sonnet", short: "Sonnet", isDefault: true },
+              { id: "claude-opus", name: "Claude Opus", short: "Opus", rate: "2×" },
+            ],
+            usage: { used: "$38", total: "$200", ratio: 0.19, note: "每月 1 日重置" },
+          },
+        ],
+      },
+    ],
+    value: chatVal,
+    onChange: (next) => {
+      setChatVal(next);
+      setPreset("custom");
+      setLog(`对话模型已切换为 ${next.model}`);
+    },
+  };
+
+  const imageSources = [
+    {
+      id: "team-gw",
+      name: "团队网关",
+      payer: "工坊的 key",
+      followsLatest: true,
+      options: [
+        { value: "gw:img-pro", name: "Vision Pro 2.0", version: "260628", price: "$0.08/张" },
+        { value: "gw:img-fast", name: "Vision Fast", price: "$0.03/张" },
+      ],
+    },
+    {
+      id: "custom-gw",
+      name: "自定义网关",
+      payer: "个人凭据",
+      unconfigured: {
+        text: "尚未配置该来源的访问凭据。",
+        action: { label: "前往配置凭据", onSelect: () => setLog("已点击「前往配置凭据」") },
+      },
+      options: [],
+    },
+  ];
+
+  const imageStep: ModelConfigStep = {
+    id: "storyboard:image",
+    name: "分镜图",
+    capability: "image",
+    value: imageModel,
+    sources: imageSources,
+    from: {
+      text: imageModel === "gw:img-pro" ? "项目默认" : "你的选择",
+      mine: imageModel !== "gw:img-pro",
+    },
+    edited: imageModel !== "gw:img-pro",
+    version: { kind: "latest" },
+  };
+  const steps: ModelConfigStep[] = [
+    imageStep,
+    {
+      id: "voice:tts",
+      name: "旁白配音",
+      capability: "tts",
+      value: "gw:tts-std",
+      locked: true,
+      from: { text: "工坊指定" },
+      sources: [
+        {
+          id: "team-gw",
+          name: "团队网关",
+          payer: "工坊的 key",
+          options: [{ value: "gw:tts-std", name: "Speech Studio" }],
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="rd-stack">
+      <div className="rd-row">
+        <ModelConfigButton
+          ref={anchorRef}
+          chatName={chatVal.model === "claude-sonnet" ? "Claude Sonnet" : "Claude Opus"}
+          chatShort={chatVal.model === "claude-sonnet" ? "Sonnet" : "Opus"}
+          keyTag="工坊"
+          summary="费用：工坊的 key"
+          edited={edited}
+          expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        />
+        <label className="choice">
+          <input
+            type="checkbox"
+            className="check"
+            checked={narrow}
+            onChange={(e) => setNarrow(e.target.checked)}
+          />
+          窄屏抽屉模式（ModelConfigSheet）
+        </label>
+        <button type="button" className="btn sm" onClick={() => setOnceOpen((v) => !v)}>
+          {onceOpen ? "收起单步重生成（once）" : "查看单步重生成（once）"}
+        </button>
+      </div>
+
+      <ModelConfigPanel
+        open={open}
+        onOpenChange={setOpen}
+        anchor={anchorRef.current}
+        narrow={narrow}
+        scope="me"
+        chat={chatModel}
+        chatFrom={{ text: "工坊的 key" }}
+        steps={steps}
+        page={page}
+        onPage={setPage}
+        preset={{
+          value: preset,
+          onChange: (next) => {
+            setPreset(next);
+            if (next === "cost") setImageModel("gw:img-fast");
+            else setImageModel("gw:img-pro");
+            setLog(`已切换快速配置：${next}`);
+          },
+        }}
+        onPick={(_ids, value) => {
+          setImageModel(value);
+          setPreset("custom");
+          setLog(`分镜图模型已选为 ${value}`);
+        }}
+        onReset={
+          edited
+            ? () => {
+                setChatVal({ key: "k-workshop", model: "claude-sonnet" });
+                setImageModel("gw:img-pro");
+                setPreset("recommended");
+                setLog("已恢复为项目默认配置");
+              }
+            : undefined
+        }
+        foot="修改仅对当前会话生效，不影响其他成员的项目默认配置。"
+      />
+
+      {onceOpen ? (
+        <div className="rd-pane" style={{ padding: 12 }}>
+          <ModelConfig
+            scope="once"
+            steps={[{ ...imageStep, value: onceModel }]}
+            page="storyboard:image"
+            onPage={() => {}}
+            onPick={(_ids, val) => setOnceModel(val)}
+            actions={
+              <button
+                type="button"
+                className="btn sm primary"
+                onClick={() => {
+                  setOnceOpen(false);
+                  setLog(`已使用 ${onceModel} 重新生成该步骤`);
+                }}
+              >
+                用所选模型重新生成
+              </button>
+            }
+          />
+        </div>
+      ) : null}
+
+      <span className="rd-note" aria-live="polite">
+        状态：{log}
+      </span>
+    </div>
+  );
+}
+
+/** TurnStrip + PlanList：发送框上方的可展开回合条（含原地停止确认与计划清单）与失败态。 */
+const PLAN_STAGES: PlanStage[] = [
+  { id: "brief", name: "需求梳理", mark: "ok", meta: "已通过" },
+  { id: "storyboard", name: "分镜制作", mark: "run", meta: "运行中" },
+  { id: "review", name: "成片评审", mark: "todo", meta: "未开始" },
+];
+
+function TurnStrips() {
+  const [open, setOpen] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const [activeStage, setActiveStage] = useState("分镜制作");
+  const [log, setLog] = useState("尚未操作");
+  return (
+    <div className="rd-stack rd-wide">
+      <TurnStrip
+        glyph="working"
+        text="正在生成分镜"
+        prioritizedPrefix="正在生成分镜"
+        sub="2/3"
+        progress={{ total: 3, at: 1 }}
+        time="01:18"
+        badge="排队 1"
+        open={open}
+        onOpenChange={setOpen}
+        confirm={
+          confirming ? (
+            <div className="rd-row">
+              <span className="rd-label">确定停止当前回合？</span>
+              <button
+                type="button"
+                className="btn sm danger"
+                onClick={() => {
+                  setConfirming(false);
+                  setLog("已确认停止当前回合");
+                }}
+              >
+                确认停止
+              </button>
+              <button type="button" className="btn sm ghost" onClick={() => setConfirming(false)}>
+                继续运行
+              </button>
+            </div>
+          ) : undefined
+        }
+        action={
+          <button type="button" className="btn sm ghost" onClick={() => setConfirming(true)}>
+            停止
+          </button>
+        }
+      >
+        <PlanList
+          stages={PLAN_STAGES}
+          current={1}
+          steps={{ list: ["读取参考素材", "绘制 4 张分镜草图", "打包交付预览"], at: 1 }}
+          onPick={(id) => {
+            const hit = PLAN_STAGES.find((s) => s.id === id);
+            setActiveStage(hit?.name ?? id);
+            setLog(`已点击计划阶段「${hit?.name ?? id}」`);
+          }}
+        />
+      </TurnStrip>
+
+      <TurnStrip
+        glyph="failed"
+        text="分镜导出失败"
+        sub="渲染节点响应超时"
+        time="00:42"
+        warn
+        open={false}
+        action={
+          <button
+            type="button"
+            className="btn sm ghost"
+            data-ink=""
+            onClick={() => setLog("已触发失败回合重试")}
+          >
+            重试
+          </button>
+        }
+      />
+
+      <span className="rd-note" aria-live="polite">
+        当前选中阶段：{activeStage} · 反馈：{log}
+      </span>
+    </div>
+  );
+}
+
+/** LiveStatus：去重读屏播报源示例，配合可见 aria-live="off" 走表区防止重复播报。 */
+const LIVE_MESSAGES = [
+  "Rondo 正在处理：步骤 1 / 3",
+  "Rondo 正在处理：步骤 2 / 3",
+  "Rondo 已交付新版本 v4",
+];
+
+function LiveStatuses() {
+  const [idx, setIdx] = useState(0);
+  const [ticks, setTicks] = useState(0);
+  const [announced, setAnnounced] = useState(0);
+  const [lastSpoken, setLastSpoken] = useState("");
+  const msg = LIVE_MESSAGES[idx] ?? "";
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-row">
+        <button
+          type="button"
+          className="btn sm"
+          onClick={() => setIdx((i) => (i + 1) % LIVE_MESSAGES.length)}
+        >
+          切换下一状态（触发播报）
+        </button>
+        <button type="button" className="btn sm" onClick={() => setTicks((t) => t + 1)}>
+          模拟每秒走表重绘（不重复播报）
+        </button>
+      </div>
+      <div className="rd-pane">
+        <div className="rd-pane-body">
+          <output aria-live="off">
+            {msg}（已重绘 {ticks} 次）
+          </output>
+          <LiveStatus
+            message={msg}
+            announceOnly
+            onAnnounce={(text) => {
+              setAnnounced((n) => n + 1);
+              setLastSpoken(text);
+            }}
+          />
+        </div>
+      </div>
+      <span className="rd-note">
+        实际触发读屏播报次数：{announced} · 最近播报：「{lastSpoken || msg}」
+      </span>
+    </div>
+  );
+}
+
+/** WaitGame：长回合等待期间的可选轻量解压小游戏（捏泡泡、敲木鱼、扫雷）。 */
+function WaitGames() {
+  return (
+    <div className="rd-stack" style={{ maxWidth: 520 }}>
+      <WaitGame variant="paper" headline="正在制作第一版 · 第 2 步，共 4 步" />
+      <span className="rd-note">
+        聊天卡片中的入口由 WaitGameEntry 控制：回合进行满 30 秒且用户未关闭偏好时才出现入口按钮，不会自动展开。
+      </span>
+    </div>
+  );
+}
+
+/** ExternalDocument 全家桶：多步外部文档导入/发布弹窗、目录浏览、摘要与进度。 */
+const EXT_SPACES = [
+  { id: "product", name: "产品知识库" },
+  { id: "edu", name: "教研资料库" },
+];
+
+const EXT_TREE: Record<string, readonly ExternalDirectoryEntry[]> = {
+  "product:": [
+    { path: "2026-plan", name: "2026 规划", type: "dir" },
+    { path: "notes", name: "评审纪要", type: "dir" },
+    { path: "spec.md", name: "需求说明.md", type: "file" },
+  ],
+  "product:2026-plan": [
+    { path: "2026-plan/q1.md", name: "第一季度目标.md", type: "file" },
+    { path: "2026-plan/roadmap.md", name: "年度路线图.md", type: "file" },
+  ],
+  "product:notes": [{ path: "notes/review-04.md", name: "第 4 轮评审纪要.md", type: "file" }],
+  "edu:": [{ path: "outline.md", name: "课程大纲.md", type: "file" }],
+};
+
+function ExternalDocuments() {
+  const [open, setOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [mode, setMode] = useState<"import" | "publish">("import");
+  const [spaceId, setSpaceId] = useState("product");
+  const [dir, setDir] = useState("");
+  const [filePath, setFilePath] = useState<string | undefined>("spec.md");
+  const [result, setResult] = useState("尚未提交");
+  const entries = EXT_TREE[`${spaceId}:${dir}`] ?? [];
+  const spaceName = EXT_SPACES.find((s) => s.id === spaceId)?.name ?? "未选择";
+
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-row">
+        <button type="button" className="btn primary" onClick={() => setOpen(true)}>
+          <ExternalDocumentLogo size={16} />
+          打开外部文档弹层
+        </button>
+        <SegmentedControl
+          label="流转模式"
+          size="sm"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "import", label: "导入文件" },
+            { value: "publish", label: "发布到目录" },
+          ]}
+        />
+        <label className="choice">
+          <input
+            type="checkbox"
+            className="check"
+            checked={narrow}
+            onChange={(e) => setNarrow(e.target.checked)}
+          />
+          窄屏抽屉
+        </label>
+      </div>
+
+      <ExternalDocumentProgress>正在同步外部文档索引…</ExternalDocumentProgress>
+
+      {open ? (
+        <ExternalDocumentDialog
+          title={mode === "import" ? "从云文档导入参考" : "发布产物到云文档"}
+          narrow={narrow}
+          onClose={() => setOpen(false)}
+          actions={
+            <>
+              <button type="button" className="btn" onClick={() => setOpen(false)}>
+                取消
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={mode === "import" && !filePath}
+                onClick={() => {
+                  setResult(
+                    mode === "import"
+                      ? `已导入：${spaceName} / ${filePath}`
+                      : `已发布到：${spaceName} / ${dir || "根目录"}`,
+                  );
+                  setOpen(false);
+                }}
+              >
+                {mode === "import" ? "确认导入" : "确认发布"}
+              </button>
+            </>
+          }
+        >
+          <ExternalLocationPicker
+            spaces={EXT_SPACES}
+            spaceId={spaceId}
+            directory={dir}
+            entries={entries}
+            filePath={filePath}
+            onSpace={(id) => {
+              setSpaceId(id);
+              setDir("");
+              setFilePath(undefined);
+            }}
+            onDirectory={(p) => {
+              setDir(p);
+              setFilePath(undefined);
+            }}
+            onFile={mode === "import" ? setFilePath : undefined}
+          />
+          <ExternalDocumentDetails
+            rows={[
+              { label: "目标空间", value: spaceName },
+              { label: "目录路径", value: dir || "根目录" },
+              {
+                label: mode === "import" ? "选中文件" : "写入文件名",
+                value: mode === "import" ? (filePath ?? "尚未选择") : "春季发布说明.md",
+              },
+            ]}
+          />
+        </ExternalDocumentDialog>
+      ) : null}
+
+      <span className="rd-note" aria-live="polite">
+        反馈：{result}
+      </span>
+    </div>
+  );
+}
+
+/** Reveal：平滑高度过渡与 inert 保护；收起时自动把内部焦点归还给触发器。 */
+function Reveals() {
+  const [visibility, setVisibility] = useState<"all" | "picked">("all");
+  const [members, setMembers] = useState("王敏、陈一");
+  return (
+    <div className="rd-stack rd-wide">
+      <div className="rd-row" role="radiogroup" aria-label="可见范围">
+        <label className="choice">
+          <input
+            type="radio"
+            className="radio"
+            name="demo-reveal-vis"
+            checked={visibility === "all"}
+            onChange={() => setVisibility("all")}
+          />
+          所有人可见
+        </label>
+        <label className="choice">
+          <input
+            type="radio"
+            className="radio"
+            name="demo-reveal-vis"
+            checked={visibility === "picked"}
+            aria-controls="demo-reveal-pick"
+            aria-expanded={visibility === "picked"}
+            onChange={() => setVisibility("picked")}
+          />
+          指定成员可见
+        </label>
+      </div>
+
+      <Reveal open={visibility === "picked"} id="demo-reveal-pick">
+        <div className="rd-pane">
+          <div className="rd-pane-body rd-stack">
+            <label htmlFor="demo-reveal-input" className="rd-label">
+              允许查看的成员
+            </label>
+            <input
+              id="demo-reveal-input"
+              className="field"
+              value={members}
+              onChange={(e) => setMembers(e.target.value)}
+            />
+            <div className="rd-row">
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => setVisibility("all")}
+              >
+                收起并测试焦点归还
+              </button>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+
+      <span className="rd-note">
+        收起后内部输入框与按钮设为 inert（跳过 Tab 顺序）；若收起时焦点在内部，自动归还到触发单选。
+      </span>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -2587,6 +3498,15 @@ export const DEMOS = {
   sheets: Sheets,
   "search-fields": SearchFields,
   skeletons: Skeletons,
+  "file-cards": FileCards,
+  "item-cards": ItemCards,
+  "stage-tracks": StageTracks,
+  "model-configs": ModelConfigs,
+  "turn-strips": TurnStrips,
+  "live-statuses": LiveStatuses,
+  "wait-games": WaitGames,
+  "external-documents": ExternalDocuments,
+  reveals: Reveals,
   "agent-runs": AgentRuns,
   "agent-traces": AgentTraces,
   "error-notes": ErrorNotes,

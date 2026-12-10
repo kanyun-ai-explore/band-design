@@ -61,7 +61,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "MemoryChip", group: "session", status: "planned", batch: "P1" },
   // 发送框
   { name: "Composer", group: "compose", status: "planned", batch: "P0", page: "composer" },
-  { name: "PendingDock", group: "compose", status: "planned", batch: "P2" },
+  { name: "PendingDock", group: "compose", status: "planned", batch: "P2", page: "turn-strip" },
   { name: "AttachmentStrip", group: "compose", status: "planned", batch: "P1" },
   { name: "ChipEditor", group: "compose", status: "planned", batch: "P2" },
   // 工具与执行
@@ -73,7 +73,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "CommandBlock", group: "tools", status: "planned", batch: "P2" },
   { name: "Ansi", group: "tools", status: "skip" },
   { name: "TerminalSurface", group: "tools", status: "skip" },
-  { name: "Plan", group: "tools", status: "planned", batch: "P2" },
+  { name: "Plan", group: "tools", status: "planned", batch: "P2", page: "turn-strip" },
   { name: "AgentRun", group: "tools", status: "planned", batch: "P0" },
   { name: "AgentRow", group: "tools", status: "planned", batch: "P2" },
   // 上下文与用量
@@ -94,7 +94,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "FileChanges", group: "files", status: "planned", batch: "P1" },
   { name: "JsonTree", group: "files", status: "planned", batch: "P2" },
   { name: "FileReference", group: "files", status: "planned", batch: "P2" },
-  { name: "PreviewCard", group: "files", status: "planned", batch: "P1" },
+  { name: "PreviewCard", group: "files", status: "planned", batch: "P1", page: "file-card" },
   { name: "ImagePreview", group: "files", status: "planned", batch: "P1" },
   { name: "FileIcon", group: "files", status: "planned", batch: "P1" },
   // 回答与富文本
@@ -109,7 +109,7 @@ export const GAPS: readonly GapRow[] = [
   // 任务与协作
   { name: "KanbanBoard", group: "tasks", status: "skip" },
   { name: "DelegateBoard", group: "tasks", status: "skip" },
-  { name: "WorkItemRow", group: "tasks", status: "planned", batch: "P2" },
+  { name: "WorkItemRow", group: "tasks", status: "planned", batch: "P2", page: "item-card" },
   { name: "DisplayOptions", group: "tasks", status: "planned", batch: "P2" },
   { name: "RunCard", group: "tasks", status: "planned", batch: "P2" },
   { name: "AgentCard", group: "tasks", status: "planned", batch: "P2" },
@@ -233,7 +233,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "NavMenu", group: "nav", status: "planned", batch: "P2", uiSdk: "Navigation Menu" },
   { name: "SidebarList", group: "nav", status: "planned", batch: "P2" },
   { name: "Crumb", group: "nav", status: "planned", batch: "P1", page: "crumbs" },
-  { name: "Stepper", group: "nav", status: "planned", batch: "P1" },
+  { name: "Stepper", group: "nav", status: "planned", batch: "P1", page: "stage-track" },
   {
     name: "Pagination",
     group: "nav",
@@ -321,7 +321,7 @@ export const GAPS: readonly GapRow[] = [
   },
   { name: "Accordion", group: "data", status: "planned", batch: "P1", uiSdk: "Accordion" },
   { name: "Collapsible", group: "data", status: "planned", batch: "P1", uiSdk: "Collapsible" },
-  { name: "Collapse", group: "data", status: "planned", batch: "P2" },
+  { name: "Collapse", group: "data", status: "planned", batch: "P2", page: "reveal" },
   { name: "Presence", group: "data", status: "planned", batch: "P2" },
   // 反馈
   { name: "AsyncState", group: "feedback", status: "planned", batch: "P1" },

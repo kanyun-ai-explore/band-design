@@ -48,6 +48,18 @@ export const GROUPS: readonly Group[] = [
         classes: ".composer",
         exports: ["Composer", "PromptInput", "ExternalImportPanel"],
       },
+      { slug: "turn-strip", name: "TurnStrip", exports: ["TurnStrip", "PlanList"] },
+      {
+        slug: "model-config",
+        name: "ModelConfig",
+        exports: [
+          "ModelConfig",
+          "ModelConfigButton",
+          "ModelConfigPanel",
+          "ModelConfigPopover",
+          "ModelConfigSheet",
+        ],
+      },
       { slug: "queue", name: "Queue", classes: ".qlist .qt" },
     ],
   },
@@ -55,7 +67,7 @@ export const GROUPS: readonly Group[] = [
     id: "tools",
     zh: "工具与执行",
     items: [
-      { slug: "agent-run", name: "AgentRun", exports: ["AgentRun"] },
+      { slug: "agent-run", name: "AgentRun", exports: ["AgentRun", "LiveStatus"] },
       { slug: "agent-trace", name: "AgentTrace", exports: ["AgentTrace"] },
     ],
   },
@@ -64,6 +76,24 @@ export const GROUPS: readonly Group[] = [
     zh: "上下文与用量",
     items: [
       { slug: "usage", name: "Usage meter", classes: ".usage" },
+    ],
+  },
+  {
+    id: "files",
+    zh: "文件与代码",
+    items: [
+      { slug: "file-card", name: "FileCard", exports: ["FileCard", "FolderCard", "ProjectCard"] },
+      {
+        slug: "external-document",
+        name: "ExternalDocument",
+        exports: [
+          "ExternalDocumentDialog",
+          "ExternalLocationPicker",
+          "ExternalDocumentDetails",
+          "ExternalDocumentProgress",
+          "ExternalDocumentLogo",
+        ],
+      },
     ],
   },
   {
@@ -81,6 +111,12 @@ export const GROUPS: readonly Group[] = [
     id: "tasks",
     zh: "任务与协作",
     items: [
+      {
+        slug: "item-card",
+        name: "ItemCard",
+        exports: ["ItemCard", "ItemCardDetail", "ItemCardList", "ItemCardActions"],
+      },
+      { slug: "stage-track", name: "StageTrack", exports: ["StageTrack", "StageWord"] },
       { slug: "filter-menu", name: "FilterMenu", exports: ["FilterMenu"] },
       { slug: "pin", name: "Pin", classes: ".pin" },
     ],
@@ -191,6 +227,11 @@ export const GROUPS: readonly Group[] = [
           "LayoutSkeleton",
         ],
       },
+      {
+        slug: "wait-game",
+        name: "WaitGame",
+        exports: ["WaitGame", "LazyWaitGame", "WaitGameEntry"],
+      },
     ],
   },
   {
@@ -199,6 +240,7 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "app-header", name: "AppHeader", exports: ["AppHeader"] },
       { slug: "collection-page", name: "CollectionPage", exports: ["CollectionPage"] },
+      { slug: "reveal", name: "Reveal", exports: ["Reveal"] },
       { slug: "surface", name: "Card", classes: ".surface" },
       { slug: "ratio", name: "Aspect ratio", classes: ".ratio" },
     ],

@@ -49,6 +49,9 @@ describe("page 认领与 registry 一致", () => {
       "person-picker",
       "error-note",
       "notice-stack",
+      "model-config",
+      "wait-game",
+      "external-document",
       "workshop-emblem",
     ];
     for (const slug of bandOnly) assert.ok(SLUGS.includes(slug), `Band 自有名单里的 ${slug} 不在 registry.ts`);
