@@ -65,7 +65,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "AttachmentStrip", group: "compose", status: "planned", batch: "P1" },
   { name: "ChipEditor", group: "compose", status: "planned", batch: "P2" },
   // 工具与执行
-  { name: "RequestCard", group: "tools", status: "planned", batch: "P2" },
+  { name: "RequestCard", group: "tools", status: "planned", batch: "P2", page: "decision-card" },
   { name: "AgentTrace", group: "tools", status: "planned", batch: "P0" },
   { name: "Questionnaire", group: "tools", status: "planned", batch: "P2" },
   { name: "ApprovalCard", group: "tools", status: "planned", batch: "P1" },
@@ -85,7 +85,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "Status", group: "context", status: "planned", batch: "P1", page: "react" },
   // 文件与代码
   { name: "Code", group: "files", status: "planned", batch: "P1" },
-  { name: "DiffViewer", group: "files", status: "planned", batch: "P1" },
+  { name: "DiffViewer", group: "files", status: "planned", batch: "P1", page: "inline-diff" },
   { name: "DiagramBlock", group: "files", status: "planned", batch: "P2" },
   { name: "CodeEditor", group: "files", status: "skip" },
   { name: "CodeDiffEditor", group: "files", status: "skip" },
@@ -120,7 +120,7 @@ export const GAPS: readonly GapRow[] = [
   { name: "PropertyPicker", group: "tasks", status: "planned", batch: "P2" },
   { name: "PropertyList", group: "tasks", status: "planned", batch: "P2" },
   { name: "ItemDetail", group: "tasks", status: "planned", batch: "P2" },
-  { name: "ActivityFeed", group: "tasks", status: "planned", batch: "P1" },
+  { name: "ActivityFeed", group: "tasks", status: "planned", batch: "P1", page: "activity-log" },
   { name: "CommentThread", group: "tasks", status: "planned", batch: "P1" },
   { name: "CommentInput", group: "tasks", status: "planned", batch: "P0" },
   { name: "SelectionBar", group: "tasks", status: "planned", batch: "P1" },

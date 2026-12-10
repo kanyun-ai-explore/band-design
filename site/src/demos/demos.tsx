@@ -5,6 +5,9 @@
  * 不是外观，留在本地宿主（`band dev`）与原型里。加组件时在这里加一个 demo，页面上加一节。
  */
 import {
+  ActivityLog,
+  type ActivityAgent,
+  type ActivityEntry,
   AgentAvatar,
   AgentRun,
   type AgentRunTurn,
@@ -13,6 +16,8 @@ import {
   AttachmentList,
   Avatar,
   BandMark,
+  ChangeSummary,
+  type ChangeSummaryItem,
   CollectionPage,
   Combobox,
   type ComboboxItem,
@@ -20,6 +25,11 @@ import {
   type ComposerModel,
   type ComposerModelValue,
   ConfirmDialog,
+  DecisionCard,
+  type DecisionOption,
+  type DecisionResolved,
+  type DiffChange,
+  type DiffResolution,
   type Draft,
   emptyDraft,
   type ExternalDirectoryEntry,
@@ -42,6 +52,7 @@ import {
   HoverCard,
   Icon,
   InfoNote,
+  InlineDiff,
   ItemCard,
   ItemCardActions,
   ItemCardDetail,
@@ -137,12 +148,16 @@ import {
 import {
   Check,
   Copy,
+  FileCode2,
+  FileText,
   FolderOpen,
+  GitPullRequest,
   LayoutGrid,
   List,
   Plus as PlusIcon,
   Search as SearchIcon,
   SlidersHorizontal,
+  Terminal,
   Trash2,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -3394,6 +3409,233 @@ function ExternalDocuments() {
   );
 }
 
+/** 活动流：支持切换「多执行者并行分叉与合入」与「单 Agent 进行中」，并演示宿主注入的确认插槽。 */
+const ACTIVITY_AGENTS: ActivityAgent[] = [
+  { id: "pm", name: "总控助手" },
+  { id: "checkout", name: "支付执行者", runtime: "Cloud · 4C8G" },
+  { id: "copy", name: "文案执行者", runtime: "SSH · node-2" },
+  { id: "rondo", name: "Rondo" },
+];
+
+function ActivityLogs() {
+  const [scene, setScene] = useState<"multi" | "single">("multi");
+  const [decision, setDecision] = useState<null | "approved" | "later">(null);
+  const [picked, setPicked] = useState("点击行内文件或 PR 徽标试试");
+
+  const multiEntries: ActivityEntry[] = [
+    {
+      id: "m1",
+      group: "计划",
+      kind: "read",
+      agent: "pm",
+      action: "读取了需求文档",
+      chip: {
+        label: "定价页需求.md",
+        icon: <FileText size={13} />,
+        onClick: () => setPicked("打开了「定价页需求.md」"),
+      },
+      at: "09:12",
+    },
+    {
+      id: "m2",
+      group: "计划",
+      kind: "tool",
+      agent: "pm",
+      action: "将支付与文案两项子任务交给并行执行者",
+      at: "09:14",
+    },
+    {
+      id: "m3",
+      group: "构建",
+      kind: "edit",
+      agent: "checkout",
+      thread: "checkout",
+      action: "更新了套餐配置",
+      chip: {
+        label: "checkout.ts",
+        icon: <FileCode2 size={13} />,
+        onClick: () => setPicked("定位到 checkout.ts"),
+      },
+      after: "+62 -8",
+      at: "09:15",
+    },
+    {
+      id: "m4",
+      group: "构建",
+      kind: "message",
+      agent: "copy",
+      thread: "copy",
+      action: "补充了年付切换说明",
+      quote: "保留了年付优惠切换，并把省下的金额放在主价旁，方便直接对比。",
+      at: "09:16",
+    },
+    {
+      id: "m5",
+      group: "验证",
+      kind: "tool",
+      agent: "pm",
+      merges: ["checkout", "copy"],
+      action: "合并两路改动到",
+      chip: {
+        label: "PR #482",
+        icon: <GitPullRequest size={13} />,
+        onClick: () => setPicked("查看 PR #482 变更"),
+      },
+      at: "09:18",
+    },
+    {
+      id: "m6",
+      group: "验证",
+      kind: "error",
+      agent: "pm",
+      status: "failed",
+      action: "首次运行回归测试",
+      badge: { label: "2/12 未通过", tone: "bad" },
+      at: "09:19",
+    },
+    {
+      id: "m7",
+      group: "验证",
+      kind: "edit",
+      agent: "pm",
+      action: "修复了币种格式",
+      chip: { label: "format.ts", icon: <FileCode2 size={13} /> },
+      after: "+6 -2",
+      at: "09:20",
+    },
+    {
+      id: "m8",
+      group: "验证",
+      kind: "test",
+      agent: "pm",
+      action: "重新运行回归测试",
+      badge: { label: "12/12 通过", tone: "ok" },
+      at: "09:21",
+    },
+    {
+      id: "m9",
+      group: "交付",
+      kind: "ask",
+      agent: "pm",
+      action: "准备发布新版到生产环境",
+      chip: { label: "pricing-v2", icon: <Terminal size={13} /> },
+      quote: "12 项回归检查全部通过，PR #482 已就绪，是否现在发布？",
+      answer:
+        decision === "approved"
+          ? "你已批准发布"
+          : decision === "later"
+            ? "已选择暂不发布"
+            : undefined,
+      at: "09:22",
+    },
+    ...(decision === "approved"
+      ? [
+          {
+            id: "m10",
+            group: "交付",
+            kind: "done" as const,
+            agent: "pm",
+            action: "已发布",
+            chip: { label: "pricing-v2", icon: <Terminal size={13} /> },
+            after: "到生产环境",
+            at: "09:23",
+          },
+        ]
+      : []),
+  ];
+
+  const singleEntries: ActivityEntry[] = [
+    {
+      id: "s1",
+      group: "审校",
+      kind: "read",
+      agent: "rondo",
+      action: "核对了 3 条未解决意见",
+      chip: { label: "讲义 · v3", icon: <FileText size={13} /> },
+      at: "14:02",
+    },
+    {
+      id: "s2",
+      group: "改稿",
+      kind: "edit",
+      agent: "rondo",
+      action: "重写了第 2 节例题解析",
+      after: "+38 -14",
+      at: "14:03",
+    },
+    {
+      id: "s3",
+      group: "改稿",
+      kind: "tool",
+      agent: "rondo",
+      status: "running",
+      action: "正在核对术语一致性并生成 v4 预览…",
+      at: "14:04",
+    },
+  ];
+
+  return (
+    <div className="rd-stack rd-form">
+      <div className="rd-row">
+        <div className="seg" role="tablist" aria-label="活动流场景">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scene === "multi"}
+            className={scene === "multi" ? "on" : undefined}
+            onClick={() => setScene("multi")}
+          >
+            多执行者分叉与合入
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scene === "single"}
+            className={scene === "single" ? "on" : undefined}
+            onClick={() => setScene("single")}
+          >
+            单 Agent 进行中
+          </button>
+        </div>
+        {scene === "multi" && decision && (
+          <button type="button" className="btn ghost sm" onClick={() => setDecision(null)}>
+            重置确认态
+          </button>
+        )}
+      </div>
+
+      <ActivityLog
+        entries={scene === "multi" ? multiEntries : singleEntries}
+        agents={ACTIVITY_AGENTS}
+        task={scene === "multi" ? "上线定价页" : "回合 #4 · 修订讲义"}
+        renderActions={(entry) =>
+          entry.kind === "ask" ? (
+            <>
+              <button
+                type="button"
+                className="btn primary sm"
+                onClick={() => setDecision("approved")}
+              >
+                批准发布
+              </button>
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setDecision("later")}
+              >
+                暂不发布
+              </button>
+            </>
+          ) : null
+        }
+      />
+      <span className="rd-note" aria-live="polite">
+        交互反馈：{picked}
+      </span>
+    </div>
+  );
+}
+
 /** Reveal：平滑高度过渡与 inert 保护；收起时自动把内部焦点归还给触发器。 */
 function Reveals() {
   const [visibility, setVisibility] = useState<"all" | "picked">("all");
@@ -3457,6 +3699,216 @@ function Reveals() {
   );
 }
 
+/** 行内对比与变更摘要：支持切换行内/分栏模式、逐条采纳/保留原文/撤销。 */
+const SUMMARY_ITEMS: ChangeSummaryItem[] = [
+  {
+    id: "f1",
+    name: "定价说明.md",
+    kind: "modified",
+    detail: "调整免费试用口径并补充年付退款条款",
+    added: 18,
+    removed: 6,
+  },
+  {
+    id: "f2",
+    name: "PricingTable.tsx",
+    kind: "added",
+    detail: "新增年付切换与节省提示",
+    added: 184,
+    removed: 0,
+  },
+  { id: "m1", name: "免费试用天数", kind: "modified", before: "7 天", after: "14 天" },
+  { id: "m2", name: "旧版促销横幅", kind: "removed", detail: "按合规审意见下线" },
+];
+
+const BASE_DIFFS: DiffChange[] = [
+  {
+    id: "d1",
+    location: "第 1 段 · 副标题",
+    note: "按意见 #3 调整试用口径",
+    before: "提供 7 天免费试用，无需绑卡，随时取消。",
+    after: "提供 14 天完整功能试用，到期前三天邮件提醒，随时取消。",
+  },
+  {
+    id: "d2",
+    location: "第 3 段 · 退款条款",
+    note: "合规审建议写明退款时限",
+    before: "年付订单开通后不支持中途退款。",
+    after: "年付订单开通 14 天内支持全额退款，逾期按剩余整月折算。",
+  },
+];
+
+function InlineDiffs() {
+  const [mode, setMode] = useState<"inline" | "compare">("inline");
+  const [resolutions, setResolutions] = useState<Record<string, DiffResolution>>({});
+  const [picked, setPicked] = useState("点击摘要行可联动跳转到对应段落");
+
+  const changes = BASE_DIFFS.map((c) => ({
+    ...c,
+    resolution: resolutions[c.id] ?? "pending",
+  }));
+
+  const setOne = (id: string, next: DiffResolution) =>
+    setResolutions((prev) => ({ ...prev, [id]: next }));
+
+  return (
+    <div className="rd-stack rd-form">
+      <ChangeSummary
+        items={SUMMARY_ITEMS}
+        version="v3 → v4"
+        onSelect={(item) => setPicked(`已选中「${item.name}」`)}
+      />
+      <InlineDiff
+        changes={changes}
+        mode={mode}
+        title="文案变更对照"
+        headerEnd={
+          <div className="seg" role="tablist" aria-label="对比视图">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "inline"}
+              className={mode === "inline" ? "on" : undefined}
+              onClick={() => setMode("inline")}
+            >
+              行内
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "compare"}
+              className={mode === "compare" ? "on" : undefined}
+              onClick={() => setMode("compare")}
+            >
+              分栏
+            </button>
+          </div>
+        }
+        renderActions={(c) => {
+          const state = c.resolution ?? "pending";
+          if (state !== "pending") {
+            return (
+              <button type="button" className="btn ghost sm" onClick={() => setOne(c.id, "pending")}>
+                撤销决定
+              </button>
+            );
+          }
+          return (
+            <>
+              <button
+                type="button"
+                className="btn primary sm"
+                onClick={() => setOne(c.id, "accepted")}
+              >
+                采纳改动
+              </button>
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => setOne(c.id, "rejected")}
+              >
+                保留原文
+              </button>
+            </>
+          );
+        }}
+      />
+      <span className="rd-note" aria-live="polite">
+        {picked}
+      </span>
+    </div>
+  );
+}
+
+/** 决策卡：演示单选分岔 + 自填一句（提交后收束成一行摘要）以及多选确认态。 */
+const BRANCH_OPTIONS: DecisionOption[] = [
+  {
+    id: "annual",
+    label: "保留年付切换",
+    description: "在现有定价卡上方放月付/年付切换，改动小、不破坏已有对比结构。",
+    recommended: true,
+    meta: "约 5 分钟",
+  },
+  {
+    id: "split",
+    label: "拆成独立价格页",
+    description: "个人版与团队版分开展示，信息更舒展，需要重做移动端导航。",
+    meta: "约 15 分钟",
+  },
+  {
+    id: "keep",
+    label: "维持 v3 结构，仅更新数字",
+    description: "不动页面布局，只替换套餐价格与试用天数。",
+  },
+];
+
+const CHECK_OPTIONS: DecisionOption[] = [
+  { id: "mobile", label: "补跑 390px 移动端截图检查", description: "核对无横向滚动" },
+  { id: "copy", label: "同步更新对外文案 FAQ", description: "补齐 14 天退款说明" },
+  { id: "staging", label: "发布前先部署到预览环境", recommended: true },
+];
+
+function DecisionCards() {
+  const [resolved, setResolved] = useState<DecisionResolved | undefined>(undefined);
+  const [multiLog, setMultiLog] = useState("尚未提交多选");
+
+  return (
+    <div className="rd-stack rd-form">
+      <DecisionCard
+        title="定价页采用哪种结构？"
+        badge="方案分岔"
+        tone="warn"
+        description="两版布局都能兼容移动端，选定后我会直接按对应方案出 v4。"
+        options={BRANCH_OPTIONS}
+        allowCustom
+        customPlaceholder="或者自己写一句方向要求…"
+        resolved={resolved}
+        resolvedAction={
+          <button type="button" className="btn ghost sm" onClick={() => setResolved(undefined)}>
+            重新选择
+          </button>
+        }
+        secondaryAction={
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => setResolved({ label: "暂缓决定，稍后再看", by: "刚刚" })}
+          >
+            稍后再说
+          </button>
+        }
+        onSubmit={({ selectedIds, customText }) => {
+          const pickedLabel =
+            BRANCH_OPTIONS.find((o) => o.id === selectedIds[0])?.label ?? customText;
+          setResolved({
+            label: pickedLabel,
+            detail: selectedIds[0] && customText ? `补充：${customText}` : undefined,
+            by: "你 · 刚刚",
+          });
+        }}
+      />
+
+      <DecisionCard
+        title="本轮交付前还要顺手做哪些收尾？"
+        badge="多选"
+        options={CHECK_OPTIONS}
+        multiple
+        defaultSelectedIds={["staging"]}
+        confirmLabel="加入本轮"
+        onSubmit={({ selectedIds }) => {
+          const labels = CHECK_OPTIONS.filter((o) => selectedIds.includes(o.id)).map(
+            (o) => o.label,
+          );
+          setMultiLog(`已选：${labels.join("、")}`);
+        }}
+      />
+      <span className="rd-note" aria-live="polite">
+        多选结果：{multiLog}
+      </span>
+    </div>
+  );
+}
+
 export const DEMOS = {
   avatars: Avatars,
   glyphs: Glyphs,
@@ -3509,6 +3961,9 @@ export const DEMOS = {
   reveals: Reveals,
   "agent-runs": AgentRuns,
   "agent-traces": AgentTraces,
+  "activity-logs": ActivityLogs,
+  "inline-diffs": InlineDiffs,
+  "decision-cards": DecisionCards,
   "error-notes": ErrorNotes,
   "workshop-emblems": WorkshopEmblems,
 };

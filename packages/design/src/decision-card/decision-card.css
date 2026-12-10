@@ -1,0 +1,350 @@
+/*
+ * DecisionCard（决策卡）样式。
+ * 遵循 Band Design「最多一圈边框」规范：整张独立决策卡只画最外层这一圈边框；
+ * 卡片内部的选项行、键号标、自填输入框与底部动作条全部不画内框也不加分隔线，靠间距与表面底色区分。
+ * warn 色调仅用于需要人拍板的宿主/锁定层。
+ */
+.band-dcard {
+  container: band-dcard / inline-size;
+  background: var(--panel);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  overflow: hidden;
+  transition: border-color var(--sixteenth) var(--ease);
+}
+
+.band-dcard:where([data-tone="warn"]) {
+  border-color: var(--warn);
+}
+
+.band-dcard:where([data-tone="bad"]) {
+  border-color: var(--bad);
+}
+
+.band-dcard:where([data-resolved]) {
+  border-color: var(--rule);
+  background: var(--sunk);
+}
+
+.band-dcard-head {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+
+.band-dcard-head-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-dcard-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.band-dcard-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.band-dcard:where([data-tone="warn"]) .band-dcard-badge {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.band-dcard:where([data-tone="bad"]) .band-dcard-badge {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.band-dcard-desc {
+  margin: 0;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.band-dcard-options {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+/* 卡片内的选项行不画框，靠间距、悬停底色 --fill 与选中底色 --accent-soft 分开 */
+.band-dcard-opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-h-lg);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-dcard-opt:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+.band-dcard-opt:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dcard-opt:where([aria-checked="true"]) {
+  background: var(--accent-soft);
+}
+
+.band-dcard-opt:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 键号标不画框，纯底色小块 */
+.band-dcard-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+  font-family: var(--mono);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: background var(--sixteenth) var(--ease), color var(--sixteenth) var(--ease);
+}
+
+.band-dcard-opt:where([aria-checked="true"]) .band-dcard-key {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.band-dcard-opt-body {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.band-dcard-opt-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-dcard-rec {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-dcard-opt:where([aria-checked="true"]) .band-dcard-rec {
+  background: var(--panel);
+  color: var(--accent-text);
+}
+
+.band-dcard-opt-desc {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.band-dcard-opt-meta {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.band-dcard-custom {
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+/* 卡片内的自定义输入框用下沉底 --sunk 替代内框，聚焦时走标准焦点环 */
+.band-dcard-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--control-h-md);
+  padding: 6px var(--space-3);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-ui);
+  transition: background var(--sixteenth) var(--ease), box-shadow var(--sixteenth) var(--ease);
+}
+
+.band-dcard-input:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.band-dcard-input::placeholder {
+  color: var(--muted);
+}
+
+.band-dcard-input:focus-visible {
+  outline: none;
+  background: var(--panel);
+  box-shadow: var(--focus-ring);
+}
+
+.band-dcard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.band-dcard-hint {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.band-dcard-foot-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-dcard-submit {
+  height: var(--control-h-md);
+  padding: 0 var(--control-px-md);
+  border: 0;
+  border-radius: var(--control-r-md);
+  background: var(--primary);
+  color: var(--primary-ink);
+  font: inherit;
+  font-size: var(--control-fs-md);
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+
+.band-dcard-submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.band-dcard-submit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-dcard-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 已落定收束态 */
+.band-dcard-resolved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.band-dcard-resolved-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+
+.band-dcard-resolved-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.band-dcard-resolved-title {
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+.band-dcard-resolved-val {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-dcard-resolved-by {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+@container band-dcard (max-width: 420px) {
+  .band-dcard-head,
+  .band-dcard-custom,
+  .band-dcard-foot,
+  .band-dcard-resolved {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+  .band-dcard-options {
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
+  }
+  .band-dcard-opt {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .band-dcard-opt-meta {
+    grid-column: 2;
+    padding-top: 0;
+  }
+  .band-dcard-hint {
+    display: none;
+  }
+  .band-dcard-foot-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (pointer: coarse) {
+  .band-dcard-input {
+    font-size: 16px;
+  }
+}

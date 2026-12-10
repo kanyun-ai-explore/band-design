@@ -1,0 +1,337 @@
+/*
+ * InlineDiff（行内审改）与 ChangeSummary（变更摘要）样式。
+ * 遵循 Band Design「最多一圈边框」规范：组件落进主区白纸或面板内，自身不画外框；
+ * 条目靠留白、表面色（--sunk / --fill）与极细行线区分，分栏对照只用下沉底 --sunk，不套框。
+ */
+.band-idiff {
+  container: band-idiff / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.65;
+}
+
+.band-idiff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+
+.band-idiff-title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-idiff-meta {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-idiff-head-end {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-idiff-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.band-idiff-item {
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  display: grid;
+  gap: var(--space-2);
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-idiff-item:where([data-state="accepted"]),
+.band-idiff-item:where([data-state="rejected"]) {
+  background: var(--fill);
+}
+
+.band-idiff-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-idiff-loc {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-idiff-note {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-idiff-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.band-idiff-status:where([data-state="accepted"]) {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.band-idiff-status:where([data-state="rejected"]) {
+  background: var(--idle-soft);
+  color: var(--idle);
+}
+
+.band-idiff-prose {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.band-idiff-del {
+  background: var(--bad-soft);
+  color: var(--bad);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.25px;
+  padding: 1px 0;
+  border-radius: 2px;
+}
+
+.band-idiff-add {
+  background: var(--ok-soft);
+  color: var(--ok);
+  text-decoration: none;
+  padding: 1px 0;
+  border-radius: 2px;
+}
+
+.band-idiff-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* 分栏对照：只垫白面 --panel（在 --sunk 条目内自然抬出一层），不画内框 */
+.band-idiff-col {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r);
+  background: var(--panel);
+  display: grid;
+  gap: 4px;
+}
+
+.band-idiff-col-label {
+  font-size: var(--fs-badge);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.band-idiff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-idiff-empty {
+  padding: var(--space-5) var(--space-2);
+  text-align: center;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+}
+
+@container band-idiff (max-width: 480px) {
+  .band-idiff-compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
+
+/* ===== ChangeSummary（变更摘要） ===== */
+.band-csum {
+  container: band-csum / inline-size;
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+}
+
+.band-csum-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
+}
+
+.band-csum-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-csum-version {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-csum-stats {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-csum-add {
+  color: var(--ok);
+}
+
+.band-csum-del {
+  color: var(--bad);
+}
+
+.band-csum-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+/* 行不画框也不画分隔线，靠间距与悬停底色 --fill 分开 */
+.band-csum-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-csum-row-btn {
+  cursor: pointer;
+}
+
+.band-csum-row-btn:hover {
+  background: var(--fill);
+}
+
+.band-csum-row-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-csum-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-badge);
+  font-weight: 600;
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.band-csum-kind:where([data-kind="added"]) {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.band-csum-kind:where([data-kind="removed"]) {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.band-csum-kind:where([data-kind="modified"]) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.band-csum-main {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.band-csum-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.band-csum-detail {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-csum-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.band-csum-arrow {
+  color: var(--muted);
+}
+
+.band-csum-after {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@container band-csum (max-width: 420px) {
+  .band-csum-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .band-csum-right {
+    grid-column: 2;
+  }
+}

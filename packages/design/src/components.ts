@@ -109,3 +109,7 @@ export {
 export type { SwipeResult } from "./pager/gesture";
 export * from "./item-card";
 export { StageTrack, StageWord, type StageTrackProps } from "./stage-track/StageTrack";
+export * from "./activity-log";
+export * from "./inline-diff";
+export * from "./decision-card";
+

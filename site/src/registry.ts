@@ -69,6 +69,8 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "agent-run", name: "AgentRun", exports: ["AgentRun", "LiveStatus"] },
       { slug: "agent-trace", name: "AgentTrace", exports: ["AgentTrace"] },
+      { slug: "activity-log", name: "ActivityLog", exports: ["ActivityLog"] },
+      { slug: "decision-card", name: "DecisionCard", exports: ["DecisionCard"] },
     ],
   },
   {
@@ -93,6 +95,11 @@ export const GROUPS: readonly Group[] = [
           "ExternalDocumentProgress",
           "ExternalDocumentLogo",
         ],
+      },
+      {
+        slug: "inline-diff",
+        name: "InlineDiff",
+        exports: ["InlineDiff", "ChangeSummary"],
       },
     ],
   },
