@@ -38,6 +38,8 @@ export const GROUPS: readonly Group[] = [
       { slug: "thread", name: "Thread", classes: ".thread .receipt" },
       { slug: "away-summary", name: "AwaySummary", exports: ["AwaySummary"] },
       { slug: "prompt-suggestions", name: "PromptSuggestions", exports: ["PromptSuggestions"] },
+      { slug: "memory-chip", name: "MemoryChip", exports: ["MemoryChip"] },
+      { slug: "selection-bubble", name: "SelectionBubble", exports: ["SelectionBubble"] },
     ],
   },
   {
@@ -92,8 +94,11 @@ export const GROUPS: readonly Group[] = [
     zh: "文件与代码",
     items: [
       { slug: "file-card", name: "FileCard", exports: ["FileCard", "FolderCard", "ProjectCard"] },
+      { slug: "file-icon", name: "FileIcon", exports: ["FileIcon"] },
       { slug: "file-reference", name: "FileReference", exports: ["FileReference"] },
       { slug: "code-block", name: "CodeBlock", exports: ["CodeBlock"] },
+      { slug: "json-tree", name: "JsonTree", exports: ["JsonTree"] },
+      { slug: "image-preview", name: "ImagePreview", exports: ["ImagePreview"] },
       {
         slug: "external-document",
         name: "ExternalDocument",
@@ -134,6 +139,7 @@ export const GROUPS: readonly Group[] = [
         name: "ItemCard",
         exports: ["ItemCard", "ItemCardDetail", "ItemCardList", "ItemCardActions"],
       },
+      { slug: "agent-card", name: "AgentCard", exports: ["AgentCard"] },
       { slug: "stage-track", name: "StageTrack", exports: ["StageTrack", "StageWord"] },
       { slug: "filter-menu", name: "FilterMenu", exports: ["FilterMenu"] },
       { slug: "selection-bar", name: "SelectionBar", exports: ["SelectionBar"] },
@@ -148,6 +154,7 @@ export const GROUPS: readonly Group[] = [
       { slug: "button", name: "Button", classes: ".btn .iconbtn" },
       { slug: "seg", name: "Segmented", classes: ".seg", exports: ["SegmentedControl"] },
       { slug: "field", name: "Input", classes: ".field" },
+      { slug: "editable-text", name: "EditableText", exports: ["EditableText"] },
       { slug: "search-field", name: "SearchField", exports: ["SearchField"] },
       { slug: "select", name: "Select", classes: ".select" },
       { slug: "checkbox", name: "Checkbox", classes: ".checkbox .choice" },
@@ -220,6 +227,7 @@ export const GROUPS: readonly Group[] = [
     items: [
       { slug: "rows", name: "Rows", classes: ".srow .ib" },
       { slug: "tbl", name: "Table", classes: "table.tbl .tbl-wrap" },
+      { slug: "accordion", name: "Accordion", exports: ["Accordion"] },
       { slug: "divider", name: "Divider", classes: ".divider" },
     ],
   },
@@ -257,7 +265,10 @@ export const GROUPS: readonly Group[] = [
   {
     id: "charts",
     zh: "图表",
-    items: [{ slug: "stat-tile", name: "StatTile", exports: ["StatTile", "StatGrid"] }],
+    items: [
+      { slug: "stat-tile", name: "StatTile", exports: ["StatTile", "StatGrid"] },
+      { slug: "bar-list", name: "BarList", exports: ["BarList"] },
+    ],
   },
   {
     id: "layout",
@@ -277,6 +288,7 @@ export const GROUPS: readonly Group[] = [
       { slug: "avatar", name: "Avatar", classes: ".av", exports: ["Avatar", "AgentAvatar"] },
       { slug: "kbd", name: "Kbd", classes: ".kbd" },
       { slug: "icon", name: "Icon", exports: ["Icon"] },
+      { slug: "timer", name: "Timer", exports: ["Timer"] },
       { slug: "workshop-emblem", name: "WorkshopEmblem", exports: ["WorkshopEmblem"] },
       {
         slug: "react",

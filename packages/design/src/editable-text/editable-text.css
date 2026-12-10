@@ -1,0 +1,71 @@
+/*
+ * EditableText：行内点击即改的文本控件。
+ * 遵循 shape.md / checklist.md：展示态纯文字 + 悬停 --fill，编辑态复用 Band Design `.field`。
+ */
+.band-etext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: var(--control-h-sm);
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: text;
+  transition: background var(--sixteenth) var(--ease);
+}
+
+.band-etext-btn:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+.band-etext-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.band-etext-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.band-etext-val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.band-etext-empty {
+  color: var(--muted);
+}
+
+.band-etext-icon {
+  flex: none;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity var(--sixteenth) var(--ease);
+}
+
+.band-etext-btn:hover:not(:disabled) .band-etext-icon,
+.band-etext-btn:focus-visible .band-etext-icon {
+  opacity: 1;
+}
+
+.band-etext-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .band-etext-btn {
+    min-height: 36px;
+  }
+  .band-etext-icon {
+    opacity: 1;
+  }
+}

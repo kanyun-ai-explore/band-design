@@ -1,0 +1,112 @@
+/*
+ * AgentCard：Agent 成员状态卡。
+ * 遵循 shape.md / glyphs.md：无内嵌边框，行尾复用原生 <Glyph>，默认落在 --sunk 浅面；
+ * 独立作为可移动卡片时可选 surface="card"（仅最外层一圈细边）。
+ */
+.band-acard {
+  container: band-acard / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--r-lg);
+  background: var(--sunk);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-ui);
+  line-height: 1.5;
+}
+
+.band-acard:where([data-surface="card"]) {
+  background: var(--panel);
+  border: var(--hairline) solid var(--rule);
+}
+
+.band-acard-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-acard-ident {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.band-acard-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.band-acard-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.band-acard-role {
+  font-size: var(--fs-meta);
+  color: var(--muted);
+}
+
+.band-acard-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.band-acard:where([data-status="failed"]) .band-acard-status {
+  color: var(--bad);
+}
+
+.band-acard:where([data-status="needs"]) .band-acard-status {
+  color: var(--warn);
+}
+
+.band-acard-task {
+  margin: 0;
+  font-size: var(--fs-dense);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.band-acard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.band-acard-meta {
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.band-acard-actions {
+  margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@container band-acard (max-width: 340px) {
+  .band-acard-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .band-acard-status {
+    grid-column: 2;
+  }
+  .band-acard-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
