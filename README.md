@@ -28,7 +28,7 @@
   <a href="#交给-agent">交给 Agent</a>
 </p>
 
-> **English.** Band Design is the design system behind [Band](https://kanyun-ai-explore.github.io/band/), a platform where teams review, comment on and ship what AI produces. This repository is the source of its public site: tokens, 44 documented components with live previews, and page-level rules for building Band plugins. Components ship on npm as [`band-design`](https://www.npmjs.com/package/band-design); tokens as [`@kanyun-ai-infra/band-tokens`](https://www.npmjs.com/package/@kanyun-ai-infra/band-tokens). The site and docs are written in Chinese.
+> **English.** Band Design is the design system behind [Band](https://kanyun-ai-explore.github.io/band/), a platform where teams review, comment on and ship what AI produces. This repository contains its design tokens (`packages/tokens`), React component library (`packages/design`), and public documentation site (60 documented component pages with live previews and page-level rules for building Band plugins). Components ship on npm as [`band-design`](https://www.npmjs.com/package/band-design); tokens as [`@kanyun-ai-infra/band-tokens`](https://www.npmjs.com/package/@kanyun-ai-infra/band-tokens). The site and docs are written in Chinese. This repository does not accept external pull requests — please submit feedback or bug reports via [Band Community Issues](https://github.com/kanyun-ai-explore/band-community/issues/new/choose).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/shot-wall-dark.png">
@@ -39,7 +39,7 @@
 
 Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的每一块界面都由插件拼成，Band Design 让平台自带的插件和你写的插件看起来、用起来是同一个产品。
 
-本仓是 Band Design 站点的源码。站点分三部分：
+本仓是 Band Design 令牌、组件库与文档站点的单仓源码。站点分三部分：
 
 <table>
   <tr>
@@ -59,7 +59,7 @@ Band 是在 AI 产出的交付物上做团队协作的平台。项目页上的�
           <img alt="组件：意见卡的几种状态" src=".github/assets/shot-components-light.png">
         </picture>
       </a>
-      <p><b><a href="https://kanyun-ai-explore.github.io/band-design/components">组件</a></b><br>44 个组件，每页都有活的预览台（浅色、深色、390 宽）、变体与状态、API、代码、何时用与何时不用、键盘与读屏行为。</p>
+      <p><b><a href="https://kanyun-ai-explore.github.io/band-design/components">组件</a></b><br>60 个组件页，每页都有活的预览台（浅色、深色、390 宽）、变体与状态、API、代码、何时用与何时不用、键盘与读屏行为。</p>
     </td>
     <td width="33%" valign="top">
       <a href="https://kanyun-ai-explore.github.io/band-design/pages">
@@ -113,20 +113,22 @@ npm install -D band-design
 ## 仓库结构
 
 ```text
-foundations/   基础各页的正文（Markdown）
-components/    组件各页的正文，一个组件一页
-views/         「页面」一节的规则正文
-site/          站点源码（React + Vite），构建时读取上面三个目录
-scripts/       本地预览与发布前的检查
+packages/tokens/  设计令牌与基础样式（发布为 @kanyun-ai-infra/band-tokens）
+packages/design/  React 展示件与交互组件库（发布为 band-design）
+foundations/      基础各页的正文（Markdown）
+components/       组件各页的正文（60 个组件页）
+views/            「页面」一节的规则正文
+site/             文档站点源码（React + Vite），直接消费本地 workspace 包
+scripts/          本地预览、覆盖校验与发布自检
 ```
 
-改规则只改 Markdown；令牌与组件的取值来自 npm 上发布的 `band-design` 与 `@kanyun-ai-infra/band-tokens`，本仓不手抄。本地运行与提交流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+维护者本地运行与检查流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 反馈与参与
 
-- 文档有误、示例跑不通、想要新的组件或规则：到 Band Community [选择反馈模板](https://github.com/kanyun-ai-explore/band-community/issues/new/choose)提交。
-- 安全问题请勿公开提交，按[私密漏洞报告](https://github.com/kanyun-ai-explore/band-community/security/advisories/new)流程报告。
-- 想直接改文档或站点：见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 本仓暂不接收外部 Pull Request（自动关闭外部 PR）。
+- 文档有误、示例异常、需要新的组件或规范：请到 Band Community [选择反馈模板](https://github.com/kanyun-ai-explore/band-community/issues/new/choose)提交 Issue。
+- 安全问题请勿公开提交，请按[私密漏洞报告](https://github.com/kanyun-ai-explore/band-community/security/advisories/new)流程报告。
 
 ## 许可
 

@@ -1,0 +1,48 @@
+name: Close External Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  close-external-pr:
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment and close external pull request
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) return;
+            const { owner, repo } = context.repo;
+            const issueNumber = pr.number;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: [
+                "感谢关注 Band Design。本仓暂不接收外部 Pull Request。",
+                "",
+                "如遇到问题或有改进建议，请前往 [Band Community](https://github.com/kanyun-ai-explore/band-community/issues/new/choose) 提交 Issue。",
+                "",
+                "---",
+                "",
+                "Thank you for your interest in Band Design. This repository does not accept external pull requests.",
+                "",
+                "Please open an issue in [Band Community](https://github.com/kanyun-ai-explore/band-community/issues/new/choose) for bug reports or suggestions.",
+              ].join("\n"),
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: issueNumber,
+              state: "closed",
+            });
