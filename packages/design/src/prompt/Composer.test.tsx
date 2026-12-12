@@ -331,6 +331,38 @@ describe("Composer 八个区（输入框框架 note 2026-11-23）", () => {
     expect(onChange).toHaveBeenLastCalledWith({ key: "mg", model: "c" });
   });
 
+  it.each([false, true])("更多模型两次 Esc 逐层复焦（窄屏=%s）", (narrow) => {
+    render(
+      <Host
+        narrow={narrow}
+        onSubmit={vi.fn()}
+        model={keyed({
+          value: { key: "mg", model: "0" },
+          groups: [{ title: "我的 key", keys: [{
+            ...mgKey,
+            unavailable: undefined,
+            models: Array.from({ length: 14 }, (_, i) => ({ id: String(i), name: `模型${i}` })),
+          }] }],
+        })}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "模型0 · 我的 团队网关" });
+    fireEvent.click(trigger);
+    const original = screen.getByRole("menuitem", { name: /更多模型/ });
+    fireEvent.click(original);
+    expect(original.isConnected).toBe(!narrow);
+    const search = screen.getByRole("textbox", { name: "找模型" });
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: "Escape" });
+    expect(screen.queryByRole("menu", { name: "更多模型" })).toBeNull();
+    const returned = screen.getByRole("menuitem", { name: /更多模型/ });
+    expect(returned.isConnected).toBe(true);
+    expect(document.activeElement).toBe(returned);
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("用量圆环：读得到的 key 画进度，浮层里其余写「暂不支持查看用量」，底下去个人设置", () => {
     const go = vi.fn();
     render(
