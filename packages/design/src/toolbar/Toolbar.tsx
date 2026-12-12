@@ -43,7 +43,7 @@ export interface ToolbarSeparatorProps {
   className?: string;
 }
 
-/** 通用工具栏（基于 `@ui-sdk/react/toolbar`）。 */
+/** 通用工具栏，键盘漫游行为取自无头行为库。 */
 export function Toolbar({
   ariaLabel,
   orientation = "horizontal",

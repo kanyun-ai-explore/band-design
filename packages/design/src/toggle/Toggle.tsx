@@ -33,7 +33,7 @@ export interface ToggleProps {
 }
 
 /**
- * 按压开关按钮：基于 `@ui-sdk/react/toggle`，用于工具栏即时状态切换。
+ * 按压开关按钮：按压状态行为取自无头行为库，用于工具栏即时状态切换。
  */
 export function Toggle({
   pressed,
@@ -87,7 +87,7 @@ export interface ToggleGroupProps {
   className?: string;
 }
 
-/** 一组按压开关按钮：基于 `@ui-sdk/react/toggle` 的 `ToggleGroup`，自带方向键漫游。 */
+/** 一组按压开关按钮：分组行为取自无头行为库，自带方向键漫游。 */
 export function ToggleGroup({
   items,
   value,

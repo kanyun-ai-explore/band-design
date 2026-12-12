@@ -46,7 +46,7 @@ export interface DisplayOptionsProps {
 }
 
 /**
- * 列表显示选项浮层：基于 `@ui-sdk/react/popover`、`SegmentedControl` 与 `@ui-sdk/react/switch`。
+ * 列表显示选项浮层：弹层与开关行为取自无头行为库，视图切换复用 `SegmentedControl`。
  */
 export function DisplayOptions({
   views,

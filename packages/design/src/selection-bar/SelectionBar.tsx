@@ -24,7 +24,7 @@ export interface SelectionBarProps {
 }
 
 /**
- * SelectionBar：多选批量操作浮条（基于 `@ui-sdk/react/toolbar`）。
+ * SelectionBar：多选批量操作浮条，键盘漫游行为取自无头行为库。
  */
 export function SelectionBar({
   count,

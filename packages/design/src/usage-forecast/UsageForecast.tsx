@@ -25,7 +25,7 @@ export interface UsageForecastProps {
 }
 
 /**
- * 用量预估条：基于 `@ui-sdk/react/meter`，在一根轨道上同时呈现已用量与预计新增量，并在超出限额时转为危险色提醒。
+ * 用量预估条：计量语义取自无头行为库，在一根轨道上同时呈现已用量与预计新增量，并在超出限额时转为危险色提醒。
  */
 export function UsageForecast({
   label,

@@ -38,7 +38,7 @@ export interface SliderProps {
 }
 
 /**
- * 滑块调节器：基于 `@ui-sdk/react/slider`，用于温度、采样系数、缩放比例、权重等连续区间参数设置。
+ * 滑块调节器：区间调节行为取自无头行为库，用于温度、采样系数、缩放比例、权重等连续区间参数设置。
  */
 export function Slider({
   value,

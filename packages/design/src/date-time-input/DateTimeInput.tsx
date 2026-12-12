@@ -22,7 +22,7 @@ export interface DateInputProps {
   className?: string;
 }
 
-/** 分段式日期输入框（基于 `@ui-sdk/react/date-input`）。 */
+/** 分段式日期输入框，日期编辑行为取自无头行为库。 */
 export function DateInput({
   value,
   defaultValue,
@@ -67,7 +67,7 @@ export interface TimeInputProps {
   className?: string;
 }
 
-/** 分段式时间输入框（基于 `@ui-sdk/react/time-input`）。 */
+/** 分段式时间输入框，时间编辑行为取自无头行为库。 */
 export function TimeInput({
   value,
   defaultValue,

@@ -36,7 +36,7 @@ const MAX_ZOOM = 3;
 const STEP = 0.25;
 
 /**
- * ImagePreview：图片缩略图与灯箱缩放预览（基于 `@ui-sdk/react/dialog` 与 `@ui-sdk/react/toolbar`）。
+ * ImagePreview：图片缩略图与灯箱缩放预览，模态与工具栏行为取自无头行为库。
  */
 export function ImagePreview({
   src,

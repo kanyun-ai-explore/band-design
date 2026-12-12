@@ -37,7 +37,7 @@ export interface ListboxProps {
   className?: string;
 }
 
-/** 常显选项列表（基于 `@ui-sdk/react/listbox`）。 */
+/** 常显选项列表，选项选择与键盘行为取自无头行为库。 */
 export function Listbox({
   options,
   value,

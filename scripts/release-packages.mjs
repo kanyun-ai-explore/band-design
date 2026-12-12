@@ -346,6 +346,10 @@ export function scanStageDir(stageDir) {
       if (INTERNAL_REF.test(line)) {
         problems.push(`内部出处 ${f}:${idx + 1}`);
       }
+      // 公开声明连同 JSDoc 都是 API；行为库只留在运行时实现中。
+      if (f.startsWith("dist/") && f.endsWith(".d.ts") && line.includes("@ui-sdk")) {
+        problems.push(`公开声明包含行为库字样 ${f}:${idx + 1}`);
+      }
     });
     if (/\.(m?js|d\.ts)$/.test(f)) {
       for (const dep of forbiddenImports(text)) {

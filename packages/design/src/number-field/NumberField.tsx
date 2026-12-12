@@ -35,7 +35,7 @@ export interface NumberFieldProps {
 }
 
 /**
- * 数值步进框：基于 `@ui-sdk/react/number-input`，用于并发数、超时秒数、重试次数等精确数字输入。
+ * 数值步进框：数值步进行为取自无头行为库，用于并发数、超时秒数、重试次数等精确数字输入。
  */
 export function NumberField({
   value,

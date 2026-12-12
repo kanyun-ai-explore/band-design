@@ -43,7 +43,7 @@ export interface NavMenuProps {
   className?: string;
 }
 
-/** 顶栏分级导航菜单（基于 `@ui-sdk/react/navigation-menu`）。 */
+/** 顶栏分级导航菜单，导航与键盘漫游行为取自无头行为库。 */
 export function NavMenu({
   items,
   ariaLabel = "主导航",
