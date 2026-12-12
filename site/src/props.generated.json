@@ -389,6 +389,20 @@
       "optional": true,
       "default": null,
       "description": "一次回合都没跑过时画的东西（空态说明由调用方给）；不给就什么都不画。"
+    },
+    {
+      "name": "thinking",
+      "type": "ThinkingView",
+      "optional": true,
+      "default": null,
+      "description": "这一回合的思考；不给时轨迹与没有思考的版本逐像素相同。"
+    },
+    {
+      "name": "thinkingActions",
+      "type": "ThinkingActions",
+      "optional": true,
+      "default": null,
+      "description": "思考正文的读、续页、重试、复制：组件只回报动作，不自己取数、不存正文。"
     }
   ],
   "AppHeader": [
