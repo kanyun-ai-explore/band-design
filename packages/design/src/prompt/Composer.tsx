@@ -3141,6 +3141,14 @@ function ModelMenu({
 }) {
   const [more, setMore] = useState(false);
   const [moreRow, setMoreRow] = useState<HTMLButtonElement | null>(null);
+  const focusOnBack = useRef(false);
+  // 窄屏会卸载父菜单行，等返回后的新节点挂好再归还焦点；悬停收起不抢焦点。
+  useLayoutEffect(() => {
+    if (!more && moreRow && focusOnBack.current) {
+      focusOnBack.current = false;
+      moreRow.focus();
+    }
+  }, [more, moreRow]);
   // 点 key 就换（模型照 keepModel 跟），菜单不关；宿主回写前先按点的那把画
   const [browse, setBrowse] = useState(model.value.key);
   const keys = composerKeys(model);
@@ -3164,8 +3172,8 @@ function ModelMenu({
     commit({ key: key.id, model: id });
   };
   const back = () => {
+    focusOnBack.current = true;
     setMore(false);
-    moreRow?.focus();
   };
   return (
     <Menu
