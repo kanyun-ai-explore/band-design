@@ -14,7 +14,7 @@ export interface ThinkingSegment {
   /** 段号：读正文、订阅、复制都按它回给回调。 */
   seq: number;
   state: ThinkingState;
-  /** 想完了的时长（毫秒）；正在想的段不给，改给 `startedAt`。 */
+  /** 已知的已结束时长（毫秒）；未知时不给，正在想的段改给 `startedAt`。 */
   ms?: number;
   /** 正在想的段从什么时候开始：秒数由界面按页面共用的表走。 */
   startedAt?: string;
@@ -96,13 +96,21 @@ export function thinkingChars(chars: number): string {
  */
 export function thinkingLead(segment: ThinkingSegment, withStep = false): string {
   if (segment.state === "live") return "正在思考 · ";
-  if (withStep && segment.step) return `${segment.step}时 · 思考了 `;
-  return "思考了 ";
+  const lead = thinkingDuration(segment) === undefined ? "思考" : "思考了 ";
+  return withStep && segment.step ? `${segment.step}时 · ${lead}` : lead;
 }
 
-/** 已结束回合汇总那一行的前半句：「思考 3 段，共」。 */
-export function thinkingSummaryLead(count: number): string {
-  return `思考 ${count} 段，共 `;
+/** 只认真实、有限且非负的已结束时长；未知不解释成零。 */
+export function thinkingDuration(segment: ThinkingSegment): number | undefined {
+  const ms = segment.ms;
+  return segment.state !== "live" && ms !== undefined && Number.isFinite(ms) && ms >= 0
+    ? ms
+    : undefined;
+}
+
+/** 已结束回合汇总：任一段时长未知就不提供合计。 */
+export function thinkingSummaryLead(count: number, hasDuration = true): string {
+  return hasDuration ? `思考 ${count} 段，共 ` : `思考 ${count} 段`;
 }
 
 /**
@@ -111,14 +119,17 @@ export function thinkingSummaryLead(count: number): string {
  */
 export function thinkingRegion(segment: ThinkingSegment, time: string, withStep = false): string {
   if (segment.state === "live") return "思考原文：进行中";
-  return withStep && segment.step ? `思考原文：${segment.step}时，${time}` : `思考原文：${time}`;
+  const detail = [withStep && segment.step ? `${segment.step}时` : "", time]
+    .filter(Boolean)
+    .join("，");
+  return detail ? `思考原文：${detail}` : "思考原文";
 }
 
 /** 展开后正文块的样子：一段正文、或一句说明，外加底部那一行按钮。 */
 export interface ThoughtView {
   /** 要画的正文（纯文本，行间是 \n；被隐去的行原样在文本里）。 */
   text?: string;
-  /** 一句话说明（--faint）：读取中 / 无法读取 / 已过保留期 / 无法显示 / 超出保存上限。 */
+  /** 一句话说明（--muted）：读取中 / 无法读取 / 已过保留期 / 无法显示 / 超出保存上限。 */
   message?: string;
   /** 读不到：底部给「重试」。 */
   retry?: boolean;

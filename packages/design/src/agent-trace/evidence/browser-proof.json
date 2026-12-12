@@ -149,5 +149,43 @@
       "animation": "none",
       "transition": "none"
     }
+  ],
+  "oldHost": {
+    "thinkingButtons": 0,
+    "bodyRegions": 0
+  },
+  "unknownModes": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    }
   ]
 }

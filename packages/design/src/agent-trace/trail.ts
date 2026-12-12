@@ -19,6 +19,7 @@ import {
   THINKING_PLACEHOLDER,
   type ThinkingSegment,
   type ThinkingView,
+  thinkingDuration,
   thinkingLead,
   thinkingRegion,
   thinkingSummaryLead,
@@ -58,8 +59,8 @@ export interface ThinkEntry {
 export interface ThinkGroup {
   /** 汇总按钮前半句：「思考 3 段，共 」。 */
   lead: string;
-  /** 总时长。 */
-  time: string;
+  /** 所有段时长均已知时才提供总时长。 */
+  time?: string;
   rows: ThinkRow[];
 }
 
@@ -441,7 +442,8 @@ function thoughtsOf(flow: readonly FlowEntry[]): ThinkEntry[] {
 
 /** 一段思考折成一行：正在想的不给时长（秒数由界面走表）；区域名字只有已结束回合的汇总逐段带步骤名。 */
 function thinkRowOf(segment: ThinkingSegment, withStep = false): ThinkRow {
-  const time = segment.state === "live" ? undefined : thinkingTime(segment.ms ?? 0);
+  const ms = thinkingDuration(segment);
+  const time = ms === undefined ? undefined : thinkingTime(ms);
   return {
     segment,
     lead: thinkingLead(segment, withStep),
@@ -451,16 +453,20 @@ function thinkRowOf(segment: ThinkingSegment, withStep = false): ThinkRow {
 }
 
 /**
- * 已结束回合的思考汇总：几段、共多久。正在想的不进汇总（已结束的回合不该有 live）。
- * 没有段、或只有「模型没给 / 没收集」的状态时不给（那两种不画行）。
+ * 已结束回合的思考汇总：几段、共多久。未封存的 live 段本期不画，也不伪造成完成。
+ * 过期、无法显示的段仍保留；任一段时长未知就不提供合计，没有段时不给汇总。
  */
 function thinkGroupField(thinking: ThinkingView | undefined): Pick<TraceItem, "thinkingGroup"> {
   const segments = (thinking?.segments ?? []).filter((s) => s.state !== "live");
   if (segments.length === 0) return {};
+  const durations = segments.map(thinkingDuration);
+  const hasDuration = durations.every((ms) => ms !== undefined);
   return {
     thinkingGroup: {
-      lead: thinkingSummaryLead(segments.length),
-      time: thinkingTime(segments.reduce((sum, s) => sum + (s.ms ?? 0), 0)),
+      lead: thinkingSummaryLead(segments.length, hasDuration),
+      ...(hasDuration
+        ? { time: thinkingTime(durations.reduce((sum: number, ms) => sum + (ms ?? 0), 0)) }
+        : {}),
       rows: segments.map((s) => thinkRowOf(s, true)),
     },
   };

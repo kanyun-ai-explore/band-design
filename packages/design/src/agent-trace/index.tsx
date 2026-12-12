@@ -291,14 +291,16 @@ function Row({
                 type="button"
                 className="band-plugin-react-trace-think"
                 aria-expanded={group.open}
-                aria-controls={group.id}
+                aria-controls={group.open ? group.id : undefined}
                 onClick={group.toggle}
               >
                 <span>
                   {item.thinkingGroup.lead}
-                  <span className="band-plugin-react-trace-think-time">
-                    {item.thinkingGroup.time}
-                  </span>
+                  {item.thinkingGroup.time !== undefined && (
+                    <span className="band-plugin-react-trace-think-time">
+                      {item.thinkingGroup.time}
+                    </span>
+                  )}
                 </span>
                 <span className="band-plugin-react-trace-caret" aria-hidden="true">
                   ▾
@@ -380,16 +382,16 @@ function ThinkLine({ row, think, bare }: { row: ThinkRow; think: ThinkCtx; bare?
       type="button"
       className="band-plugin-react-trace-think"
       aria-expanded={open}
-      aria-controls={think.id(segment.seq)}
+      aria-controls={open ? think.id(segment.seq) : undefined}
       onClick={() => think.toggle(segment.seq)}
     >
       <span>
         {row.lead}
         {row.time !== undefined ? (
           <span className="band-plugin-react-trace-think-time">{row.time}</span>
-        ) : (
+        ) : live ? (
           <LiveTime segment={segment} />
-        )}
+        ) : null}
       </span>
       <span className="band-plugin-react-trace-caret" aria-hidden="true">
         ▾

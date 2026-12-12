@@ -220,7 +220,7 @@ describe("思考：运行中", () => {
     expect(thinkLabels(el)).toEqual(["思考了 9 秒", "正在思考 · 12 秒"]);
     const done = thinkButton(el, "思考了 9 秒");
     expect(done?.getAttribute("aria-expanded")).toBe("false");
-    expect(done?.getAttribute("aria-controls")).toBeTruthy();
+    expect(done?.getAttribute("aria-controls")).toBeNull();
     // 正文点开前不在 DOM 里
     expect(el.querySelector(".band-plugin-react-trace-thought")).toBeNull();
   });
@@ -453,11 +453,11 @@ describe("思考：正文的十四态", () => {
       },
     );
     // 汇总那一行收着；点开后是两段
-    expect(thinkLabels(el)).toEqual(["思考 2 段，共 0 秒"]);
+    expect(thinkLabels(el)).toEqual(["思考 2 段"]);
     await act(async () =>
       el.querySelector<HTMLButtonElement>(".band-plugin-react-trace-think")?.click(),
     );
-    expect(thinkLabels(el)).toEqual(["思考 2 段，共 0 秒", "思考了 0 秒", "思考了 0 秒"]);
+    expect(thinkLabels(el)).toEqual(["思考 2 段", "思考", "思考"]);
     await act(async () =>
       el.querySelectorAll<HTMLButtonElement>(".band-plugin-react-trace-think")[1]?.click(),
     );
