@@ -24,7 +24,7 @@ export interface OverflowListProps<T> {
 }
 
 /**
- * 溢出折叠列表：基于 `@ui-sdk/react/popover`，在有限空间里展示前 N 项，其余收进 `+N` 顶层浮泡。
+ * 溢出折叠列表：弹层行为取自无头行为库，在有限空间里展示前 N 项，其余收进 `+N` 顶层浮泡。
  */
 export function OverflowList<T>({
   items,

@@ -57,7 +57,7 @@ function formatPayload(value: string | Record<string, unknown>): string {
 }
 
 /**
- * ToolCall：折叠式单次工具调用行（基于 `@ui-sdk/react/collapsible`）。
+ * ToolCall：折叠式单次工具调用行，展开收起行为取自无头行为库。
  */
 export function ToolCall({
   name,

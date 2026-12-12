@@ -39,7 +39,7 @@ export interface AccordionProps {
 }
 
 /**
- * Accordion：手风琴折叠组（基于 `@ui-sdk/react/accordion`）。
+ * Accordion：手风琴折叠组，展开收起行为取自无头行为库。
  */
 export function Accordion({
   items,

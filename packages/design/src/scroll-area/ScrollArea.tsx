@@ -24,7 +24,7 @@ export interface ScrollAreaProps {
   className?: string;
 }
 
-/** 轻量滚动容器（基于 `@ui-sdk/react/scroll-area`）。 */
+/** 轻量滚动容器，滚动区域行为取自无头行为库。 */
 export function ScrollArea({
   maxHeight,
   axis = "vertical",

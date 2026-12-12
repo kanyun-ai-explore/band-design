@@ -55,7 +55,7 @@ export interface CommandPaletteProps {
 }
 
 /**
- * 命令面板：基于 `@ui-sdk/react/command`（可选 `@ui-sdk/react/dialog` 模态承载）。
+ * 命令面板：命令选择与可选模态承载行为取自无头行为库。
  */
 export function CommandPalette({
   items,

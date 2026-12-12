@@ -59,7 +59,7 @@ function indexNodes(nodes: readonly TreeNode[], out: Map<string, TreeNode>): voi
 }
 
 /**
- * 层级节点树：基于 `@ui-sdk/react/tree`，无外框、无行间分隔线；展开态通过左侧细线标明层级。
+ * 层级节点树：键盘漫游与展开行为取自无头行为库，无外框、无行间分隔线；展开态通过左侧细线标明层级。
  */
 export function Tree({
   nodes,

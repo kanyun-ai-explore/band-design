@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   INTERNAL_REF,
   PUBLISH_VERIFY_TIMEOUT_MS,
@@ -10,6 +13,7 @@ import {
   registryArgs,
   selectPackages,
   selectRoute,
+  scanStageDir,
   stagePackageJson,
   stripCssComments,
   stripJsComments,
@@ -100,6 +104,28 @@ describe("stripJsComments & forbiddenImports", () => {
       ["@kanyun-ai-infra/band-plugin-sdk"],
     );
     assert.deepEqual(forbiddenImports('import { Button } from "band-design";'), []);
+  });
+});
+
+describe("公开声明不暴露行为库", () => {
+  it("递归扫描 dist 的全部声明，包含 JSDoc 与未被入口引用的文件", () => {
+    const dir = mkdtempSync(join(tmpdir(), "band-design-declarations-"));
+    try {
+      mkdirSync(join(dir, "dist/nested"), { recursive: true });
+      writeFileSync(join(dir, "dist/index.d.ts"), "export declare const name: string;\n");
+      writeFileSync(join(dir, "dist/nested/extra.d.ts"), "/** 行为取自无头行为库。 */\nexport {};\n");
+      writeFileSync(join(dir, "dist/internal.js"), 'import "@ui-sdk/react";\n');
+      assert.deepEqual(scanStageDir(dir), []);
+      for (const text of [
+        '/** 行为取自 @ui-sdk/react/toolbar。 */\nexport {};\n',
+        'import type { State } from "@ui-sdk/core";\n',
+      ]) {
+        writeFileSync(join(dir, "dist/nested/extra.d.ts"), text);
+        assert.deepEqual(scanStageDir(dir), ["公开声明包含行为库字样 dist/nested/extra.d.ts:1"]);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

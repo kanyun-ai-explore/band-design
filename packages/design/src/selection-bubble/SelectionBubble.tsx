@@ -27,7 +27,7 @@ export interface SelectionBubbleProps {
 }
 
 /**
- * SelectionBubble：划词或选中片段后的轻浮动作栏（基于 `@ui-sdk/react/toolbar`）。
+ * SelectionBubble：划词或选中片段后的轻浮动作栏，键盘漫游行为取自无头行为库。
  */
 export function SelectionBubble({
   open = true,

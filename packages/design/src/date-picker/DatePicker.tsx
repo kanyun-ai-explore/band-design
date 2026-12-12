@@ -51,7 +51,7 @@ export interface CalendarProps {
 }
 
 /**
- * 月历组件：基于 `@ui-sdk/react/calendar`，支持方向键游走与跨月翻页。
+ * 月历组件：日期导航行为取自无头行为库，支持方向键游走与跨月翻页。
  */
 export function Calendar({
   value,
@@ -121,7 +121,7 @@ export interface DatePickerProps {
 }
 
 /**
- * 日期选择器：基于 `@ui-sdk/react/date-picker`，支持直接键入日期或点击日历图标从顶层浮层选取。
+ * 日期选择器：日期选择行为取自无头行为库，支持直接键入日期或点击日历图标从顶层浮层选取。
  */
 export function DatePicker({
   value,
