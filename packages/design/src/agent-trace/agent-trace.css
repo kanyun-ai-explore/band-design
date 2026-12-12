@@ -243,6 +243,173 @@
   background: var(--accent);
 }
 
+/* 已结束回合的思考汇总：交付那一行下面「思考 3 段，共 1 分 12 秒」，点开按步骤列出各段 */
+.band-plugin-react-trace-segs {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 2px 2px;
+}
+.band-plugin-react-trace-segs:where([data-nested]) {
+  margin: 0 0 0 22px;
+}
+
+/* 一行思考：收着时只有一句「思考了 N 秒」，点开才是正文块 */
+.band-plugin-react-trace-think {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.band-plugin-react-trace-think:where(:hover) {
+  color: var(--accent-text);
+}
+.band-plugin-react-trace-think:where(:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent);
+}
+.band-plugin-react-trace-think .band-plugin-react-trace-caret {
+  display: inline-block;
+  transition: transform var(--beat) var(--ease);
+}
+.band-plugin-react-trace-think:where([aria-expanded="false"]) .band-plugin-react-trace-caret {
+  transform: rotate(-90deg);
+}
+.band-plugin-react-trace-think-time {
+  font-family: var(--mono);
+}
+
+/* 展开后的正文块：灰底小块，正文字号小一档、颜色次一档，和回执、意见明显不是一类东西 */
+.band-plugin-react-trace-thought {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 6px 22px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  background: var(--fill);
+  color: var(--muted);
+  font-size: var(--fs-meta);
+  line-height: 1.65;
+}
+.band-plugin-react-trace-thought:where([data-bare]) {
+  margin-left: 0;
+}
+.band-plugin-react-trace-thought-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* 超过 9 行先收成 9 行、底部渐隐（9 × 1.65 = 14.85em） */
+.band-plugin-react-trace-thought-body:where([data-clamp]) {
+  max-height: 14.85em;
+  overflow: hidden;
+  mask-image: linear-gradient(rgb(0 0 0) 70%, transparent);
+}
+.band-plugin-react-trace-thought-hidden {
+  color: var(--muted);
+}
+.band-plugin-react-trace-thought-foot {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.band-plugin-react-trace-thought-foot button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-text);
+  cursor: pointer;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.band-plugin-react-trace-thought-foot button:where(:hover) {
+  text-decoration: underline;
+}
+.band-plugin-react-trace-thought-foot .band-plugin-react-trace-thought-note {
+  color: var(--muted);
+}
+/* 在想时末尾一个 Agent 蓝的呼吸点 */
+.band-plugin-react-trace-thought-live {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+  animation: band-plugin-react-trace-think-pulse calc(var(--beat) * 3) ease-in-out infinite;
+}
+@keyframes band-plugin-react-trace-think-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* 有正文展开的那一步：流水与正文块占满到右缘，「已用」只占标题那一行（390 宽正文才排得下） */
+.band-plugin-react-trace-step:where([data-thought]) .band-plugin-react-trace-main {
+  grid-column: 2 / -1;
+}
+.band-plugin-react-trace-step:where([data-thought]) .band-plugin-react-trace-side {
+  position: absolute;
+  right: 0;
+  top: 7px;
+}
+.band-plugin-react-trace-step:where([data-thought])
+  :is(
+    .band-plugin-react-trace-toggle,
+    .band-plugin-react-trace-step-title,
+    .band-plugin-react-trace-detail:first-of-type
+  ) {
+  padding-right: 118px;
+}
+
+/* 触屏（粗指针）：整行都是可点的按钮，44 高、▾ 放大到行尾；正文块底部的按钮同样 44。 */
+@media (pointer: coarse) {
+  .band-plugin-react-trace-sub:has(> .band-plugin-react-trace-think) {
+    align-items: center;
+  }
+  .band-plugin-react-trace-think {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--control-h-lg, 44px);
+    margin: 0 -8px 0 0;
+    padding: 0 8px 0 0;
+  }
+  .band-plugin-react-trace-think .band-plugin-react-trace-caret {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .band-plugin-react-trace-think:where(:active) {
+    background: var(--fill);
+  }
+  .band-plugin-react-trace-segs {
+    gap: 4px;
+  }
+  .band-plugin-react-trace-thought-foot {
+    align-items: center;
+  }
+  .band-plugin-react-trace-thought-foot button {
+    min-height: var(--control-h-lg, 44px);
+    padding: 0 4px;
+  }
+}
+
 /* 失败之后去哪里重试（按钮在回合栏，这里只说路） */
 .band-plugin-react-trace-banner {
   margin: 0;
@@ -269,5 +436,11 @@
 @media (prefers-reduced-motion: reduce) {
   .band-plugin-react-trace-mark::after {
     animation: none !important;
+  }
+  .band-plugin-react-trace-thought-live {
+    animation: none !important;
+  }
+  .band-plugin-react-trace-think .band-plugin-react-trace-caret {
+    transition: none !important;
   }
 }

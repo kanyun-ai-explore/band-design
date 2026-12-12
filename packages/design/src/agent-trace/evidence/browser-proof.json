@@ -1,0 +1,191 @@
+{
+  "sourceBase": "7ed0bcfb55f1b7c4bb9e8b81a3da6e4293338284",
+  "dom": [
+    {
+      "name": "empty",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 0,
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "summary",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 530,
+      "hash": "1b8ea7284f456d547174ce6ac4bfe9152ab2342c14c6754fc4f699e5dc0bc3ee"
+    },
+    {
+      "name": "shortLog",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 881,
+      "hash": "49003b5f75d49fc9e98691e4bd84490e99e396be59dd97852f1474c034efa008"
+    },
+    {
+      "name": "longLog",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 2228,
+      "hash": "02c0413fdc68d39b21954e631db41aaa3e3782688552f28310be2d2ccaf38e3f"
+    },
+    {
+      "name": "runningSteps",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1915,
+      "hash": "4eaaaa804e695f2de1ab15add3a074525a737e9555d5486ca13b8d65b1f568c9"
+    },
+    {
+      "name": "finishing",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1561,
+      "hash": "29bc49b7d94da29d6df4741f96ce772ba7ae524fe7739194fb0a2f216d295bd4"
+    },
+    {
+      "name": "stopping",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1940,
+      "hash": "3be5941ad3c0d47bb6e66b25ec26a25c69c0ba0b7e6a5fde6dfb3b6c4dfb1f33"
+    },
+    {
+      "name": "slow",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1957,
+      "hash": "06ef1c71ef3f6899b51eb655db23df6dcb84e325eefdf6bee634776d407376bc"
+    },
+    {
+      "name": "delivered",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 657,
+      "hash": "43ab0c3f441804133c9676aff2a82c3886595f895c3a0a97f8942fae3cd72297"
+    },
+    {
+      "name": "gate",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1111,
+      "hash": "75e9db1d6bf52fd37cebdc333767713d664341260765ddc05d8b7163d4e74eae"
+    },
+    {
+      "name": "failed",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1224,
+      "hash": "e208afa1de1954cd0c85d4a79b919fb58b0e97a0119bb4bce0fd7094864b968f"
+    },
+    {
+      "name": "stopped",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 634,
+      "hash": "8ef41fe9b8920617abaee67f0bedc3ea4c5ac25537d6f4644fad5533bfb91744"
+    },
+    {
+      "name": "returned",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 1153,
+      "hash": "4bc16f7aa21fd7705bbb2c4ec18a75ebdaccb659ff9bede3e94e770ca05fe845"
+    },
+    {
+      "name": "endedLog",
+      "sourceEqual": true,
+      "hostEqual": true,
+      "bytes": 2612,
+      "hash": "51e1e2484b3ed40d7fb28d5e60235ad41d13e73b468d88fc52519abaf4e09d53"
+    }
+  ],
+  "modes": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "closed": true,
+      "reclosed": true,
+      "bodyLiteral": true,
+      "height": 17,
+      "executed": false,
+      "overflow": false,
+      "animation": "none",
+      "transition": "none"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "closed": true,
+      "reclosed": true,
+      "bodyLiteral": true,
+      "height": 17,
+      "executed": false,
+      "overflow": false,
+      "animation": "none",
+      "transition": "none"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "closed": true,
+      "reclosed": true,
+      "bodyLiteral": true,
+      "height": 44,
+      "executed": false,
+      "overflow": false,
+      "animation": "none",
+      "transition": "none"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "closed": true,
+      "reclosed": true,
+      "bodyLiteral": true,
+      "height": 44,
+      "executed": false,
+      "overflow": false,
+      "animation": "none",
+      "transition": "none"
+    }
+  ],
+  "oldHost": {
+    "thinkingButtons": 0,
+    "bodyRegions": 0
+  },
+  "unknownModes": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "timeNodes": 0,
+      "bodyRegions": 2,
+      "overflow": false,
+      "controlsValid": true
+    }
+  ]
+}
