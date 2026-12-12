@@ -1,5 +1,6 @@
 {
   "base": "7ed0bcfb55f1b7c4bb9e8b81a3da6e4293338284",
+  "timeZone": "Asia/Shanghai",
   "html": {
     "empty": "",
     "summary": "<div class=\"band-plugin-react-trace\"><div class=\"band-plugin-react-trace-head\"><span class=\"band-plugin-react-trace-head-title\">回合 #2 · Rondo</span></div><ol class=\"band-plugin-react-trace-list\"><li class=\"band-plugin-react-trace-step\" data-state=\"now\"><span class=\"band-plugin-react-trace-mark\" data-mark=\"now\" data-quiet=\"\" aria-hidden=\"true\"></span><div class=\"band-plugin-react-trace-main\"><span class=\"band-plugin-react-trace-step-title\">生成示例页面</span><span class=\"sr-only\">在跑</span></div></li></ol></div>",
