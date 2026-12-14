@@ -101,6 +101,31 @@ export interface ModelConfigStep {
 
 export type ModelConfigPreset = "recommended" | "quality" | "cost" | "custom";
 
+/** 对话模型的思考强度档位；空字符串表示「不设置」（按平台默认）。 */
+export type ModelConfigEffortValue = "" | "low" | "medium" | "high" | "max";
+
+/** 对话第二层的思考强度设置（只认 props，读写、回滚与权限判断由调用方负责）。 */
+export interface ModelConfigChatEffort {
+  /** 当前对话模型的显示名：组头右侧显示「只对 <modelName> 生效」；未传时回退为当前选中对话模型的显示名。 */
+  modelName?: string;
+  /** 当前配置名：用于标准说明句中的「保存在你的「<configName>」配置里」。 */
+  configName?: string;
+  /** 自定义说明句；传入时替代标准说明句。 */
+  description?: ReactNode;
+  /** 当前值（`""` 表示「不设置」）。 */
+  value: ModelConfigEffortValue;
+  /** 禁用切换（例如只读或当前配置不可写）。 */
+  disabled?: boolean;
+  /** 正在保存：禁用切换并在组下提示状态（`true` 显示「正在保存…」，传字符串则直接显示该文案）。 */
+  busy?: boolean | string;
+  /** 已保存提示文案（例如「已保存：低」）。 */
+  saved?: string;
+  /** 读取或保存失败原因（贴组下以错误色显示）。 */
+  error?: string;
+  /** 用户切换档位时回调。 */
+  onChange(next: ModelConfigEffortValue): void;
+}
+
 export interface ModelConfigProps {
   scope: ModelConfigScope;
   /** 第一层列哪些步骤；`once` 只给一个 */
@@ -116,7 +141,7 @@ export interface ModelConfigProps {
   chat?: ComposerModel;
   /**
    * 对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给，
-   * 算不出、被挡或读不到时不给（界面不猜，1a）。
+   * 算不出、被挡或读不到时不给（界面不猜）。
    */
   chatFrom?: ModelConfigFrom;
   /**
@@ -124,6 +149,16 @@ export interface ModelConfigProps {
    * `pending` / `blocked` / `unknown` 或读不到时用。
    */
   chatReason?: string;
+  /**
+   * 第一层「对话」行元信息里的思考强度展示值（例如「低」「中」「高」「最高」）：
+   * 传入非空字符串且对话行无告警或不可用原因时渲染「思考强度：<chatThinking>」；未传或空串时不渲染。
+   */
+  chatThinking?: string;
+  /**
+   * 第二层「对话」中的思考强度设置段：传入时在「对话模型」与底部说明之间渲染五档分段控件与说明句；
+   * 传入后在对话第二层点选对话模型会停留在第二层，便于继续查看或调整该模型的思考强度。未传时不渲染且保持原有交互。
+   */
+  chatEffort?: ModelConfigChatEffort;
   /** 快速配置：值由宿主按当前选择反推（都不匹配就是 `custom`），选一段由宿主算出每步的选择 */
   preset?: { value: ModelConfigPreset; onChange(next: Exclude<ModelConfigPreset, "custom">): void };
   /**

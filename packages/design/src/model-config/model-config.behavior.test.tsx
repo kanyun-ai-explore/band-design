@@ -11,12 +11,19 @@ import { type Driver, driver } from "../overlays/test-driver";
 import type { ComposerModel } from "../prompt/Composer";
 import {
   MODEL_CONFIG_CHAT,
+  MODEL_CONFIG_EFFORT_LABELS,
   ModelConfig,
   modelConfigPage,
   modelConfigSiblings,
   modelConfigTitle,
 } from "./ModelConfig";
-import type { ModelConfigProps, ModelConfigSource, ModelConfigStep } from "./types";
+import { ModelConfigPopover } from "./ModelConfigShell";
+import type {
+  ModelConfigEffortValue,
+  ModelConfigProps,
+  ModelConfigSource,
+  ModelConfigStep,
+} from "./types";
 
 let d: Driver;
 beforeEach(() => {
@@ -525,5 +532,276 @@ describe("评审回归", () => {
     render(<Harness chat={{ ...c, value: { key: "team", model: "opus-old" } }} />);
     await d.settle();
     expect(screen.getByText("这把 key 已不提供这个模型，请编辑")).toBeTruthy();
+  });
+});
+
+describe("思考强度（chatThinking 与 chatEffort）", () => {
+  it("第一层对话行：传 chatThinking 显示「思考强度：<值>」，未传或空白不显示", async () => {
+    render(<Harness chat={chat()} chatThinking="低" />);
+    await d.settle();
+    const row = screen.getByRole("button", { name: /对话/ });
+    expect(row.textContent).toContain("思考强度：低");
+
+    cleanup();
+    render(<Harness chat={chat()} chatThinking="   " />);
+    await d.settle();
+    expect(screen.getByRole("button", { name: /对话/ }).textContent).not.toContain("思考强度");
+  });
+
+  it("第一层对话行：存在 chatReason 或 key/模型不可用告警时不显示思考强度", async () => {
+    render(
+      <Harness
+        chat={chat()}
+        chatThinking="低"
+        chatReason="对话的模型配置尚未确定。"
+      />,
+    );
+    await d.settle();
+    expect(screen.getByRole("button", { name: /对话/ }).textContent).not.toContain("思考强度");
+
+    cleanup();
+    const c = chat();
+    render(
+      <Harness
+        chat={{ ...c, value: { key: "gone", model: "opus" } }}
+        chatThinking="高"
+      />,
+    );
+    await d.settle();
+    expect(screen.getByRole("button", { name: /对话/ }).textContent).not.toContain("思考强度");
+  });
+
+  it("第二层对话：渲染五档思考强度、右侧模型提示与标准说明句，点按与方向键可切换", async () => {
+    const onEffort = vi.fn();
+    function EffortHarness() {
+      const [effort, setEffort] = useState<"" | "low" | "medium" | "high" | "max">("low");
+      return (
+        <Harness
+          chat={chat()}
+          page={MODEL_CONFIG_CHAT}
+          chatEffort={{
+            modelName: "MiniMax-M2",
+            configName: "MiniMax",
+            value: effort,
+            onChange: (next) => {
+              onEffort(next);
+              setEffort(next);
+            },
+          }}
+        />
+      );
+    }
+
+    render(<EffortHarness />);
+    await d.settle();
+
+    const region = screen.getByRole("region", { name: "思考强度" });
+    expect(region.textContent).toContain("只对 MiniMax-M2 生效");
+    expect(region.textContent).toContain(
+      "调低：回复更快、费用更少，不再反复推敲简单问题；代价是复杂任务可能考虑不周。保存在你的「MiniMax」配置里，所有项目都按它；换成别的模型时按那个模型自己的设置。「不设置」按平台默认。",
+    );
+
+    const group = screen.getByRole("radiogroup", { name: "思考强度" });
+    const radios = within(group).getAllByRole("radio");
+    expect(radios.map((r) => r.textContent)).toEqual(["不设置", "低", "中", "高", "最高"]);
+    expect(within(group).getByRole("radio", { name: "低" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+
+    await d.click(within(group).getByRole("radio", { name: "最高" }));
+    expect(onEffort).toHaveBeenLastCalledWith("max");
+    expect(within(group).getByRole("radio", { name: "最高" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+
+    await d.click(within(group).getByRole("radio", { name: "不设置" }));
+    expect(onEffort).toHaveBeenLastCalledWith("");
+
+    const none = within(group).getByRole("radio", { name: "不设置" });
+    act(() => none.focus());
+    await d.keys("ArrowRight");
+    expect(onEffort).toHaveBeenLastCalledWith("low");
+  });
+
+  it("第二层对话：传 chatEffort 时点选或重选对话模型留在第二层，换模型后右侧模型名同步更新", async () => {
+    const onModel = vi.fn();
+    function StatefulChatEffort() {
+      const [val, setVal] = useState({ key: "team", model: "opus" });
+      const base = {
+        ...chat(),
+        value: val,
+        onChange: (next: { key: string; model: string }) => {
+          onModel(next);
+          setVal(next);
+        },
+      };
+      return (
+        <Harness
+          chat={base}
+          page={MODEL_CONFIG_CHAT}
+          chatEffort={{
+            configName: "测试配置",
+            value: "medium",
+            onChange: () => {},
+          }}
+        />
+      );
+    }
+
+    render(<StatefulChatEffort />);
+    await d.settle();
+    // 未显式传 modelName 时自动取当前选中对话模型的显示名
+    expect(screen.getByRole("region", { name: "思考强度" }).textContent).toContain(
+      "只对 Claude Opus 4.8 生效",
+    );
+
+    // 点选新模型：留在第二层且提示同步更新为新模型名
+    await d.click(screen.getByRole("radio", { name: /Claude Sonnet 4.8/ }));
+    expect(onModel).toHaveBeenLastCalledWith({ key: "team", model: "sonnet" });
+    expect(screen.getByRole("radiogroup", { name: "对话模型" })).toBeTruthy();
+    expect(screen.getByRole("radiogroup", { name: "思考强度" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "思考强度" }).textContent).toContain(
+      "只对 Claude Sonnet 4.8 生效",
+    );
+
+    // 再次点选已选中模型：同样停留在第二层
+    await d.click(screen.getByRole("radio", { name: /Claude Sonnet 4.8/ }));
+    expect(screen.getByRole("radiogroup", { name: "思考强度" })).toBeTruthy();
+  });
+
+  it("第二层对话：busy / disabled 禁用切换，状态与错误提示按 role 与 tone 展示", async () => {
+    const onEffort = vi.fn();
+    render(
+      <Harness
+        chat={chat()}
+        page={MODEL_CONFIG_CHAT}
+        chatEffort={{
+          modelName: "",
+          value: "low",
+          busy: true,
+          error: "旧错误不应压过保存中",
+          onChange: onEffort,
+        }}
+      />,
+    );
+    await d.settle();
+    const region = screen.getByRole("region", { name: "思考强度" });
+    expect(region.textContent).not.toContain("只对");
+    expect(region.textContent).toContain("保存在当前配置里");
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("正在保存…");
+    expect(status.getAttribute("data-tone")).toBe("busy");
+
+    await d.click(within(region).getByRole("radio", { name: "高" }));
+    expect(onEffort).not.toHaveBeenCalled();
+
+    cleanup();
+    render(
+      <Harness
+        chat={chat()}
+        page={MODEL_CONFIG_CHAT}
+        chatEffort={{
+          value: "low",
+          error: "保存失败：网络异常",
+          onChange: onEffort,
+        }}
+      />,
+    );
+    await d.settle();
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("保存失败：网络异常");
+    expect(alert.getAttribute("data-tone")).toBe("error");
+
+    cleanup();
+    render(
+      <Harness
+        chat={chat()}
+        page={MODEL_CONFIG_CHAT}
+        chatEffort={{
+          value: "high",
+          saved: "已保存：高",
+          description: "自定义说明",
+          onChange: onEffort,
+        }}
+      />,
+    );
+    await d.settle();
+    expect(screen.getByText("自定义说明")).toBeTruthy();
+    const saved = screen.getByRole("status");
+    expect(saved.textContent).toBe("已保存：高");
+    expect(saved.getAttribute("data-tone")).toBe("saved");
+  });
+
+  it("外壳透传：在 ModelConfigPopover 中切模型留在第二层、改思考强度后点「返回」回第一层看到新强度", async () => {
+    function PopoverFlow() {
+      const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+      const [open, setOpen] = useState(true);
+      const [page, setPage] = useState<string | null>(null);
+      const [val, setVal] = useState({ key: "team", model: "opus" });
+      const [efforts, setEfforts] = useState<Record<string, ModelConfigEffortValue>>({
+        opus: "low",
+      });
+      const base = { ...chat(), value: val, onChange: setVal };
+      const curEffort = efforts[val.model] ?? "";
+      return (
+        <>
+          <button type="button" ref={setAnchor} onClick={() => setOpen(true)}>
+            触发器
+          </button>
+          <ModelConfigPopover
+            open={open}
+            onOpenChange={setOpen}
+            anchor={anchor}
+            scope="me"
+            steps={STEPS}
+            onPick={() => {}}
+            chat={base}
+            chatThinking={curEffort ? MODEL_CONFIG_EFFORT_LABELS[curEffort] : undefined}
+            chatEffort={{
+              configName: "示例配置",
+              value: curEffort,
+              onChange: (next) => setEfforts((prev) => ({ ...prev, [val.model]: next })),
+            }}
+            page={page}
+            onPage={setPage}
+          />
+        </>
+      );
+    }
+
+    render(<PopoverFlow />);
+    await d.settle();
+
+    // 第一层初始显示思考强度：低
+    const chatRow = screen.getByRole("button", { name: /对话/ });
+    expect(chatRow.textContent).toContain("思考强度：低");
+
+    // 推入第二层
+    await d.click(chatRow);
+    expect(screen.getByRole("region", { name: "思考强度" }).textContent).toContain(
+      "只对 Claude Opus 4.8 生效",
+    );
+
+    // 切换对话模型：留在第二层，且新模型默认「不设置」
+    await d.click(screen.getByRole("radio", { name: /Claude Sonnet 4.8/ }));
+    expect(screen.getByRole("region", { name: "思考强度" }).textContent).toContain(
+      "只对 Claude Sonnet 4.8 生效",
+    );
+    const effortGroup = screen.getByRole("radiogroup", { name: "思考强度" });
+    expect(
+      within(effortGroup).getByRole("radio", { name: "不设置" }).getAttribute("aria-checked"),
+    ).toBe("true");
+
+    // 为新模型设置「高」
+    await d.click(within(effortGroup).getByRole("radio", { name: "高" }));
+    expect(
+      within(effortGroup).getByRole("radio", { name: "高" }).getAttribute("aria-checked"),
+    ).toBe("true");
+
+    // 点返回回到第一层，看到思考强度：高
+    await d.click(screen.getByRole("button", { name: "返回" }));
+    const updatedRow = screen.getByRole("button", { name: /对话/ });
+    expect(updatedRow.textContent).toContain("Claude Sonnet 4.8");
+    expect(updatedRow.textContent).toContain("思考强度：高");
   });
 });
