@@ -32,6 +32,8 @@ import {
 import { SegmentedControl } from "../segmented";
 import type {
   ModelConfigCapability,
+  ModelConfigChatEffort,
+  ModelConfigEffortValue,
   ModelConfigOption,
   ModelConfigProps,
   ModelConfigSource,
@@ -39,6 +41,35 @@ import type {
   ModelConfigVersion,
 } from "./types";
 import "./model-config.css";
+
+/** 思考强度档位的中文显示名（不含「不设置」）。 */
+export const MODEL_CONFIG_EFFORT_LABELS: Readonly<
+  Record<Exclude<ModelConfigEffortValue, "">, string>
+> = {
+  low: "低",
+  medium: "中",
+  high: "高",
+  max: "最高",
+};
+
+/** 思考强度五档选项（不设置 / 低 / 中 / 高 / 最高）。 */
+export const MODEL_CONFIG_EFFORT_OPTIONS: readonly {
+  value: ModelConfigEffortValue;
+  label: string;
+}[] = [
+  { value: "", label: "不设置" },
+  { value: "low", label: MODEL_CONFIG_EFFORT_LABELS.low },
+  { value: "medium", label: MODEL_CONFIG_EFFORT_LABELS.medium },
+  { value: "high", label: MODEL_CONFIG_EFFORT_LABELS.high },
+  { value: "max", label: MODEL_CONFIG_EFFORT_LABELS.max },
+];
+
+function defaultEffortDescription(configName: string | undefined): string {
+  const where = configName?.trim()
+    ? `保存在你的「${configName.trim()}」配置里`
+    : "保存在当前配置里";
+  return `调低：回复更快、费用更少，不再反复推敲简单问题；代价是复杂任务可能考虑不周。${where}，所有项目都按它；换成别的模型时按那个模型自己的设置。「不设置」按平台默认。`;
+}
 
 /** 用途的界面名与图标（用词表：图像生成 / 视频生成 / 语音合成）。 */
 export const MODEL_CONFIG_CAPABILITY: Readonly<
@@ -330,8 +361,16 @@ function StepPicker({
   );
 }
 
-/** 对话的第二层：费用承担（key）与对话模型，数据就是输入框的 `ComposerModel`。 */
-function ChatPicker({ chat, onDone }: { chat: ComposerModel; onDone(): void }) {
+/** 对话的第二层：费用承担（key）、对话模型与可选思考强度，数据来自 `ComposerModel` 与 `chatEffort`。 */
+function ChatPicker({
+  chat,
+  chatEffort,
+  onDone,
+}: {
+  chat: ComposerModel;
+  chatEffort?: ModelConfigChatEffort | undefined;
+  onDone(): void;
+}) {
   const id = useId();
   // 整组用不了（功能还没上线）、这把 key 用不了、这把 key 没有能选的模型：都灰掉、写原因（同输入框的模型菜单）
   const keys = chat.groups.flatMap((g) =>
@@ -345,6 +384,30 @@ function ChatPicker({ chat, onDone }: { chat: ComposerModel; onDone(): void }) {
   );
   const key = selectedKey(chat);
   const keyOff = !!keys.find((x) => x.k.id === key?.id)?.off;
+  const activeModel = key?.models.find((m) => m.id === chat.value.model);
+  // 存在思考强度段时，点选对话模型停留在第二层，便于连续查看或调整该模型的思考强度；未传时保持原有「选完回第一层」交互。
+  const stayOnModelPick = !!chatEffort;
+  const effortScope = chatEffort
+    ? (chatEffort.modelName !== undefined ? chatEffort.modelName : activeModel?.name)?.trim()
+    : undefined;
+  const effortDesc = chatEffort
+    ? chatEffort.description !== undefined
+      ? chatEffort.description
+      : defaultEffortDescription(chatEffort.configName)
+    : undefined;
+  const effortDisabled = !!(chat.disabled || chatEffort?.disabled || chatEffort?.busy);
+  const effortStatus = !chatEffort
+    ? undefined
+    : chatEffort.busy
+      ? {
+          tone: "busy" as const,
+          text: typeof chatEffort.busy === "string" ? chatEffort.busy : "正在保存…",
+        }
+      : chatEffort.error
+        ? { tone: "error" as const, text: chatEffort.error }
+        : chatEffort.saved
+          ? { tone: "saved" as const, text: chatEffort.saved }
+          : undefined;
   const pickKey = (k: ComposerKey) => {
     const keep = k.models.some((m) => m.id === chat.value.model && !m.unavailable)
       ? chat.value.model
@@ -409,7 +472,7 @@ function ChatPicker({ chat, onDone }: { chat: ComposerModel; onDone(): void }) {
             onValueChange={(next, details) => {
               if (!next || keyOff) return;
               chat.onChange({ key: key.id, model: next });
-              if (details.reason === "item-press") onDone();
+              if (details.reason === "item-press" && !stayOnModelPick) onDone();
             }}
           >
             {key.models.map((m) => (
@@ -424,7 +487,7 @@ function ChatPicker({ chat, onDone }: { chat: ComposerModel; onDone(): void }) {
                       className="band-mc-opt-b"
                       onClick={(e) => {
                         props.onClick?.(e);
-                        if (state.checked && !keyOff) onDone();
+                        if (state.checked && !keyOff && !stayOnModelPick) onDone();
                       }}
                     >
                       <span className="band-mc-opt-t">
@@ -450,6 +513,38 @@ function ChatPicker({ chat, onDone }: { chat: ComposerModel; onDone(): void }) {
           </RadioGroup>
         </section>
       )}
+      {chatEffort && (
+        <section className="band-mc-src" aria-labelledby={`${id}-e`}>
+          <header className="band-mc-src-h">
+            <b id={`${id}-e`}>思考强度</b>
+            {effortScope && <span>只对 {effortScope} 生效</span>}
+          </header>
+          <div className="band-mc-effort">
+            <SegmentedControl<ModelConfigEffortValue>
+              label="思考强度"
+              size="sm"
+              value={chatEffort.value}
+              disabled={effortDisabled}
+              options={MODEL_CONFIG_EFFORT_OPTIONS}
+              onChange={(next) => {
+                if (!effortDisabled) chatEffort.onChange(next);
+              }}
+              className="band-mc-effort-seg"
+            />
+            {effortDesc && <p className="band-mc-effort-desc">{effortDesc}</p>}
+            {effortStatus && (
+              <p
+                className="band-mc-effort-state"
+                data-tone={effortStatus.tone}
+                role={effortStatus.tone === "error" ? "alert" : "status"}
+                aria-live={effortStatus.tone === "error" ? "assertive" : "polite"}
+              >
+                {effortStatus.text}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
       {chat.foot && <div className="band-mc-foot">{chat.foot}</div>}
     </div>
   );
@@ -463,6 +558,8 @@ export function ModelConfig(props: ModelConfigProps) {
     chat,
     chatFrom,
     chatReason,
+    chatThinking,
+    chatEffort,
     preset,
     readOnly,
     mediaDisabled,
@@ -505,7 +602,7 @@ export function ModelConfig(props: ModelConfigProps) {
   if (shown === MODEL_CONFIG_CHAT && chat) {
     return (
       <div className="band-mc" data-scope={scope} data-page="2" ref={root}>
-        <ChatPicker chat={chat} onDone={() => onPage(null)} />
+        <ChatPicker chat={chat} chatEffort={chatEffort} onDone={() => onPage(null)} />
       </div>
     );
   }
@@ -551,6 +648,7 @@ export function ModelConfig(props: ModelConfigProps) {
   const used = usageText(key?.usage);
   // 宿主说这一项用不了（服务端 reason）：整行只写原因，不写费用、不写来源层
   const rowWarn = chatReason ?? chatWarn;
+  const thinking = chatThinking?.trim();
   const anyEdited = steps.some((s) => s.edited);
 
   return (
@@ -587,6 +685,7 @@ export function ModelConfig(props: ModelConfigProps) {
                     {used}
                   </span>
                 )}
+                {key && !rowWarn && thinking && <span>思考强度：{thinking}</span>}
               </>
             }
             onOpen={readOnly || chat.disabled ? undefined : () => onPage(MODEL_CONFIG_CHAT)}

@@ -298,6 +298,40 @@
   color: var(--muted);
 }
 
+/* 对话第二层：思考强度段 */
+.band-mc-effort {
+  display: grid;
+  gap: 6px;
+  padding: 0 8px;
+}
+.band-mc-effort-seg {
+  display: flex;
+  width: 100%;
+}
+.band-mc-effort-seg .band-seg-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 6px;
+}
+.band-mc-effort-desc {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.band-mc-effort-state {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.band-mc-effort-state:where([data-tone="saved"]) {
+  color: var(--ok);
+}
+.band-mc-effort-state:where([data-tone="error"]) {
+  color: var(--bad);
+}
+
 /* 底部说明与动作 */
 .band-mc-foot {
   display: flex;

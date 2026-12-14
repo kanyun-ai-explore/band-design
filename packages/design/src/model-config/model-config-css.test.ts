@@ -14,4 +14,18 @@ describe("model-config.css 与 prompt.css 层叠特异度", () => {
       /\.band-plugin-react-prompt-handoff\.choice\[data-collapsed\]\s*\{[^}]*min-width:\s*0;[^}]*flex-shrink:\s*0;/s,
     );
   });
+
+  it("思考强度段样式使用设计令牌且分段控件可满宽均布", () => {
+    expect(modelConfigCss).toMatch(/\.band-mc-effort\s*\{[^}]*display:\s*grid;/s);
+    expect(modelConfigCss).toMatch(/\.band-mc-effort-seg\s*\{[^}]*width:\s*100%;/s);
+    expect(modelConfigCss).toMatch(
+      /\.band-mc-effort-desc\s*\{[^}]*font-size:\s*var\(--fs-caption\);[^}]*color:\s*var\(--muted\);/s,
+    );
+    expect(modelConfigCss).toMatch(
+      /\.band-mc-effort-state:where\(\[data-tone="saved"\]\)\s*\{[^}]*color:\s*var\(--ok\);/s,
+    );
+    expect(modelConfigCss).toMatch(
+      /\.band-mc-effort-state:where\(\[data-tone="error"\]\)\s*\{[^}]*color:\s*var\(--bad\);/s,
+    );
+  });
 });

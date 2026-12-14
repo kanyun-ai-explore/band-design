@@ -4279,7 +4279,7 @@
       "type": "ModelConfigFrom",
       "optional": true,
       "default": null,
-      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜，1a）。"
+      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜）。"
     },
     {
       "name": "chatReason",
@@ -4287,6 +4287,20 @@
       "optional": true,
       "default": null,
       "description": "对话那一项现在用不了的原因（服务端 `reason`）：给了就写在对话行下，不给来源层与费用句，不猜。 `pending` / `blocked` / `unknown` 或读不到时用。"
+    },
+    {
+      "name": "chatThinking",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层「对话」行元信息里的思考强度展示值（例如「低」「中」「高」「最高」）： 传入非空字符串且对话行无告警或不可用原因时渲染「思考强度：<chatThinking>」；未传或空串时不渲染。"
+    },
+    {
+      "name": "chatEffort",
+      "type": "ModelConfigChatEffort",
+      "optional": true,
+      "default": null,
+      "description": "第二层「对话」中的思考强度设置段：传入时在「对话模型」与底部说明之间渲染五档分段控件与说明句； 传入后在对话第二层点选对话模型会停留在第二层，便于继续查看或调整该模型的思考强度。未传时不渲染且保持原有交互。"
     },
     {
       "name": "preset",
@@ -4493,7 +4507,7 @@
       "type": "ModelConfigFrom",
       "optional": true,
       "default": null,
-      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜，1a）。"
+      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜）。"
     },
     {
       "name": "chatReason",
@@ -4501,6 +4515,20 @@
       "optional": true,
       "default": null,
       "description": "对话那一项现在用不了的原因（服务端 `reason`）：给了就写在对话行下，不给来源层与费用句，不猜。 `pending` / `blocked` / `unknown` 或读不到时用。"
+    },
+    {
+      "name": "chatThinking",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层「对话」行元信息里的思考强度展示值（例如「低」「中」「高」「最高」）： 传入非空字符串且对话行无告警或不可用原因时渲染「思考强度：<chatThinking>」；未传或空串时不渲染。"
+    },
+    {
+      "name": "chatEffort",
+      "type": "ModelConfigChatEffort",
+      "optional": true,
+      "default": null,
+      "description": "第二层「对话」中的思考强度设置段：传入时在「对话模型」与底部说明之间渲染五档分段控件与说明句； 传入后在对话第二层点选对话模型会停留在第二层，便于继续查看或调整该模型的思考强度。未传时不渲染且保持原有交互。"
     },
     {
       "name": "preset",
@@ -4635,7 +4663,7 @@
       "type": "ModelConfigFrom",
       "optional": true,
       "default": null,
-      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜，1a）。"
+      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜）。"
     },
     {
       "name": "chatReason",
@@ -4643,6 +4671,20 @@
       "optional": true,
       "default": null,
       "description": "对话那一项现在用不了的原因（服务端 `reason`）：给了就写在对话行下，不给来源层与费用句，不猜。 `pending` / `blocked` / `unknown` 或读不到时用。"
+    },
+    {
+      "name": "chatThinking",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层「对话」行元信息里的思考强度展示值（例如「低」「中」「高」「最高」）： 传入非空字符串且对话行无告警或不可用原因时渲染「思考强度：<chatThinking>」；未传或空串时不渲染。"
+    },
+    {
+      "name": "chatEffort",
+      "type": "ModelConfigChatEffort",
+      "optional": true,
+      "default": null,
+      "description": "第二层「对话」中的思考强度设置段：传入时在「对话模型」与底部说明之间渲染五档分段控件与说明句； 传入后在对话第二层点选对话模型会停留在第二层，便于继续查看或调整该模型的思考强度。未传时不渲染且保持原有交互。"
     },
     {
       "name": "preset",
@@ -4777,7 +4819,7 @@
       "type": "ModelConfigFrom",
       "optional": true,
       "default": null,
-      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜，1a）。"
+      "description": "对话一行的来源层（「你的选择」「你的默认配置」「工坊的 key」…）：只在这一回合算得出实际用的 key 时给， 算不出、被挡或读不到时不给（界面不猜）。"
     },
     {
       "name": "chatReason",
@@ -4785,6 +4827,20 @@
       "optional": true,
       "default": null,
       "description": "对话那一项现在用不了的原因（服务端 `reason`）：给了就写在对话行下，不给来源层与费用句，不猜。 `pending` / `blocked` / `unknown` 或读不到时用。"
+    },
+    {
+      "name": "chatThinking",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "第一层「对话」行元信息里的思考强度展示值（例如「低」「中」「高」「最高」）： 传入非空字符串且对话行无告警或不可用原因时渲染「思考强度：<chatThinking>」；未传或空串时不渲染。"
+    },
+    {
+      "name": "chatEffort",
+      "type": "ModelConfigChatEffort",
+      "optional": true,
+      "default": null,
+      "description": "第二层「对话」中的思考强度设置段：传入时在「对话模型」与底部说明之间渲染五档分段控件与说明句； 传入后在对话第二层点选对话模型会停留在第二层，便于继续查看或调整该模型的思考强度。未传时不渲染且保持原有交互。"
     },
     {
       "name": "preset",

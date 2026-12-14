@@ -8,8 +8,8 @@
 
 - `ModelConfigButton`：常驻发送框工具栏的入口按钮，展示对话模型短名（`chatShort`）、付款方小标签（`keyTag`：「工坊」「项目」「个人」）与状态圆点（`edited` 强调点 / `warn` 琥珀点）；无可用对话配置时回退显示「模型配置」+ 琥珀点。
 - `ModelConfigPanel`：按 `narrow` 自动在桌面宽浮层 `ModelConfigPopover`（`size="lg"`，第二层带返回按钮）与手机底部抽屉 `ModelConfigSheet`（4/5 高度吸附、可上拉全屏）间切换，关闭时自动将 `page` 重置为 `null`。
-- `ModelConfig` 第一层（概览）：可选 `preset` 快速配置（推荐 / 质量优先 / 成本优先 / 自定义）、对话模型行（`chat`、`chatFrom` / `chatReason`）、各生成步骤行（`image` / `video` / `tts`，支持 `from` 来源层、`unavailableReason`、`locked`「工坊指定」、`edited`、`running`、`version`）、目录不可用提示（`catalogUnavailable`）与 `onReset`「恢复为项目默认」。
-- `ModelConfig` 第二层（选模型）：按 `sources` 分组并标明「费用：`payer`」；未配置凭据的来源展示说明与去处按钮（`unconfigured`）；同用途多未锁定步骤支持「同时用于」批量勾选；`once` 模式直接进入第二层并在底部展示 `actions` 确认按钮。
+- `ModelConfig` 第一层（概览）：可选 `preset` 快速配置（推荐 / 质量优先 / 成本优先 / 自定义）、对话模型行（`chat`、`chatFrom` / `chatReason` / `chatThinking`）、各生成步骤行（`image` / `video` / `tts`，支持 `from` 来源层、`unavailableReason`、`locked`「工坊指定」、`edited`、`running`、`version`）、目录不可用提示（`catalogUnavailable`）与 `onReset`「恢复为项目默认」。
+- `ModelConfig` 第二层（选模型）：生成步骤按 `sources` 分组并标明「费用：`payer`」；未配置凭据的来源展示说明与去处按钮（`unconfigured`）；同用途多未锁定步骤支持「同时用于」批量勾选；`once` 模式直接进入第二层并在底部展示 `actions` 确认按钮。对话第二层除费用承担与对话模型外，支持可选 `chatEffort` 思考强度五档分段控件（不设置 / 低 / 中 / 高 / 最高），传入后点选对话模型停留在第二层以便继续调整。
 
 ## 状态
 
