@@ -78,7 +78,7 @@ describe("PromptInput", () => {
         plusMenuItems={[{ id: "q", label: "在对话里引用", onSelect: () => {} }]}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加文件、来源与在对话里引用" }));
     const slot = (name: RegExp) =>
       screen.getByRole("menuitem", { name }).querySelector(".band-plugin-react-prompt-ico");
     expect(slot(/上传文件/)?.querySelector("svg.lucide-file-up")).toBeTruthy();
@@ -87,6 +87,32 @@ describe("PromptInput", () => {
     const empty = slot(/在对话里引用/);
     expect(empty).toBeTruthy();
     expect(empty?.childElementCount).toBe(0);
+  });
+
+  it("「+」的可及名与悬浮提示写出菜单里真正能添加的内容", () => {
+    const source: AttachSource = {
+      id: "db-table",
+      label: "从数据库添加",
+      source: "@rush/band-db",
+      mount: () => () => {},
+    };
+    render(
+      <Host
+        onSubmit={vi.fn()}
+        attach={manualUploader().up}
+        sources={[source]}
+        capabilities={{ list: [{ id: "q", name: "查询", kind: "skill" }] }}
+        connectors={{ list: [{ id: "lin", name: "Linear", builtIn: false, authorized: true }] }}
+        plusMenuItems={[{ id: "quote", label: "在对话里引用", onSelect: vi.fn() }]}
+      />,
+    );
+    const name = "添加文件、来源、能力、连接器与在对话里引用";
+    const plus = screen.getByRole("button", { name });
+    expect(plus.getAttribute("title")).toMatch(
+      /^添加文件（(?:⌘|Ctrl\+)U）、来源、能力、连接器与在对话里引用$/,
+    );
+    fireEvent.click(plus);
+    expect(screen.getByRole("menu", { name })).toBeTruthy();
   });
 
   it("长粘贴：缺省折成「粘贴的文本」条目；foldPaste=false 不折、不拦，留给输入框粘进正文", () => {
@@ -540,7 +566,7 @@ describe("PromptInput", () => {
     const { up } = manualUploader();
     const { container } = render(<Host onSubmit={vi.fn()} attach={up} />);
     const hint = "单个 1 GB、合计 2 GB 以内";
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加文件" }));
     const item = screen.getByRole("menuitem", { name: /上传文件/ });
     expect(item.textContent).toContain(hint);
     expect(item.textContent).not.toContain("图片");
@@ -928,7 +954,7 @@ describe("PromptInput", () => {
       },
     };
     render(<Host onSubmit={vi.fn()} sources={[source]} />);
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加来源" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /从数据库添加/ }));
     fireEvent.click(screen.getByRole("button", { name: "users" }));
     const tray = screen.getByRole("list", { name: "附件" });
@@ -956,7 +982,7 @@ describe("PromptInput", () => {
       },
     };
     render(<Host onSubmit={vi.fn()} sources={[source]} />);
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加来源" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /选镜头/ }));
     fireEvent.click(screen.getByRole("button", { name: "镜头 3" }));
     const chips = screen.getByRole("list", { name: "引用、能力与连接器" });
@@ -1047,7 +1073,7 @@ describe("PromptInput", () => {
         }}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加连接器" }));
     expect(
       (screen.getByRole("menuitemcheckbox", { name: /GitHub/ }) as HTMLButtonElement).disabled,
     ).toBe(true);
@@ -1078,7 +1104,7 @@ describe("PromptInput", () => {
         }}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加连接器" }));
     const gitlab = screen.getByRole("menuitemcheckbox", { name: /GitLab/ }) as HTMLButtonElement;
     expect(gitlab.textContent).toContain("工坊的连接");
     expect(gitlab.textContent).not.toContain("Agent 自带");
@@ -1102,7 +1128,7 @@ describe("PromptInput", () => {
       },
     };
     render(<Host onSubmit={vi.fn()} sources={[bad]} />);
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加来源" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /坏来源/ }));
     expect(screen.getByRole("region", { name: "坏来源" }).textContent).toContain(
       "@acme/bad 的选择器没打开：boom",
@@ -1287,7 +1313,7 @@ describe("PromptInput", () => {
         connectors={{ list: [{ id: "lin", name: "Linear", builtIn: false, authorized: true }] }}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加连接器与宿主项" }));
     const menu = screen.getByRole("menu");
     const seps = menu.querySelectorAll("hr.band-plugin-react-prompt-sep");
     expect(seps).toHaveLength(2);
@@ -1296,7 +1322,7 @@ describe("PromptInput", () => {
     expect(seps[1]?.nextElementSibling?.textContent).toContain("宿主项");
     unmount();
     render(<Host onSubmit={vi.fn()} plusMenuItems={item} />);
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加宿主项" }));
     expect(screen.getByRole("menu").querySelectorAll("hr")).toHaveLength(0);
   });
 
@@ -1312,7 +1338,7 @@ describe("PromptInput", () => {
         ]}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加在对话里引用与不能点" }));
     const off = screen.getByRole("menuitem", { name: /不能点/ });
     expect(off.getAttribute("aria-disabled")).toBe("true");
     expect(
@@ -1349,7 +1375,7 @@ describe("PromptInput", () => {
       render(
         <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "添加" }));
+      fireEvent.click(screen.getByRole("button", { name: "添加x" }));
       const menu = screen.getByRole("menu");
       expect(menu.style.bottom).toBe(`${window.innerHeight - 600 + 6}px`);
       expect(menu.style.top).toBe("auto");
@@ -1365,7 +1391,7 @@ describe("PromptInput", () => {
       render(
         <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "添加" }));
+      fireEvent.click(screen.getByRole("button", { name: "添加x" }));
       const menu = screen.getByRole("menu");
       expect(menu.style.top).toBe("66px");
       expect(menu.style.bottom).toBe("auto");
@@ -1386,7 +1412,7 @@ describe("PromptInput", () => {
         render(
           <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
         );
-        fireEvent.click(screen.getByRole("button", { name: "添加" }));
+        fireEvent.click(screen.getByRole("button", { name: "添加x" }));
         const menu = screen.getByRole("menu");
         expect(menu.style.left).toBe("20px");
         // 模拟相邻面板撤下：锚点尺寸不变，只平移；没有 resize / scroll 事件。
@@ -1419,7 +1445,7 @@ describe("PromptInput", () => {
         render(
           <Host onSubmit={vi.fn()} plusMenuItems={[{ id: "a", label: "x", onSelect: vi.fn() }]} />,
         );
-        fireEvent.click(screen.getByRole("button", { name: "添加" }));
+        fireEvent.click(screen.getByRole("button", { name: "添加x" }));
         const menu = screen.getByRole("menu");
         expect(menu.style.left).toBe(`${window.innerWidth - 200}px`);
         width.mockReturnValue(300);
