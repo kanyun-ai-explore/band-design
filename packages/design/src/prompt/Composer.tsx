@@ -1411,6 +1411,25 @@ export function Composer(props: ComposerProps) {
     plusMenuItems.length > 0 ||
     (capabilities?.list.length ?? 0) > 0 ||
     (connectors?.list.length ?? 0) > 0;
+  // 「+」的可及名跟着菜单里真实有的段走：只说「添加」，读屏与页面快照里都看不出加的是文件、来源还是能力
+  const plusSections = attachmentPanel
+    ? [attach ? "文件" : "", imports.length > 0 ? "来源" : ""]
+    : [
+        attach ? "文件" : "",
+        imports.length > 0 || sources.length > 0 ? "来源" : "",
+        (capabilities?.list.length ?? 0) > 0 ? "能力" : "",
+        (connectors?.list.length ?? 0) > 0 ? "连接器" : "",
+        ...plusMenuItems.map((item) => item.label),
+      ];
+  const plusParts = plusSections.filter(Boolean);
+  const plusList = (parts: readonly string[]) =>
+    parts.length > 1 ? `${parts.slice(0, -1).join("、")}与${parts[parts.length - 1]}` : (parts[0] ?? "");
+  // 附件面板由宿主画，Composer 只知道文件与导入
+  const plusLabel = plusParts.length > 0 ? `添加${plusList(plusParts)}` : "打开附件面板";
+  const plusTitle =
+    plusParts.length > 0
+      ? `添加${plusList(attach ? [`文件（${MOD}U）`, ...plusParts.slice(1)] : plusParts)}`
+      : plusLabel;
   // 上传、导入带图标时，同一菜单里其余项留同宽空位
   const iconSlot = !!attach || imports.length > 0;
   const listId = `${uid}-cands`;
@@ -1713,16 +1732,10 @@ export function Composer(props: ComposerProps) {
                 data-icon=""
                 disabled={importing}
                 ref={plusRef}
-                aria-label="添加"
+                aria-label={plusLabel}
                 aria-haspopup={attachmentPanel ? "dialog" : "menu"}
                 aria-expanded={panel === "plus"}
-                title={
-                  attach
-                    ? `添加文件（${MOD}U）、来源与连接器${capabilities?.list.length ? "、能力" : ""}`
-                    : capabilities?.list.length
-                      ? "添加 · 能力"
-                      : "添加"
-                }
+                title={plusTitle}
                 onClick={() => setPanel(panel === "plus" ? null : "plus")}
               >
                 <Icon icon={Plus} />
@@ -1746,7 +1759,7 @@ export function Composer(props: ComposerProps) {
                 })),
               })}
               {!attachmentPanel && panel === "plus" && (
-                <Menu label="添加" onClose={() => setPanel(null)}>
+                <Menu label={plusLabel} onClose={() => setPanel(null)}>
                   {attach && (
                     <MenuItem
                       icon={<Icon icon={FileUp} />}

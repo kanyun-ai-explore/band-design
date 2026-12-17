@@ -255,11 +255,11 @@ export const SPECIMENS = {
     rows: [
       {
         name: "空：发送键禁用",
-        html: `<div class="composer"><textarea rows="2" aria-label="需求" placeholder="说说要做什么，@ 成员，# 引用产物"></textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" disabled>${ARROW_UP}</button></div></div>`,
+        html: `<div class="composer"><textarea rows="2" aria-label="需求" placeholder="说说要做什么，@ 成员，# 引用产物"></textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加文件、来源、连接器">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" disabled>${ARROW_UP}</button></div></div>`,
       },
       {
         name: "有字",
-        html: `<div class="composer"><textarea rows="2" aria-label="需求">做一个春季招生的活动页，参考去年那版</textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" title="发送（回车，Shift+回车换行）">${ENTER}</button></div></div>`,
+        html: `<div class="composer"><textarea rows="2" aria-label="需求">做一个春季招生的活动页，参考去年那版</textarea><div class="composer-bar"><button type="button" class="iconbtn" aria-label="添加文件、来源、连接器">${PLUS}</button><button type="button" class="btn ghost">/ 能力</button><span class="grow"></span><span style="font-size:var(--fs-meta);color:var(--muted);margin-right:8px">Enter 发送，Shift+Enter 换行</span><button type="button" class="send" aria-label="发送" title="发送（回车，Shift+回车换行）">${ENTER}</button></div></div>`,
       },
     ],
   },

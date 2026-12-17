@@ -150,8 +150,9 @@ describe("Composer 八个区（输入框框架 note 2026-11-23）", () => {
         capabilities={{ list: [{ id: "q", name: "查询", kind: "skill" }] }}
       />,
     );
-    expect(screen.queryByRole("button", { name: /能力/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    // 工具栏不再单放「/ 能力」：唯一带「能力」的按钮就是「+」，菜单里才有具体项
+    expect(screen.getAllByRole("button", { name: /能力/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "添加能力" }));
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /查询/ }));
     expect(screen.getByRole("list", { name: "引用、能力与连接器" }).textContent).toContain("查询");
   });

@@ -43,7 +43,7 @@ function source(connected = true) {
   };
 }
 async function open() {
-  fireEvent.click(screen.getByRole("button", { name: "添加" }));
+  fireEvent.click(screen.getByRole("button", { name: "添加来源" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "从 docz 导入" }));
   expect(await screen.findByText("用你的权限读，项目成员都会看到这份快照")).toBeDefined();
 }
@@ -74,7 +74,7 @@ describe("外部导入输入框", () => {
     expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(true);
     expect(send).not.toHaveBeenCalled();
     fireEvent.mouseDown(document.body);
-    fireEvent.click(screen.getByRole("button", { name: "添加" }));
+    fireEvent.click(screen.getByRole("button", { name: "添加来源" }));
     fireEvent.keyDown(screen.getByRole("textbox", { name: "需求" }), { key: "Escape" });
     expect(screen.getByRole("button", { name: "正在导入…" })).toBeDefined();
     expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(true);
