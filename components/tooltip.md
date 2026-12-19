@@ -16,7 +16,7 @@
 
 ## 状态
 
-提示本身没有禁用、出错这类状态，只有出现与不出现：
+提示只有出现与不出现，也可由外层通过 `open` / `onOpenChange` 受控，或传 `disabled` 暂时压住显示（触发器仍留在原地，不拆包裹、不丢焦点与 ref）：
 
 | 状态 | 画什么 |
 |---|---|
@@ -26,6 +26,7 @@
 | 接着上一条 | 在一排按钮上移动时，后一条直接出现，不再重放进场动画 |
 | 触屏 | 轻点只触发按钮本身，提示不出现 |
 | 点击触发器 | 提示收起，不盖住点击带来的变化 |
+| 暂停（`disabled`） | 提示收起且悬停/聚焦不再出现（如按钮对应的弹层已打开）；触发器照常工作，读屏名与描述保留 |
 
 位置：缺省在触发器上方（`side="top"`），可选 `bottom`、`left`、`right`；放不下时翻到另一面。
 
@@ -67,6 +68,23 @@ import { Menu, Tooltip } from "band-design";
   }
   items={[{ id: "rename", label: "重命名", onSelect: rename }]}
 />
+
+// 同一个按钮既有提示又弹浮层：浮层打开时传 disabled 避免叠层，不拆包裹、焦点与 ref 不变
+<Tooltip label="完整说明" side="bottom" disabled={open}>
+  <button
+    ref={setAnchor}
+    type="button"
+    className="btn ghost sm"
+    aria-haspopup="dialog"
+    aria-expanded={open}
+    onClick={() => setOpen(!open)}
+  >
+    查看说明
+  </button>
+</Tooltip>
+<Popover open={open} onOpenChange={setOpen} anchor={anchor} title="说明">
+  <p>完整说明文字</p>
+</Popover>
 ```
 
 - 触发器必须是一个可聚焦的元素（通常是 `button` 或 `.iconbtn`），写在 `children` 里；Tooltip 把触发器要的属性与 ref 交给它，同名的属性合并：`onXxx` 两边都跑、`ref` 两边都拿到，你自己的类名、属性、点击处理函数都保留，页面上只有这一个按钮。这也是它能套进 Menu 的 `trigger` 的原因：Menu 把自己要的属性递给 Tooltip，Tooltip 再转给里面的按钮。
@@ -91,3 +109,7 @@ import { Menu, Tooltip } from "band-design";
 | 放进 Menu 的触发器 | 按钮自己的 `onClick` 照样执行、`ref` 照样拿到、类名都在，菜单也照样打开（同名属性合并，不互相顶掉） |
 | 快捷键 | 画在文字旁边（`kbd`），只是文字：不绑按键，按下 ⌘K 不触发按钮，也不写 `aria-keyshortcuts` |
 | 位置 | 缺省在上面（`data-side="top"`），`side="right"` 就从右面出；放不下时翻面由 ui-sdk 在真浏览器里做，jsdom 不测 |
+| 受控 `open` | 由外层决定开合，`onOpenChange` 收到交互意图；切态时不重挂触发器，焦点、ref 与 `aria-describedby` 不变 |
+| 受控锁定关闭 | 只传 `open={false}` 不传 `onOpenChange` 时锁定关闭，悬停与键盘聚焦都不打开 |
+| 暂停（`disabled`） | 禁止出现且立即收起已开提示，切回 `false` 后不自动弹回；触发器照常可点，焦点、ref 与读屏名不变 |
+| 包着 Popover 触发器 | 鼠标、键盘、触控三种方式打开浮层时都不叠加提示，不拆包裹，Esc 关浮层后焦点回到同一个按钮 |

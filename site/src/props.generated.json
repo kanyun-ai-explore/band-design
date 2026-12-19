@@ -8514,6 +8514,27 @@
       "optional": true,
       "default": null,
       "description": "快捷键提示，如 \"⌘K\"，画在文字右边。只是文字：不绑定按键（按键绑定在各自的处理函数里）。"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "受控：提示开没开。不传由提示自己管。"
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "optional": true,
+      "default": null,
+      "description": "提示要开或关时调（悬停、键盘焦点、Esc、点击触发器）。"
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "optional": true,
+      "default": "false",
+      "description": "暂停显示提示（例如按钮对应的浮层已打开，避免叠层）。触发器照常工作、不拆包裹，焦点、ref 与读屏名/描述不变。"
     }
   ],
   "Tree": [
