@@ -7,8 +7,10 @@
  * 键盘与点击用 `./test-driver`（ui-sdk 只认可信事件，`fireEvent` 的会被当成程序触发）。
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "./Menu";
+import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
 import { type Driver, driver } from "./test-driver";
 
@@ -227,5 +229,259 @@ describe("Tooltip 行为", () => {
       await new Promise((r) => setTimeout(r, 700));
     });
     expect(tip().getAttribute("data-side")).toBe("right");
+  });
+
+  it("受控 open：由外层决定开合，onOpenChange 收到交互意图，切态不重挂按钮、不丢焦点与 ref", async () => {
+    const onOpenChange = vi.fn();
+    const ownRef = { current: null as HTMLButtonElement | null };
+    const { rerender } = await show(
+      <Tooltip label="完整说明" open={false} onOpenChange={onOpenChange}>
+        {icon({ "aria-label": "查看说明", ref: ownRef })}
+      </Tooltip>,
+    );
+    const trigger = screen.getByRole("button", { name: "查看说明" });
+    expect(ownRef.current).toBe(trigger);
+    expect(isOpen()).toBe(false);
+
+    // 悬停请求打开，外层保持 open={false} 时不自行打开
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(false);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+
+    // 键盘聚焦时同样保持关着，且焦点与按钮节点不变
+    await d.keys("Tab");
+    act(() => trigger.focus());
+    await d.settle();
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+
+    // 外层切到 open={true}：立即出现，同一按钮、同一 ref、焦点与 aria-describedby 都在
+    rerender(
+      <Tooltip label="完整说明" open={true} onOpenChange={onOpenChange}>
+        {icon({ "aria-label": "查看说明", ref: ownRef })}
+      </Tooltip>,
+    );
+    await d.settle();
+    expect(isOpen()).toBe(true);
+    expect(screen.getByRole("button", { name: "查看说明" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-describedby")).toBe(tip().id);
+
+    // Esc 通知外层关闭，焦点留在触发器
+    onOpenChange.mockClear();
+    await d.keys("Escape");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(document.activeElement).toBe(trigger);
+
+    // 外层再切回 open={false}：收起且仍不重挂按钮
+    rerender(
+      <Tooltip label="完整说明" open={false} onOpenChange={onOpenChange}>
+        {icon({ "aria-label": "查看说明", ref: ownRef })}
+      </Tooltip>,
+    );
+    await d.settle();
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("button", { name: "查看说明" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("受控 open={false} 不传 onOpenChange 时锁定关闭，悬停与聚焦都不打开", async () => {
+    await show(
+      <Tooltip label="锁定关闭" open={false}>
+        {icon({ "aria-label": "说明" })}
+      </Tooltip>,
+    );
+    const trigger = screen.getByRole("button", { name: "说明" });
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(false);
+    await d.keys("Tab");
+    act(() => trigger.focus());
+    await d.settle();
+    expect(isOpen()).toBe(false);
+  });
+
+  it("disabled：禁止出现且立即收起已开提示，切回 false 后不自动弹回，按钮与焦点/ref/读屏名不变", async () => {
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    const ownRef = { current: null as HTMLButtonElement | null };
+
+    const { rerender } = await show(
+      <Tooltip label="仅可只读打开" disabled={false} onOpenChange={onOpenChange}>
+        <button type="button" className="iconbtn" ref={ownRef} onClick={onClick}>
+          <svg aria-hidden="true" />
+        </button>
+      </Tooltip>,
+    );
+    const trigger = screen.getByRole("button", { name: "仅可只读打开" });
+    expect(ownRef.current).toBe(trigger);
+
+    // 先用键盘焦点把提示打开
+    await d.keys("Tab");
+    act(() => trigger.focus());
+    await d.settle();
+    expect(isOpen()).toBe(true);
+
+    // 切到 disabled={true}：立即收起，不重挂按钮，焦点、ref 与无障碍名都保留，按钮自己仍可点
+    onOpenChange.mockClear();
+    rerender(
+      <Tooltip label="仅可只读打开" disabled={true} onOpenChange={onOpenChange}>
+        <button type="button" className="iconbtn" ref={ownRef} onClick={onClick}>
+          <svg aria-hidden="true" />
+        </button>
+      </Tooltip>,
+    );
+    await d.settle();
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("button", { name: "仅可只读打开" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(trigger);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    // disabled 期间悬停与键盘聚焦都不再打开，也不发 onOpenChange(true)
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(false);
+    act(() => trigger.blur());
+    await d.keys("Tab");
+    act(() => trigger.focus());
+    await d.settle();
+    expect(isOpen()).toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalledWith(true);
+
+    // disabled 与受控 open={true} 同传时，disabled 优先不显示
+    rerender(
+      <Tooltip label="仅可只读打开" open={true} disabled={true} onOpenChange={onOpenChange}>
+        <button type="button" className="iconbtn" ref={ownRef} onClick={onClick}>
+          <svg aria-hidden="true" />
+        </button>
+      </Tooltip>,
+    );
+    await d.settle();
+    expect(isOpen()).toBe(false);
+
+    // 解除 disabled 后不自动弹回，后续正常悬停可再打开
+    fireEvent.pointerLeave(trigger, { pointerType: "mouse", clientX: 500, clientY: 500 });
+    rerender(
+      <Tooltip label="仅可只读打开" disabled={false} onOpenChange={onOpenChange}>
+        <button type="button" className="iconbtn" ref={ownRef} onClick={onClick}>
+          <svg aria-hidden="true" />
+        </button>
+      </Tooltip>,
+    );
+    await d.settle();
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("button", { name: "仅可只读打开" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(true);
+  });
+
+  it("包着 Popover 触发器（鼠标/键盘/触控矩阵）：浮层打开时不叠加提示，不拆包裹、焦点与 ref 稳定", async () => {
+    const ownRef = { current: null as HTMLButtonElement | null };
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+      return (
+        <>
+          <Tooltip label="完整说明" side="bottom" disabled={open}>
+            <button
+              ref={(el) => {
+                ownRef.current = el;
+                setAnchor(el);
+              }}
+              type="button"
+              className="btn"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              2 个无法打开
+            </button>
+          </Tooltip>
+          <Popover open={open} onOpenChange={setOpen} anchor={anchor} title="2 个无法打开">
+            <p>这些项目的可见范围不包含你。</p>
+          </Popover>
+        </>
+      );
+    }
+
+    await show(<Harness />);
+    const trigger = screen.getByRole("button", { name: "2 个无法打开" });
+    expect(ownRef.current).toBe(trigger);
+
+    // 1) 鼠标矩阵：先悬停出提示，再点击开浮层 -> 提示关、浮层开；浮层开着时移开再悬停不叠出提示
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(true);
+
+    await d.click(trigger);
+    await d.settle();
+    expect(screen.getByRole("dialog", { name: "2 个无法打开" })).toBeTruthy();
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("button", { name: "2 个无法打开" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+
+    fireEvent.pointerLeave(trigger, { pointerType: "mouse", clientX: 500, clientY: 500 });
+    fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("dialog", { name: "2 个无法打开" })).toBeTruthy();
+
+    // Esc 关浮层：焦点回到同一个按钮，不落到 body
+    await d.keys("Escape");
+    await d.settle();
+    expect(screen.queryByRole("dialog", { name: "2 个无法打开" })).toBeNull();
+    expect(screen.getByRole("button", { name: "2 个无法打开" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
+    expect(document.activeElement).toBe(trigger);
+
+    // 2) 键盘矩阵：聚焦状态打开浮层后，再次聚焦触发器不叠加提示；关浮层仍保同一按钮与焦点
+    await d.click(trigger);
+    await d.settle();
+    expect(screen.getByRole("dialog", { name: "2 个无法打开" })).toBeTruthy();
+    expect(isOpen()).toBe(false);
+    await d.keys("Tab");
+    act(() => trigger.focus());
+    await d.settle();
+    expect(isOpen()).toBe(false);
+
+    await d.keys("Escape");
+    await d.settle();
+    expect(screen.queryByRole("dialog", { name: "2 个无法打开" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.getByRole("button", { name: "2 个无法打开" })).toBe(trigger);
+
+    // 3) 触控矩阵：触屏轻点直接开浮层，提示始终不出现
+    fireEvent.pointerEnter(trigger, { pointerType: "touch" });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 700));
+    });
+    expect(isOpen()).toBe(false);
+    fireEvent.click(trigger);
+    await d.settle();
+    expect(screen.getByRole("dialog", { name: "2 个无法打开" })).toBeTruthy();
+    expect(isOpen()).toBe(false);
+    expect(screen.getByRole("button", { name: "2 个无法打开" })).toBe(trigger);
+    expect(ownRef.current).toBe(trigger);
   });
 });
