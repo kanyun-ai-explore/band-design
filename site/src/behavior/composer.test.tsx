@@ -83,6 +83,34 @@ describe("composer 行为", () => {
     expect(onMissing).toHaveBeenCalledTimes(1);
   });
 
+  it("allowEmpty 且草稿空：可点发送与 Enter 提交，仍受 busy 与 required 门禁约束", async () => {
+    const onSubmit = vi.fn();
+    const box = render(<Host onSubmit={onSubmit} allowEmpty />);
+    expect(send(box).disabled).toBe(false);
+    await userEvent.setup().click(send(box));
+    await flush();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await userEvent.setup().click(text(box));
+    await userEvent.setup().keyboard("{Enter}");
+    await flush();
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+
+    const onBusySubmit = vi.fn();
+    const busyBox = render(<Host onSubmit={onBusySubmit} allowEmpty busy />);
+    expect(send(busyBox).disabled).toBe(true);
+    await userEvent.setup().click(text(busyBox));
+    await userEvent.setup().keyboard("{Enter}");
+    expect(onBusySubmit).not.toHaveBeenCalled();
+
+    const onReqSubmit = vi.fn();
+    const onMissing = vi.fn();
+    const reqBox = render(<Host onSubmit={onReqSubmit} allowEmpty required onMissing={onMissing} />);
+    await userEvent.setup().click(send(reqBox));
+    expect(onReqSubmit).not.toHaveBeenCalled();
+    expect(onMissing).toHaveBeenCalledTimes(1);
+    expect(text(reqBox).getAttribute("aria-invalid")).toBe("true");
+  });
+
   it("附件还在传：发送键换成进度圈，再点一下取消「传完就发」", async () => {
     const uploading: Draft = {
       ...emptyDraft(),

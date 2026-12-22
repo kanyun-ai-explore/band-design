@@ -836,3 +836,197 @@ describe("clearOnSend：按下就清空，没发成再放回", () => {
     expect(box().value).toBe("");
   });
 });
+
+describe("allowEmpty：外挂字段已有选择时允许空草稿提交", () => {
+  const outModel: ComposerModel = {
+    groups: [
+      {
+        title: "这个项目的 key",
+        keys: [
+          {
+            id: "mg",
+            name: "我的团队网关",
+            from: "Band 开通",
+            models: [{ id: "sonnet", name: "Sonnet 5.5" }],
+            usage: { ratio: 1 },
+          },
+        ],
+      },
+    ],
+    value: { key: "mg", model: "sonnet" },
+    onChange: vi.fn(),
+  };
+
+  it("未传 allowEmpty 时空草稿不可点击发送，Enter 也不提交", () => {
+    const onSubmit = vi.fn();
+    render(<Host onSubmit={onSubmit} />);
+    const send = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+    expect(send.querySelector("svg.lucide-arrow-up")).toBeTruthy();
+    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("allowEmpty={true} 时空草稿可点击发送，且桌面 Enter 可提交并显示回车图标", async () => {
+    const onSubmit = vi.fn();
+    const { unmount } = render(<Host onSubmit={onSubmit} allowEmpty />);
+    const send = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(send.disabled).toBe(false);
+    expect(send.querySelector("svg.lucide-corner-down-left")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(send);
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenLastCalledWith(emptyDraft());
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: "Enter" });
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenLastCalledWith(emptyDraft());
+    unmount();
+
+    // 窄屏仍可发送，但不显示回车图标
+    const narrowView = render(<Host onSubmit={onSubmit} allowEmpty narrow />);
+    const narrowSend = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(narrowSend.disabled).toBe(false);
+    expect(narrowSend.querySelector("svg.lucide-arrow-up")).toBeTruthy();
+    narrowView.unmount();
+
+    // arrowSubmit 仍可发送，但保持向上箭头
+    render(<Host onSubmit={onSubmit} allowEmpty arrowSubmit />);
+    const arrowSend = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(arrowSend.disabled).toBe(false);
+    expect(arrowSend.querySelector("svg.lucide-arrow-up")).toBeTruthy();
+    expect(arrowSend.querySelector("svg.lucide-corner-down-left")).toBeNull();
+  });
+
+  it("allowEmpty={true} 与 stop 同传且草稿为空时：停止键占位，按 Enter 不静默提交", () => {
+    const onSubmit = vi.fn();
+    const onStop = vi.fn();
+    render(<Host onSubmit={onSubmit} allowEmpty stop={{ onStop, label: "停止这一回合" }} />);
+    expect(screen.getByRole("button", { name: "停止这一回合" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "发送" })).toBeNull();
+    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it("allowEmpty={true} 时仍受 disabledReason、busy、blocked（提交中）与 quotaOut 门禁拦截", async () => {
+    const onSubmit = vi.fn();
+    const { unmount } = render(
+      <Host onSubmit={onSubmit} allowEmpty disabledReason="你没有权限发送" />,
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "发送" })).toBeNull();
+    expect(screen.getByText("你没有权限发送")).toBeTruthy();
+    unmount();
+
+    const busyView = render(<Host onSubmit={onSubmit} allowEmpty busy />);
+    expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    busyView.unmount();
+
+    let finish!: () => void;
+    const inflight = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const postingView = render(<Host onSubmit={inflight} allowEmpty />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "发送" }));
+    });
+    expect(inflight).toHaveBeenCalledTimes(1);
+    expect((screen.getByRole("button", { name: "发送中" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: "Enter" });
+    });
+    expect(inflight).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    postingView.unmount();
+
+    render(<Host onSubmit={onSubmit} allowEmpty model={outModel} />);
+    const quotaSend = screen.getByRole("button", {
+      name: "我的团队网关的额度用完了，换一个 key 再发",
+    }) as HTMLButtonElement;
+    expect(quotaSend.disabled).toBe(true);
+    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("allowEmpty={true} 与 required={true} 同传时仍拦截空正文并回调 onMissing，且不显示回车图标", () => {
+    const onSubmit = vi.fn();
+    const onMissing = vi.fn();
+    render(<Host onSubmit={onSubmit} allowEmpty required onMissing={onMissing} />);
+    const send = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(send.disabled).toBe(false);
+    expect(send.querySelector("svg.lucide-arrow-up")).toBeTruthy();
+    expect(send.querySelector("svg.lucide-corner-down-left")).toBeNull();
+    fireEvent.click(send);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onMissing).toHaveBeenCalledTimes(1);
+    expect(box().getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(box());
+    fireEvent.keyDown(box(), { key: "Enter" });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onMissing).toHaveBeenCalledTimes(2);
+  });
+
+  it("等待附件上传期间草稿被清空：默认取消提交，allowEmpty={true} 仍自动续发；中途关闭 allowEmpty 会取消等待", async () => {
+    const makeUploader = () => ({
+      limits: {
+        maxPerMessage: 20,
+        maxFileBytes: 1_000_000_000,
+        maxImageBytes: 20_000_000,
+        maxTotalBytes: 2_000_000_000,
+      },
+      upload: () => new Promise<{ attachmentId: string }>(() => {}),
+    });
+    const file = new File([new Uint8Array(4)], "图.png", { type: "image/png" });
+
+    const onDefault = vi.fn();
+    const firstView = render(<Host onSubmit={onDefault} attach={makeUploader()} />);
+    fireEvent.paste(box(), { clipboardData: { files: [file], getData: () => "" } });
+    fireEvent.click(screen.getByRole("button", { name: "发送" }));
+    expect(screen.getByRole("button", { name: /等 1 个附件传完就发送/ })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "移除 图.png" }));
+    });
+    expect(onDefault).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /等 \d+ 个附件传完/ })).toBeNull();
+    firstView.unmount();
+
+    const onAllowed = vi.fn();
+    const secondView = render(<Host onSubmit={onAllowed} attach={makeUploader()} allowEmpty />);
+    fireEvent.paste(box(), { clipboardData: { files: [file], getData: () => "" } });
+    fireEvent.click(screen.getByRole("button", { name: "发送" }));
+    expect(screen.getByRole("button", { name: /等 1 个附件传完就发送/ })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "移除 图.png" }));
+    });
+    expect(onAllowed).toHaveBeenCalledTimes(1);
+    expect(onAllowed).toHaveBeenCalledWith(emptyDraft());
+    secondView.unmount();
+
+    // busy 期间草稿被清空且 allowEmpty 从 true 切回 false：取消等待，busy 解除后不误发
+    const onRevoked = vi.fn();
+    const uploader = makeUploader();
+    const thirdView = render(<Host onSubmit={onRevoked} attach={uploader} allowEmpty />);
+    fireEvent.paste(box(), { clipboardData: { files: [file], getData: () => "" } });
+    fireEvent.click(screen.getByRole("button", { name: "发送" }));
+    expect(screen.getByRole("button", { name: /等 1 个附件传完就发送/ })).toBeTruthy();
+    thirdView.rerender(<Host onSubmit={onRevoked} attach={uploader} allowEmpty busy />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "移除 图.png" }));
+    });
+    expect(onRevoked).not.toHaveBeenCalled();
+    thirdView.rerender(<Host onSubmit={onRevoked} attach={uploader} allowEmpty={false} busy />);
+    thirdView.rerender(<Host onSubmit={onRevoked} attach={uploader} allowEmpty={false} />);
+    expect(onRevoked).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /等 \d+ 个附件传完/ })).toBeNull();
+  });
+});

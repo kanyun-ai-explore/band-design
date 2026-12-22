@@ -208,6 +208,21 @@ describe("PromptInput", () => {
     expect(box().getAttribute("aria-invalid")).toBeNull();
   });
 
+  it("allowEmpty：透传给 Composer，空草稿可点发送和 Enter 提交", async () => {
+    const onSubmit = vi.fn();
+    render(<Host onSubmit={onSubmit} allowEmpty />);
+    const send = screen.getByRole("button", { name: "发送" }) as HTMLButtonElement;
+    expect(send.disabled).toBe(false);
+    await act(async () => {
+      fireEvent.click(send);
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      fireEvent.keyDown(box(), { key: "Enter" });
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
   it.each(["prompt", "comment", "reply"] as const)(
     "%s：组字中的 ⌘Enter / Ctrl+Enter 不发（回车不随组合键放行），组字结束后才发",
     async (variant) => {
