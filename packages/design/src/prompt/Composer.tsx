@@ -395,7 +395,7 @@ export interface ComposerProps {
   /**
    * 回合在跑时的「停止」（轨迹稿 v7「停止在输入框里」）：给了它、框又是空的（没字、没附件），
    * 发送键换成方块停止键，点了调 `onStop`；一打字就变回发送键。确认由宿主在框上方原地问（停下前先问一句），这里只报一声。
-   * 不给就没有停止键（没有提交修改权限、没有在跑的回合）。不和 `required` 同用：空框时停止键占了发送键的位，按不出「必填」提示。给了它时框的根节点带 `data-band-stop-host`（不论此刻是停止键还是发送键），
+   * 不给就没有停止键（没有提交修改权限、没有在跑的回合）。不和 `required` 或 `allowEmpty` 同用：空框时停止键占了发送键的位，按不出「必填」提示或空草稿提交。给了它时框的根节点带 `data-band-stop-host`（不论此刻是停止键还是发送键），
    * 页面上别处的「停止」看它让位：人在框里打字、发送中那几拍停止键暂时变回发送键，别处不该趁机冒出一个「停止」。
    */
   stop?: { onStop(): void; label?: string; title?: string };
@@ -425,6 +425,12 @@ export interface ComposerProps {
    */
   required?: boolean;
   onMissing?(): void;
+  /**
+   * 允许空草稿提交：当外挂 `fields` 已有有效选择、允许不输入文字/附件即可提交时传入；
+   * 仍受 `disabledReason`、`busy`（及内部提交/导入中）、`quotaOut`、`required` 门禁约束；不与 `stop` 同用。
+   * @default false
+   */
+  allowEmpty?: boolean;
   /**
    * 不画发送键（新建工坊页的流程描述：提交交给页头的「新建」）。这时 Enter 照常换行，不发送。
    * @default true
@@ -1170,11 +1176,19 @@ export function Composer(props: ComposerProps) {
   // 选中的那份额度用完了：发不了（提醒里由宿主给「换成工坊的 key」）
   // 只在换得了额度时拦：没有模型按钮、或额度锁死（`locked`）就没处换，拦了也解不开；暂时禁用照样拦
   const quotaOut = hasModel && !model?.locked && quotaTone(selectedQuota) === "out";
-  const canSend = (hasContent(draft) || !!props.required) && !blocked && !quotaOut;
-  // 发送键：没字时灰的向上箭头；桌面上一有字换成墨色回车图标，提示按回车就能发。
+  const showStop = !!(stop && !hasContent(draft) && !waiting && !posting);
+  const canAllowEmpty = !!props.allowEmpty && !showStop;
+  const canSend =
+    (hasContent(draft) || canAllowEmpty || !!props.required) && !blocked && !quotaOut;
+  // 发送键：没字时灰的向上箭头；桌面上一有字（或允许空发且非必填缺字）换成墨色回车图标，提示按回车就能发。
   // 粗指针或窄屏（手机键盘的回车是换行）一直用箭头。只换形状，按钮尺寸和位置不变
   // 预览中 Enter 不发送，按钮也不画回车
-  const enterKey = canSend && hasContent(draft) && !narrow && !md?.previewing && !arrowSubmit;
+  const enterKey =
+    canSend &&
+    (hasContent(draft) || (canAllowEmpty && !missing)) &&
+    !narrow &&
+    !md?.previewing &&
+    !arrowSubmit;
   const submit = () => {
     if (!canSend) return;
     if (missing) {
@@ -1204,10 +1218,10 @@ export function Composer(props: ComposerProps) {
       setNotice(failedNotice(failed(latest.current), files.current));
     } else if (pending === 0) {
       // 等的过程中用户可能把东西都删了；宿主忙就接着等，忙完再发
-      if (!hasContent(latest.current)) setWaiting(false);
+      if (!hasContent(latest.current) && !props.allowEmpty) setWaiting(false);
       else if (!props.busy && !importing && !quotaOut) void doSubmit();
     }
-  }, [waiting, pending, failures, doSubmit, props.busy, importing, quotaOut]);
+  }, [waiting, pending, failures, doSubmit, props.busy, importing, quotaOut, props.allowEmpty]);
   // 等附件时额度用完了（换了额度或宿主刷新了用量）：不再自动发，发送键已按不了，等待也得停
   useEffect(() => {
     if (waiting && quotaOut) setWaiting(false);
@@ -2061,7 +2075,7 @@ export function Composer(props: ComposerProps) {
               />
             </span>
           )}
-          {!submitKey ? null : stop && !hasContent(draft) && !waiting && !posting ? (
+          {!submitKey ? null : showStop ? (
             <button
               type="button"
               className="send band-plugin-react-prompt-send"
