@@ -1472,12 +1472,71 @@ describe("PromptInput", () => {
       }
     });
 
-    it("样式是 fixed：不被评论框这类卡的 overflow 裁掉", async () => {
+    it("样式是 fixed 且单列锁宽不横向溢出：不被评论框裁掉也不因长项横向滚动切字", async () => {
       const { readFileSync } = await import("node:fs");
       const css = readFileSync(`${process.cwd()}/src/prompt/prompt.css`, "utf8");
       const at = css.indexOf("\n.band-plugin-react-prompt-menu {");
       expect(at).toBeGreaterThanOrEqual(0);
-      expect(css.slice(at, css.indexOf("}", at))).toMatch(/position:\s*fixed/);
+      const menuBlock = css.slice(at, css.indexOf("}", at));
+      expect(menuBlock).toMatch(/position:\s*fixed/);
+      expect(menuBlock).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+      expect(menuBlock).toMatch(/overflow-x:\s*hidden/);
+      const keyMenuAt = css.indexOf("\n.band-plugin-react-prompt-menu:has([data-key]) {");
+      expect(keyMenuAt).toBeGreaterThanOrEqual(0);
+      expect(css.slice(keyMenuAt, css.indexOf("}", keyMenuAt))).toMatch(/max-width:\s*min\(340px,/);
+    });
+
+    it("菜单打开时点同一输入框的正文区自动收起，点菜单内部项不收起", () => {
+      const onModelChange = vi.fn();
+      render(
+        <Host
+          onSubmit={vi.fn()}
+          model={{
+            value: { key: "k1", model: "m1" },
+            onChange: onModelChange,
+            groups: [
+              {
+                title: "个人设置",
+                keys: [
+                  {
+                    id: "k1",
+                    name: "Key 1",
+                    from: "个人设置",
+                    models: [{ id: "m1", name: "Model A" }],
+                  },
+                  {
+                    id: "k2",
+                    name: "Key 2",
+                    from: "个人设置",
+                    models: [{ id: "m2", name: "Model B" }],
+                  },
+                ],
+              },
+            ],
+          }}
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: /Model A/ });
+      fireEvent.click(trigger);
+      expect(screen.getByRole("menu", { name: "模型与 key" })).toBeTruthy();
+
+      // Clicking a key item inside the menu keeps the menu open
+      const key2 = screen.getByRole("menuitemradio", { name: /Key 2/ });
+      fireEvent.mouseDown(key2);
+      fireEvent.click(key2);
+      expect(onModelChange).toHaveBeenCalledWith({ key: "k2", model: "m2" });
+      expect(screen.getByRole("menu", { name: "模型与 key" })).toBeTruthy();
+
+      // Clicking the textarea inside the same composer dismisses the open menu
+      fireEvent.mouseDown(box());
+      expect(screen.queryByRole("menu", { name: "模型与 key" })).toBeNull();
+
+      // Re-opening and clicking the trigger button toggles it closed cleanly
+      fireEvent.click(trigger);
+      expect(screen.getByRole("menu", { name: "模型与 key" })).toBeTruthy();
+      fireEvent.mouseDown(trigger);
+      fireEvent.click(trigger);
+      expect(screen.queryByRole("menu", { name: "模型与 key" })).toBeNull();
     });
   });
 });

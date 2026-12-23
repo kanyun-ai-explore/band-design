@@ -1249,13 +1249,24 @@ export function Composer(props: ComposerProps) {
     return () => ro.disconnect();
   }, []);
 
-  // 点到组件外面收起菜单与候选
+  // 点到菜单锚点之外收起弹出菜单（含点同一输入框正文区），点到组件之外收起内联面板与候选
   useEffect(() => {
     if (!panel && !cand) return;
     const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        if (!importing) setPanel(null);
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (cand && rootRef.current && !rootRef.current.contains(target)) {
         setCand(null);
+      }
+      if (panel && !importing) {
+        const menuAnchor = rootRef.current?.querySelector(
+          ".band-plugin-react-prompt-menu",
+        )?.parentElement;
+        if (menuAnchor) {
+          if (!menuAnchor.contains(target)) setPanel(null);
+        } else if (rootRef.current && !rootRef.current.contains(target)) {
+          setPanel(null);
+        }
       }
     };
     document.addEventListener("mousedown", onDown);

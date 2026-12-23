@@ -356,9 +356,11 @@
   z-index: 26;
   left: 0;
   bottom: 0;
+  box-sizing: border-box;
   min-width: 248px;
   max-width: min(320px, calc(100vw - 32px));
   max-height: 360px;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px;
@@ -366,6 +368,7 @@
   background: var(--panel);
   box-shadow: var(--shadow-pop);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   outline: none;
   /* 进场：小件出现，和 Menu 同一档（放大 + 淡入，--sixteenth；tokens 的 band-pop），从按钮那一角长出来
      （transform-origin 由 Composer 按弹的方向写进行内样式）。减少动态效果时只剩淡入 */
@@ -375,6 +378,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 7px 8px;
   border: 0;
   border-radius: 7px;
@@ -865,6 +871,7 @@
 /* 模型与 key 菜单：组之间空一档，不画线 */
 .band-plugin-react-prompt-menu:has([data-key]) {
   width: 340px;
+  max-width: min(340px, calc(100vw - 16px));
 }
 /* 模型与 key：一项一行，名字后跟标签（来源、类型、「默认」），倍率靠右 */
 .band-plugin-react-prompt-line {
@@ -932,7 +939,10 @@
 }
 .band-plugin-react-prompt-subs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -960,6 +970,8 @@
 }
 .band-plugin-react-prompt-keys {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 .band-plugin-react-prompt-keys + .band-plugin-react-prompt-keys {
   margin-top: 6px;
