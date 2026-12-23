@@ -209,8 +209,20 @@
 /* 单行输入与下拉定高 md；多行（textarea）照内容长，.bare 跟着所在的容器 */
 :where(input, select:not([multiple], [size])).field:not(.bare) { height: var(--control-h-md); padding-block: 0; }
 textarea.field { resize: vertical; line-height: 1.55; min-height: 4.2em; }
-/* 支持按内容长高的浏览器里随输入长高，不再给拖拽手柄 */
-@supports (field-sizing: content) { textarea.field { field-sizing: content; max-height: 240px; resize: none; } }
+/* 支持按内容长高的浏览器里随输入长高，不再给拖拽手柄；上限 60vh 避免长文锁死在矮框内，
+   并按 rows 保留对应最小高度，防止 field-sizing: content 忽略 rows 导致多行框空态塌缩 */
+@supports (field-sizing: content) {
+  textarea.field { field-sizing: content; max-height: 60vh; resize: none; }
+  textarea.field[rows="3"] { min-height: calc(3 * 1.55em + 16px); }
+  textarea.field[rows="4"] { min-height: calc(4 * 1.55em + 16px); }
+  textarea.field[rows="5"] { min-height: calc(5 * 1.55em + 16px); }
+  textarea.field[rows="6"] { min-height: calc(6 * 1.55em + 16px); }
+  textarea.field[rows="8"] { min-height: calc(8 * 1.55em + 16px); }
+  textarea.field[rows="10"] { min-height: calc(10 * 1.55em + 16px); }
+  textarea.field[rows="12"] { min-height: calc(12 * 1.55em + 16px); }
+  textarea.field[rows="16"] { min-height: calc(16 * 1.55em + 16px); }
+  textarea.field[rows="20"] { min-height: calc(20 * 1.55em + 16px); }
+}
 input.field[type="number"] { font-variant-numeric: tabular-nums; }
 /* 容器专为输入存在（评论弹层、发送框、回复框、下拉里的搜索框）：圈归容器，输入不画；出错是一条红底线 */
 .field.bare { background: none; box-shadow: none; border-radius: 0; padding: 2px 0; }

@@ -107,6 +107,17 @@
 .band-plugin-react-mdinput[data-appearance="fill"][data-invalid="true"] {
   box-shadow: inset 0 -2px 0 var(--bad);
 }
+/* 闭合容器（对话框、设置页、弹层、抽屉）内未显式指定 appearance 时自动切为 fill，避免边框套边框 */
+:where([role="dialog"], .band-plugin-react-dialog, .band-sf, .band-plugin-react-popover, .band-sheet)
+  .band-plugin-react-mdinput:not([data-appearance-explicit="true"]) {
+  background-color: var(--fill);
+  box-shadow: inset 0 -1px 0 var(--muted);
+  border-radius: var(--r) var(--r) 0 0;
+}
+:where([role="dialog"], .band-plugin-react-dialog, .band-sf, .band-plugin-react-popover, .band-sheet)
+  .band-plugin-react-mdinput:not([data-appearance-explicit="true"])[data-invalid="true"] {
+  box-shadow: inset 0 -2px 0 var(--bad);
+}
 .band-plugin-react-mdinput[data-disabled="true"] {
   background-color: var(--sunk);
   color: var(--muted);
@@ -127,7 +138,7 @@
 .band-plugin-react-mdinput .field.bare {
   display: block;
   width: 100%;
-  min-height: 0;
+  min-height: calc(var(--mdinput-min-rows, 4) * 1.55em + 16px);
   max-height: 60vh;
   padding: 8px 10px;
   resize: none;

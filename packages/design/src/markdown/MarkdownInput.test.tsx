@@ -344,10 +344,41 @@ describe("MarkdownInput：状态与外观", () => {
     const box = () => container.querySelector(".band-plugin-react-mdinput") as HTMLElement;
     expect(box().classList.contains("field-host")).toBe(true);
     expect(box().getAttribute("data-appearance")).toBe("boxed");
+    expect(box().getAttribute("data-appearance-explicit")).toBeNull();
     expect(area().className).toBe("field bare");
     rerender(<Controlled appearance="fill" />);
     expect(box().getAttribute("data-appearance")).toBe("fill");
+    expect(box().getAttribute("data-appearance-explicit")).toBe("true");
     expect(area().className).toBe("field bare");
+    rerender(<Controlled appearance="boxed" />);
+    expect(box().getAttribute("data-appearance")).toBe("boxed");
+    expect(box().getAttribute("data-appearance-explicit")).toBe("true");
+  });
+
+  it("minRows 通过 --mdinput-min-rows 写入最小高度，避免 field-sizing: content 空态塌缩", () => {
+    render(<Controlled minRows={10} />);
+    expect(area().rows).toBe(10);
+    expect(area().style.getPropertyValue("--mdinput-min-rows")).toBe("10");
+    const css = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), "markdown.css"),
+      "utf8",
+    );
+    expect(css).toMatch(/min-height:\s*calc\(var\(--mdinput-min-rows,\s*4\)\s*\*\s*1\.55em\s*\+\s*16px\)/);
+    expect(css).toMatch(/max-height:\s*60vh/);
+    expect(css).toMatch(
+      /:where\(\[role="dialog"\],[^)]*\.band-sf[^)]*\)\s*\.band-plugin-react-mdinput:not\(\[data-appearance-explicit="true"\]\)/,
+    );
+  });
+
+  it("required、describedBy 与 onKeyDown 透传给内部文本框，且不干扰 ⌘⇧P 切预览", () => {
+    const onKeyDown = vi.fn();
+    render(<Controlled initial="甲" required describedBy="help-id" onKeyDown={onKeyDown} />);
+    expect(area().required).toBe(true);
+    expect(area().getAttribute("aria-describedby")).toBe("help-id");
+    fireEvent.keyDown(area(), { key: "s", metaKey: true });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(area(), CMD_SHIFT_P);
+    expect(region()).not.toBeNull();
   });
 
   it("label 成为文本框的无障碍名；id 透传；onChange 给的是新文本", () => {
