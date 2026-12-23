@@ -118,7 +118,14 @@ describe("WorkshopIcon / WorkshopEmblem", () => {
   });
 
   it("外站与换主机的写法不画图片，退回标志", () => {
-    for (const icon of ["https://x.test/a.png", "//x.test/a.png", "/\\x.test/a.png", "./a.png"])
+    for (const icon of [
+      "https://x.test/a.png",
+      "//x.test/a.png",
+      "/\\x.test/a.png",
+      "/\t/x.test/a.png",
+      "/\n\\x.test/a.png",
+      "./a.png",
+    ])
       expect(srcOf(render(<WorkshopIcon icon={icon} />).container)).toBeUndefined();
   });
 

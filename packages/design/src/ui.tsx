@@ -385,10 +385,10 @@ export function WorkshopEmblem({
 
 /**
  * `icon` 是不是能直接画的图片：同源绝对路径（`/…`），或页面自己生成的预览（`blob:`、`data:image/`）。
- * 外站地址不画：会把访问者信息带给外站。`//` 与 `/\\` 浏览器都当成换了主机，一并排除。
+ * 外站地址不画：会把访问者信息带给外站。`//` 与 `/\\` 浏览器都当成换了主机，中间夹制表符、换行也一样（解析时会先去掉），一并排除。
  */
 function isIconImage(icon: string): boolean {
-  return /^(?:\/(?![\\/])|blob:|data:image\/)/.test(icon);
+  return /^(?:\/(?![\t\n\r]*[\\/])|blob:|data:image\/)/.test(icon);
 }
 
 function WorkshopPicture({ src, size, tile }: { src: string; size: number; tile: boolean }) {
