@@ -21,7 +21,7 @@ import saxGlyph from "@kanyun-ai-infra/band-tokens/assets/instruments/sax.svg";
 import trumpetGlyph from "@kanyun-ai-infra/band-tokens/assets/instruments/trumpet.svg";
 import violinGlyph from "@kanyun-ai-infra/band-tokens/assets/instruments/violin.svg";
 /** 几个界面共用的小件。样式在 ui.css，随本包注入。 */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { WORKSHOP_GENRES, type WorkshopGenre } from "./display-helpers";
 import { memberDisplayName } from "./status/member-name";
@@ -347,8 +347,8 @@ const GENRE_COMPACT_SRC: Record<WorkshopGenre, string> = {
 };
 
 /**
- * 工坊 icon：`icon` 是工坊卡片上的字段，`genre:<曲风>` 画内置曲风；仓库内图片还读不到、
- * 没写或认不出时画标志简版。画的是只有乐器的简版（见 `GENRE_COMPACT_SRC`），48px 及以上的完整版用
+ * 工坊 icon：`icon` 是工坊卡片上的字段，`genre:<曲风>` 画内置曲风，同源图片地址（见 `isIconImage`）画成铺满的图片；
+ * 没写、认不出或图片加载失败时画标志简版。画的是只有乐器的简版（见 `GENRE_COMPACT_SRC`），48px 及以上的完整版用
  * `WorkshopEmblem`。装饰性，名称由旁边的文字给出。
  */
 export function WorkshopIcon({
@@ -383,12 +383,52 @@ export function WorkshopEmblem({
   return drawWorkshopIcon(size >= 48 ? GENRE_FULL_SRC : GENRE_COMPACT_SRC, icon, size, true);
 }
 
+/**
+ * `icon` 是不是能直接画的图片：同源绝对路径（`/…`），或页面自己生成的预览（`blob:`、`data:image/`）。
+ * 外站地址不画：会把访问者信息带给外站。`//` 与 `/\\` 浏览器都当成换了主机，中间夹制表符、换行也一样（解析时会先去掉），一并排除。
+ */
+function isIconImage(icon: string): boolean {
+  return /^(?:\/(?![\t\n\r]*[\\/])|blob:|data:image\/)/.test(icon);
+}
+
+function WorkshopPicture({ src, size, tile }: { src: string; size: number; tile: boolean }) {
+  const [failed, setFailed] = useState<string>();
+  const picture =
+    failed === src ? (
+      <BandMark className="band-plugin-react-wsicon" size={size} />
+    ) : (
+      <img
+        className="band-plugin-react-wspicture"
+        src={src}
+        width={size}
+        height={size}
+        alt=""
+        draggable={false}
+        onError={() => setFailed(src)}
+      />
+    );
+  return tile ? <WorkshopTile size={size}>{picture}</WorkshopTile> : picture;
+}
+
+function WorkshopTile({ size, children }: { size: number; children: ReactNode }) {
+  return (
+    <span
+      className={`band-plugin-react-wstile${size >= 28 ? " is-large" : ""}`}
+      style={{ ["--band-wstile" as string]: `${size}px` }}
+      aria-hidden="true"
+    >
+      {children}
+    </span>
+  );
+}
+
 function drawWorkshopIcon(
   srcs: Record<WorkshopGenre, string>,
   icon: string | undefined,
   size: number,
   tile: boolean,
 ) {
+  if (icon && isIconImage(icon)) return <WorkshopPicture src={icon} size={size} tile={tile} />;
   const genre = icon?.startsWith("genre:") ? icon.slice("genre:".length) : undefined;
   const known = genre && (WORKSHOP_GENRES as readonly string[]).includes(genre);
   const src = known ? srcs[genre as WorkshopGenre] : undefined;
@@ -397,16 +437,7 @@ function drawWorkshopIcon(
   ) : (
     <BandMark className="band-plugin-react-wsicon" size={size} />
   );
-  if (!tile) return inner;
-  return (
-    <span
-      className={`band-plugin-react-wstile${size >= 28 ? " is-large" : ""}`}
-      style={{ ["--band-wstile" as string]: `${size}px` }}
-      aria-hidden="true"
-    >
-      {inner}
-    </span>
-  );
+  return tile ? <WorkshopTile size={size}>{inner}</WorkshopTile> : inner;
 }
 
 /** Band 标志简版（三个连杠音符，中间那个蓝色的代表 Agent）。装饰性。 */
