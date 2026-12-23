@@ -7,10 +7,11 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { cjkAutolinkBoundary } from "./cjk-autolink-boundary";
+import { cjkFriendlyStrong } from "./cjk-friendly-strong";
 
 export function parseMarkdown(text: string): Root {
   return fromMarkdown(text, {
-    extensions: [gfm(), cjkAutolinkBoundary()],
+    extensions: [gfm(), cjkAutolinkBoundary(), cjkFriendlyStrong()],
     mdastExtensions: [gfmFromMarkdown()],
   });
 }

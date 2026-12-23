@@ -67,6 +67,16 @@ describe("显示：正文的写法", () => {
     expect(out).toContain("<del>d</del>");
   });
 
+  it("中文标点紧邻粗体（cjk-friendly-strong）正常加粗，不露裸星号", () => {
+    expect(html(<Markdown text="**注意：**后面接字" />)).toBe("<p><strong>注意：</strong>后面接字</p>");
+    expect(html(<Markdown text="中文**「关键词」**正文" />)).toBe(
+      "<p>中文<strong>「关键词」</strong>正文</p>",
+    );
+    expect(html(<Markdown text="这是**（说明）**继续" />)).toBe(
+      "<p>这是<strong>（说明）</strong>继续</p>",
+    );
+  });
+
   it("表格首行是表头（th），列对齐按 GFM 的写法落到每个格子", () => {
     const root = dom("| 名称 | 数量 | 说明 |\n| - | - | :-: |\n| 甲 | 12 | 乙 |");
     const th = [...root.querySelectorAll<HTMLElement>("thead th")];

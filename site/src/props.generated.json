@@ -3957,6 +3957,20 @@
       "description": "只读：不能改文字，仍可切到预览。"
     },
     {
+      "name": "required",
+      "type": "boolean",
+      "optional": true,
+      "default": null,
+      "description": "必填：透传给内部文本框，供原生校验与读屏播报。"
+    },
+    {
+      "name": "describedBy",
+      "type": "string",
+      "optional": true,
+      "default": null,
+      "description": "关联说明或错误句的元素 id，透传为内部文本框的 aria-describedby。"
+    },
+    {
       "name": "invalid",
       "type": "boolean",
       "optional": true,
@@ -3968,7 +3982,7 @@
       "type": "\"boxed\" | \"fill\"",
       "optional": true,
       "default": "\"boxed\"",
-      "description": "外观：boxed（单独一个，画一圈）/ fill（卡片、对话框里的表单：浅底加底线）"
+      "description": "外观：boxed（单独一个，画一圈）/ fill（卡片、对话框、设置页里的表单：浅底加底线）。 省略时独立放置画 boxed，放进对话框、设置页、弹层或抽屉内自动按 fill 呈现，避免双重闭合边框。"
     },
     {
       "name": "density",
@@ -4011,6 +4025,13 @@
       "optional": true,
       "default": null,
       "description": "挂载时聚焦文本框；缺省不抢焦点"
+    },
+    {
+      "name": "onKeyDown",
+      "type": "KeyboardEventHandler<HTMLTextAreaElement>",
+      "optional": true,
+      "default": null,
+      "description": "内部文本框的键盘事件回调（如 ⌘S 保存）；不干扰 ⌘⇧P 预览切换。"
     }
   ],
   "MemoryChip": [
