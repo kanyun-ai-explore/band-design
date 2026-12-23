@@ -109,6 +109,26 @@ describe("WorkshopIcon / WorkshopEmblem", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("svg")).not.toBeNull();
   });
+
+  it("同源图片地址与页面预览画成图片，任何尺寸都是同一张", () => {
+    for (const icon of ["/api/icon/a.png", "blob:http://x/1", "data:image/png;base64,AA"]) {
+      expect(srcOf(render(<WorkshopIcon icon={icon} size={14} />).container)).toBe(icon);
+      expect(srcOf(render(<WorkshopEmblem icon={icon} size={64} />).container)).toBe(icon);
+    }
+  });
+
+  it("外站与换主机的写法不画图片，退回标志", () => {
+    for (const icon of ["https://x.test/a.png", "//x.test/a.png", "/\\x.test/a.png", "./a.png"])
+      expect(srcOf(render(<WorkshopIcon icon={icon} />).container)).toBeUndefined();
+  });
+
+  it("图片加载失败退回标志；换了地址重新试", () => {
+    const { container, rerender } = render(<WorkshopEmblem icon="/a.png" />);
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(container.querySelector("svg")).not.toBeNull();
+    rerender(<WorkshopEmblem icon="/b.png" />);
+    expect(srcOf(container)).toBe("/b.png");
+  });
 });
 
 describe("ErrorNote", () => {

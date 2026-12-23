@@ -65,6 +65,7 @@
   background: var(--accent);
 }
 
+/* 居中的位移由行为库写在行内 `translate` 上，这里不再写 `transform`：两次叠加会让圆钮偏离轨道 */
 .band-slider-thumb {
   position: absolute;
   top: 50%;
@@ -74,7 +75,6 @@
   background: var(--panel);
   border: var(--hairline) solid var(--rule);
   box-shadow: var(--shadow-float);
-  transform: translate(-50%, -50%);
   transition: box-shadow var(--sixteenth) var(--ease);
 }
 
