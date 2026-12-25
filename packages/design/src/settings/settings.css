@@ -708,6 +708,7 @@ dl.band-sf-given p {
 }
 .band-sf-dialog[open] {
   display: grid;
+  align-content: start;
   gap: 14px;
   width: min(460px, calc(100vw - 32px));
 }
